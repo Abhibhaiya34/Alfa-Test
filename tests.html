@@ -124,6 +124,45 @@
         .pdf-empty-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.96rem; color: var(--text); margin-bottom: 4px; }
         .pdf-empty-sub { font-size: 0.82rem; color: var(--text2); }
 
+        /* IN-SITE PDF.JS VIEWER */
+        .pdf-viewer-overlay { position: fixed; inset: 0; z-index: 2000; background: #0B1120; display: none; flex-direction: column; }
+        .pdf-viewer-overlay.open { display: flex; }
+        .pdf-viewer-hdr { background: var(--white); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .pdf-viewer-close { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+        .pdf-viewer-close:hover { background: var(--bg); }
+        .pdf-viewer-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--text); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pdf-viewer-dl { padding: 7px 12px; background: linear-gradient(135deg,#DC2626,#EF4444); color: #fff; border-radius: 10px; font-family: 'Sora', sans-serif; font-size: 0.74rem; font-weight: 700; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
+        .pdf-viewer-dl:hover { color: #fff; opacity: .92; }
+        .pdf-viewer-toolbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 7px 12px; display: none; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+        .pdf-viewer-toolbar.show { display: flex; }
+        .pdf-tb-group { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px 6px; }
+        .pdf-tb-btn { width: 28px; height: 28px; border-radius: 7px; border: none; background: transparent; color: var(--text); font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.12s; }
+        .pdf-tb-btn:hover:not(:disabled) { background: var(--border); }
+        .pdf-tb-btn:disabled { opacity: .4; cursor: not-allowed; }
+        .pdf-tb-btn.text-btn { width: auto; padding: 0 9px; font-size: 11.5px; font-weight: 700; font-family: 'Sora', sans-serif; }
+        .pdf-page-inp { width: 44px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: var(--white); color: var(--text); font-size: 12px; font-weight: 700; text-align: center; outline: none; }
+        .pdf-tb-info { font-size: 12px; font-weight: 700; color: var(--text2); white-space: nowrap; min-width: 42px; text-align: center; }
+        .pdf-viewer-notice { display: none; background: rgba(255,107,44,.14); color: var(--orange); font-size: 12px; font-weight: 600; text-align: center; padding: 6px 12px; border-bottom: 1px solid rgba(255,107,44,.25); flex-shrink: 0; }
+        .pdf-viewer-notice.show { display: block; }
+        .pdf-viewer-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 14px 10px 28px; position: relative; background: #1E293B; }
+        .pdf-viewer-body.iframe-mode { padding: 0; overflow: hidden; }
+        body:not(.dark-mode) .pdf-viewer-body { background: #E2E8F0; }
+        .pdf-pages-stack { display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 100%; }
+        .pdf-page-slot { background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.35); border-radius: 4px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .pdf-page-slot canvas { display: block; width: 100%; height: 100%; }
+        .pdf-page-placeholder { color: #64748B; font-size: 12px; font-weight: 700; font-family: 'Sora', sans-serif; }
+        .pdf-viewer-status { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 48px 20px; text-align: center; color: #F1F5F9; font-size: 14px; font-weight: 600; }
+        body:not(.dark-mode) .pdf-viewer-status { color: #0F172A; }
+        .pdf-spinner { width: 34px; height: 34px; border: 3px solid rgba(255,255,255,.2); border-top-color: var(--orange); border-radius: 50%; animation: pdfSpin 0.8s linear infinite; }
+        body:not(.dark-mode) .pdf-spinner { border-color: rgba(15,23,42,.15); border-top-color: var(--orange); }
+        @keyframes pdfSpin { to { transform: rotate(360deg); } }
+        .pdf-fallback-frame { width: 100%; height: 100%; border: none; display: block; background: #fff; }
+        @media (max-width: 480px) {
+            .pdf-viewer-hdr { padding: 8px 10px; gap: 8px; }
+            .pdf-viewer-dl span { display: none; }
+            .pdf-viewer-toolbar { gap: 6px; padding: 6px 8px; }
+        }
+
         /* PAGE HERO */
         .crumb-nav { font-size: 12.5px; color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
         .crumb-nav .crumb-sep { color: var(--text3); font-size: 10px; }
@@ -264,6 +303,35 @@
             <span class="bnav-label">Profile</span>
         </a>
     </nav>
+
+    <!-- IN-SITE PDF.JS VIEWER MODAL -->
+    <div id="pdfViewerModal" class="pdf-viewer-overlay" role="dialog" aria-modal="true" aria-label="PDF Viewer">
+        <div class="pdf-viewer-hdr">
+            <button type="button" class="pdf-viewer-close" onclick="closePdfViewer()" title="Close PDF Viewer" aria-label="Close">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="pdf-viewer-title" id="pdfViewerTitle">PDF Viewer</div>
+            <a id="pdfViewerDlBtn" href="#" download class="pdf-viewer-dl" title="Download PDF">
+                <i class="fas fa-download"></i> <span>Download</span>
+            </a>
+        </div>
+        <div class="pdf-viewer-toolbar" id="pdfViewerToolbar">
+            <div class="pdf-tb-group">
+                <button type="button" class="pdf-tb-btn" id="pdfPrevPageBtn" onclick="pdfStepPage(-1)" title="Previous Page"><i class="fas fa-chevron-left"></i></button>
+                <input type="number" id="pdfPageInp" class="pdf-page-inp" min="1" value="1" aria-label="Page number" onchange="pdfJumpToPage(this.value)">
+                <span class="pdf-tb-info" id="pdfPageCount">/ 1</span>
+                <button type="button" class="pdf-tb-btn" id="pdfNextPageBtn" onclick="pdfStepPage(1)" title="Next Page"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="pdf-tb-group">
+                <button type="button" class="pdf-tb-btn" id="pdfZoomOutBtn" onclick="pdfChangeZoom(-0.2)" title="Zoom Out"><i class="fas fa-search-minus"></i></button>
+                <span class="pdf-tb-info" id="pdfZoomLabel">100%</span>
+                <button type="button" class="pdf-tb-btn" id="pdfZoomInBtn" onclick="pdfChangeZoom(0.2)" title="Zoom In"><i class="fas fa-search-plus"></i></button>
+                <button type="button" class="pdf-tb-btn text-btn" onclick="pdfFitWidth()" title="Fit to Screen Width">Fit</button>
+            </div>
+        </div>
+        <div class="pdf-viewer-notice" id="pdfViewerNotice"></div>
+        <div class="pdf-viewer-body" id="pdfViewerBody"></div>
+    </div>
 
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -955,7 +1023,7 @@
                                 ${metaParts.length ? `<div class="t-meta">${metaParts.join(' &nbsp;·&nbsp; ')}</div>` : ''}
                             </div>
                             <div class="pdf-actions">
-                                <a href="${safeUrl}" target="_blank" rel="noopener" class="btn-pdf-view">Open PDF →</a>
+                                <button type="button" class="btn-pdf-view" onclick="openPdfById('${escapeHtml(p.id)}')">Open PDF →</button>
                                 <a href="${safeUrl}" download class="btn-pdf-dl"><i class="fas fa-download"></i> Download</a>
                             </div>
                         </div>
@@ -1075,6 +1143,343 @@
                 window.history.replaceState({}, '', url.toString());
             } catch (e) {}
         }
+
+        /* ══════════════════════════════════════════════
+           IN-SITE PDF.JS VIEWER (with local file:// iframe fallback)
+        ══════════════════════════════════════════════ */
+        const PDFJS_CDN_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        let pdfJsLoadPromise = null;
+        let pdfViewerState = {
+            token: 0,
+            doc: null,
+            url: '',
+            title: '',
+            numPages: 0,
+            currentPage: 1,
+            scale: 1,
+            baseWidth: 612,
+            baseHeight: 792,
+            observer: null,
+            renderedPages: new Set(),
+            renderingPages: new Set()
+        };
+
+        function ensurePdfJsLoaded() {
+            if (window.pdfjsLib) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+                return Promise.resolve(window.pdfjsLib);
+            }
+            if (pdfJsLoadPromise) return pdfJsLoadPromise;
+            pdfJsLoadPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = PDFJS_CDN_URL;
+                s.async = true;
+                s.onload = () => {
+                    if (window.pdfjsLib) {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+                        resolve(window.pdfjsLib);
+                    } else {
+                        pdfJsLoadPromise = null;
+                        reject(new Error('PDF.js did not initialize'));
+                    }
+                };
+                s.onerror = () => {
+                    pdfJsLoadPromise = null;
+                    reject(new Error('Failed to load PDF.js from CDN'));
+                };
+                document.head.appendChild(s);
+            });
+            return pdfJsLoadPromise;
+        }
+
+        function openPdfById(pdfId) {
+            const list = (FOLDER_DATA.pdf && Array.isArray(FOLDER_DATA.pdf.pdfs)) ? FOLDER_DATA.pdf.pdfs : [];
+            const pdf = list.find(p => p.id === pdfId);
+            if (!pdf) return;
+            openPdfViewer(pdf.url, pdf.title);
+        }
+
+        function destroyActivePdfDoc() {
+            if (pdfViewerState.observer) {
+                pdfViewerState.observer.disconnect();
+                pdfViewerState.observer = null;
+            }
+            pdfViewerState.renderedPages.clear();
+            pdfViewerState.renderingPages.clear();
+            if (pdfViewerState.doc) {
+                try { pdfViewerState.doc.destroy(); } catch (e) {}
+                pdfViewerState.doc = null;
+            }
+        }
+
+        function showPdfIframeFallback(safeUrl, noticeText) {
+            const toolbar = document.getElementById('pdfViewerToolbar');
+            const notice = document.getElementById('pdfViewerNotice');
+            const body = document.getElementById('pdfViewerBody');
+            if (toolbar) toolbar.classList.remove('show');
+            if (notice) {
+                if (noticeText) {
+                    notice.textContent = noticeText;
+                    notice.classList.add('show');
+                } else {
+                    notice.classList.remove('show');
+                }
+            }
+            if (body) {
+                body.classList.add('iframe-mode');
+                body.innerHTML = `<iframe class="pdf-fallback-frame" src="${safeUrl}" title="${escapeHtml(pdfViewerState.title)}"></iframe>`;
+            }
+        }
+
+        async function openPdfViewer(rawUrl, title) {
+            const safeUrl = encodeURI(rawUrl || '#');
+            const modal = document.getElementById('pdfViewerModal');
+            const titleEl = document.getElementById('pdfViewerTitle');
+            const dlBtn = document.getElementById('pdfViewerDlBtn');
+            const toolbar = document.getElementById('pdfViewerToolbar');
+            const notice = document.getElementById('pdfViewerNotice');
+            const body = document.getElementById('pdfViewerBody');
+            if (!modal || !body) return;
+
+            destroyActivePdfDoc();
+            const myToken = ++pdfViewerState.token;
+            pdfViewerState.url = safeUrl;
+            pdfViewerState.title = title || 'PDF Document';
+            pdfViewerState.currentPage = 1;
+            pdfViewerState.numPages = 0;
+
+            titleEl.textContent = pdfViewerState.title;
+            dlBtn.href = safeUrl;
+            toolbar.classList.remove('show');
+            notice.classList.remove('show');
+            body.classList.remove('iframe-mode');
+            body.innerHTML = '<div class="pdf-viewer-status"><div class="pdf-spinner"></div><div>Loading PDF...</div></div>';
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+
+            // On local file:///, browsers block PDF.js fetch() via CORS — use in-site iframe fallback
+            if (window.location.protocol === 'file:') {
+                showPdfIframeFallback(safeUrl, 'Local file preview mode — live website (HTTPS) par PDF.js custom viewer automatically active hoga.');
+                return;
+            }
+
+            try {
+                const pdfjsLib = await ensurePdfJsLoaded();
+                if (myToken !== pdfViewerState.token) return;
+
+                const loadingTask = pdfjsLib.getDocument(safeUrl);
+                const doc = await loadingTask.promise;
+                if (myToken !== pdfViewerState.token) {
+                    try { doc.destroy(); } catch (e) {}
+                    return;
+                }
+
+                pdfViewerState.doc = doc;
+                pdfViewerState.numPages = doc.numPages;
+
+                const firstPage = await doc.getPage(1);
+                if (myToken !== pdfViewerState.token) return;
+                const vp1 = firstPage.getViewport({ scale: 1 });
+                pdfViewerState.baseWidth = vp1.width || 612;
+                pdfViewerState.baseHeight = vp1.height || 792;
+
+                pdfViewerState.scale = computeFitWidthScale();
+                toolbar.classList.add('show');
+                document.getElementById('pdfPageCount').textContent = `/ ${doc.numPages}`;
+                document.getElementById('pdfPageInp').max = String(doc.numPages);
+                updatePdfToolbarUi();
+
+                buildPdfPageSlots(myToken);
+            } catch (err) {
+                if (myToken !== pdfViewerState.token) return;
+                showPdfIframeFallback(safeUrl, 'PDF.js unavailable (offline or blocked) — embedded viewer mode me open kiya gaya hai.');
+            }
+        }
+
+        function computeFitWidthScale() {
+            const body = document.getElementById('pdfViewerBody');
+            const availW = Math.max(260, (body ? body.clientWidth : window.innerWidth) - 28);
+            const targetW = Math.min(availW, 960);
+            const s = targetW / (pdfViewerState.baseWidth || 612);
+            return Math.max(0.4, Math.min(2.6, Math.round(s * 20) / 20));
+        }
+
+        function updatePdfToolbarUi() {
+            const pageInp = document.getElementById('pdfPageInp');
+            const prevBtn = document.getElementById('pdfPrevPageBtn');
+            const nextBtn = document.getElementById('pdfNextPageBtn');
+            const zoomLbl = document.getElementById('pdfZoomLabel');
+            const zoomOutBtn = document.getElementById('pdfZoomOutBtn');
+            const zoomInBtn = document.getElementById('pdfZoomInBtn');
+            if (pageInp) pageInp.value = String(pdfViewerState.currentPage);
+            if (prevBtn) prevBtn.disabled = pdfViewerState.currentPage <= 1;
+            if (nextBtn) nextBtn.disabled = pdfViewerState.currentPage >= pdfViewerState.numPages;
+            if (zoomLbl) zoomLbl.textContent = `${Math.round(pdfViewerState.scale * 100)}%`;
+            if (zoomOutBtn) zoomOutBtn.disabled = pdfViewerState.scale <= 0.45;
+            if (zoomInBtn) zoomInBtn.disabled = pdfViewerState.scale >= 2.95;
+        }
+
+        function buildPdfPageSlots(myToken) {
+            const body = document.getElementById('pdfViewerBody');
+            if (!body || !pdfViewerState.doc) return;
+            if (pdfViewerState.observer) {
+                pdfViewerState.observer.disconnect();
+                pdfViewerState.observer = null;
+            }
+            pdfViewerState.renderedPages.clear();
+            pdfViewerState.renderingPages.clear();
+
+            const estW = Math.round(pdfViewerState.baseWidth * pdfViewerState.scale);
+            const estH = Math.round(pdfViewerState.baseHeight * pdfViewerState.scale);
+            const stack = document.createElement('div');
+            stack.className = 'pdf-pages-stack';
+
+            for (let p = 1; p <= pdfViewerState.numPages; p++) {
+                const slot = document.createElement('div');
+                slot.className = 'pdf-page-slot';
+                slot.setAttribute('data-page-num', String(p));
+                slot.style.width = `${estW}px`;
+                slot.style.height = `${estH}px`;
+                slot.innerHTML = `<span class="pdf-page-placeholder">Page ${p}</span>`;
+                stack.appendChild(slot);
+            }
+
+            body.innerHTML = '';
+            body.appendChild(stack);
+
+            const observer = new IntersectionObserver(entries => {
+                if (myToken !== pdfViewerState.token) return;
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const pageNum = Number(entry.target.getAttribute('data-page-num'));
+                        if (pageNum) renderPdfPage(pageNum, entry.target, myToken);
+                    }
+                });
+            }, { root: body, rootMargin: '400px 0px' });
+
+            stack.querySelectorAll('.pdf-page-slot').forEach(el => observer.observe(el));
+            pdfViewerState.observer = observer;
+
+            body.onscroll = () => {
+                if (myToken !== pdfViewerState.token) return;
+                updateCurrentVisiblePdfPage();
+            };
+
+            // Scroll back to current page after zoom changes
+            if (pdfViewerState.currentPage > 1) {
+                const target = stack.querySelector(`[data-page-num="${pdfViewerState.currentPage}"]`);
+                if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+            } else {
+                body.scrollTop = 0;
+            }
+        }
+
+        async function renderPdfPage(pageNum, slot, myToken) {
+            if (!pdfViewerState.doc || myToken !== pdfViewerState.token) return;
+            if (pdfViewerState.renderedPages.has(pageNum) || pdfViewerState.renderingPages.has(pageNum)) return;
+            pdfViewerState.renderingPages.add(pageNum);
+
+            try {
+                const page = await pdfViewerState.doc.getPage(pageNum);
+                if (myToken !== pdfViewerState.token) return;
+
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const cssVp = page.getViewport({ scale: pdfViewerState.scale });
+                const renderVp = page.getViewport({ scale: pdfViewerState.scale * dpr });
+
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.ceil(renderVp.width);
+                canvas.height = Math.ceil(renderVp.height);
+                const ctx = canvas.getContext('2d');
+
+                await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+                if (myToken !== pdfViewerState.token) return;
+
+                slot.style.width = `${Math.ceil(cssVp.width)}px`;
+                slot.style.height = `${Math.ceil(cssVp.height)}px`;
+                slot.innerHTML = '';
+                slot.appendChild(canvas);
+                pdfViewerState.renderedPages.add(pageNum);
+            } catch (e) {
+                // Keep placeholder if individual render fails
+            } finally {
+                pdfViewerState.renderingPages.delete(pageNum);
+            }
+        }
+
+        function updateCurrentVisiblePdfPage() {
+            const body = document.getElementById('pdfViewerBody');
+            if (!body) return;
+            const mid = body.scrollTop + body.clientHeight * 0.35;
+            const slots = body.querySelectorAll('.pdf-page-slot');
+            let current = 1;
+            for (let i = 0; i < slots.length; i++) {
+                if (slots[i].offsetTop <= mid) {
+                    current = i + 1;
+                } else {
+                    break;
+                }
+            }
+            if (current !== pdfViewerState.currentPage) {
+                pdfViewerState.currentPage = current;
+                updatePdfToolbarUi();
+            }
+        }
+
+        function pdfStepPage(delta) {
+            pdfJumpToPage(pdfViewerState.currentPage + delta);
+        }
+
+        function pdfJumpToPage(val) {
+            if (!pdfViewerState.doc) return;
+            const p = Math.max(1, Math.min(pdfViewerState.numPages, parseInt(val, 10) || 1));
+            pdfViewerState.currentPage = p;
+            updatePdfToolbarUi();
+            const target = document.querySelector(`#pdfViewerBody .pdf-page-slot[data-page-num="${p}"]`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function pdfChangeZoom(delta) {
+            if (!pdfViewerState.doc) return;
+            const next = Math.max(0.4, Math.min(3.0, Math.round((pdfViewerState.scale + delta) * 20) / 20));
+            if (next === pdfViewerState.scale) return;
+            pdfViewerState.scale = next;
+            updatePdfToolbarUi();
+            buildPdfPageSlots(pdfViewerState.token);
+        }
+
+        function pdfFitWidth() {
+            if (!pdfViewerState.doc) return;
+            pdfViewerState.scale = computeFitWidthScale();
+            updatePdfToolbarUi();
+            buildPdfPageSlots(pdfViewerState.token);
+        }
+
+        function closePdfViewer() {
+            const modal = document.getElementById('pdfViewerModal');
+            const body = document.getElementById('pdfViewerBody');
+            const toolbar = document.getElementById('pdfViewerToolbar');
+            const notice = document.getElementById('pdfViewerNotice');
+            pdfViewerState.token++;
+            destroyActivePdfDoc();
+            if (body) {
+                body.onscroll = null;
+                body.innerHTML = '';
+                body.classList.remove('iframe-mode');
+            }
+            if (toolbar) toolbar.classList.remove('show');
+            if (notice) notice.classList.remove('show');
+            if (modal) modal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('pdfViewerModal');
+                if (modal && modal.classList.contains('open')) closePdfViewer();
+            }
+        });
     </script>
 </body>
 </html>
