@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Become a Partner — Alfa SSC</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        :root{
+            --orange:#FF5722;--orange-l:#FF7043;--orange-pale:#FFF3EE;
+            --green:#16A34A;--green-pale:#F0FDF4;
+            --text:#0F172A;--text2:#64748B;--border:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF;
+            --sh:0 4px 16px rgba(0,0,0,.08);--sh-orange:0 8px 24px rgba(255,87,34,.28);--r:20px;
+        }
+        body.dark-mode{
+            --bg:#0F172A;--white:#1E293B;--border:#334155;--text:#F1F5F9;--text2:#94A3B8;
+            --orange-pale:rgba(255,87,34,.14);--green-pale:rgba(22,163,74,.14);
+        }
+        body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);padding-bottom:60px;}
+        .app-header{position:sticky;top:0;height:64px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;z-index:150;}
+        .back-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+        .hdr-title{font-family:'Sora',sans-serif;font-weight:800;font-size:18px;}
+        .wrap{max-width:680px;margin:20px auto;padding:0 16px;}
+        .hero{background:linear-gradient(135deg,#07101E,#1E293B);color:white;border-radius:24px;padding:28px 24px;margin-bottom:18px;}
+        .hero h2{font-family:'Sora',sans-serif;font-weight:800;font-size:22px;margin-bottom:8px;}
+        .hero p{font-size:13.5px;color:rgba(255,255,255,.75);line-height:1.6;}
+        .card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:22px;box-shadow:var(--sh);margin-bottom:16px;}
+        .field{margin-bottom:14px;}
+        .field label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;}
+        .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;}
+        .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange);}
+        .btn-submit{width:100%;background:var(--orange);color:white;border:none;border-radius:12px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:var(--sh-orange);font-family:'DM Sans',sans-serif;}
+        .toast-msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#07101E;color:white;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:9999;}
+        .toast-msg.show{opacity:1;}
+    </style>
+</head>
+<body class="dark-mode">
+    <header class="app-header">
+        <button class="back-btn" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left"></i></button>
+        <div class="hdr-title">Alfa SSC Partner Program</div>
+    </header>
+    <div class="wrap">
+        <div class="hero">
+            <div style="color:#FF5722;font-weight:800;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">CREATOR &amp; EDUCATOR ALLIANCE</div>
+            <h2>Collaborate with Alfa SSC 🤝</h2>
+            <p>Are you an SSC Educator, Telegram Channel Admin, Content Creator, or Subject Matter Expert? Join the Alfa SSC Partner ecosystem and empower lakhs of aspirants.</p>
+        </div>
+
+        <div class="card" id="partnerFormCard">
+            <div class="field">
+                <label>Your Name / Channel Name *</label>
+                <input type="text" id="ptName" placeholder="e.g. Rahul Sharma / SSC Rankers Hub">
+            </div>
+            <div class="field">
+                <label>Telegram / YouTube / Instagram Link *</label>
+                <input type="url" id="ptLink" placeholder="https://t.me/your_channel">
+            </div>
+            <div class="field">
+                <label>Contact Email or Telegram Username *</label>
+                <input type="text" id="ptContact" placeholder="e.g. @rahul_ssc or rahul@gmail.com">
+            </div>
+            <div class="field">
+                <label>Partnership Role</label>
+                <select id="ptRole">
+                    <option>Educator / Community Partner</option>
+                    <option>Mock Test Content Creator (SME)</option>
+                    <option>Book Reviewer &amp; Affiliate</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Brief Note / Audience Reach</label>
+                <textarea id="ptNote" rows="2" placeholder="Tell us about your community size or subject expertise..."></textarea>
+            </div>
+            <button class="btn-submit" onclick="submitPartnerForm()"><i class="fas fa-paper-plane"></i> Submit Partner Application →</button>
+        </div>
+
+        <div class="card" id="partnerSuccessCard" style="display:none;text-align:center;">
+            <div style="font-size:42px;margin-bottom:8px;">🎉</div>
+            <h3 style="font-family:'Sora',sans-serif;font-weight:800;font-size:20px;margin-bottom:6px;">Application Received!</h3>
+            <p style="font-size:13.5px;color:var(--text2);line-height:1.6;margin-bottom:14px;" id="ptSuccessSub"></p>
+            <div style="background:var(--green-pale);color:var(--green);padding:10px 14px;border-radius:12px;font-weight:700;font-size:13px;margin-bottom:16px;" id="ptRefCode"></div>
+            <a href="index.html" class="btn-submit" style="display:inline-block;text-decoration:none;">← Return to Alfa SSC Home</a>
+        </div>
+    </div>
+
+    <div class="toast-msg" id="ptToast">Please fill all required fields</div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="firebase-cloud.js"></script>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('ssc_theme');
+            document.body.classList.toggle('dark-mode', savedTheme !== 'light');
+        })();
+
+        function showPtToast(msg) {
+            const t = document.getElementById('ptToast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2400);
+        }
+
+        function submitPartnerForm() {
+            const name = document.getElementById('ptName').value.trim();
+            const link = document.getElementById('ptLink').value.trim();
+            const contact = document.getElementById('ptContact').value.trim();
+            const role = document.getElementById('ptRole').value;
+            const note = document.getElementById('ptNote').value.trim();
+
+            if (!name || !link || !contact) {
+                showPtToast('Please enter Name, Channel Link & Contact info');
+                return;
+            }
+
+            const refId = 'ALFA-PT-' + Math.floor(100000 + Math.random() * 900000);
+            const appEntry = { refId, name, link, contact, role, note, status: 'pending', date: new Date().toISOString() };
+            const apps = JSON.parse(localStorage.getItem('alfa_partner_applications') || '[]');
+            apps.unshift(appEntry);
+            localStorage.setItem('alfa_partner_applications', JSON.stringify(apps));
+            if (window.ALFA_CLOUD && typeof window.ALFA_CLOUD.submitPartnerApplication === 'function') {
+                window.ALFA_CLOUD.submitPartnerApplication(appEntry).catch(() => {});
+            }
+
+            document.getElementById('partnerFormCard').style.display = 'none';
+            document.getElementById('partnerSuccessCard').style.display = 'block';
+            document.getElementById('ptSuccessSub').textContent = `Thank you, ${name}! Our Partnership Desk will review your ${role} application and reach out via ${contact}.`;
+            document.getElementById('ptRefCode').textContent = `Reference ID: ${refId} · Status: Under Review`;
+        }
+    </script>
+</body>
+</html>

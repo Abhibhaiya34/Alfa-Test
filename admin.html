@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alfa SSC — Cloud Admin Panel</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --orange: #FF5722; --orange-h: #EA580C; --orange-pale: rgba(255,87,34,.12);
+            --green: #16A34A; --green-pale: rgba(22,163,74,.14);
+            --red: #EF4444; --red-pale: rgba(239,68,68,.14);
+            --blue: #2563EB; --blue-pale: rgba(37,99,235,.14);
+            --amber: #D97706; --amber-pale: rgba(217,119,6,.15);
+            --purple: #7C3AED; --purple-pale: rgba(124,58,237,.14);
+            --bg: #F8FAFC; --surface: #FFFFFF; --surface2: #F1F5F9;
+            --text: #0F172A; --text2: #64748B; --text3: #94A3B8;
+            --border: #E2E8F0; --sh: 0 4px 20px rgba(15,23,42,.06);
+        }
+        body.dark-mode {
+            --bg: #0B1120; --surface: #111827; --surface2: #1E293B;
+            --text: #F8FAFC; --text2: #94A3B8; --text3: #64748B;
+            --border: #1F2937; --sh: 0 8px 28px rgba(0,0,0,.35);
+        }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* AUTH GATE */
+        .auth-gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top right, rgba(255,87,34,.18), transparent 45%), var(--bg); }
+        .auth-card { width: 100%; max-width: 430px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 30px 26px; box-shadow: var(--sh); }
+        .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .brand-row img { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; }
+        .brand-title { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 19px; }
+        .brand-sub { font-size: 12px; color: var(--text2); font-weight: 600; }
+        .notice-box { padding: 12px 14px; border-radius: 14px; font-size: 12.5px; line-height: 1.55; margin-bottom: 16px; border: 1px solid; }
+        .notice-warn { background: var(--amber-pale); border-color: rgba(217,119,6,.35); color: var(--text); }
+        .notice-err { background: var(--red-pale); border-color: rgba(239,68,68,.35); color: var(--red); font-weight: 600; display: none; }
+
+        /* FORM CONTROLS */
+        .field { margin-bottom: 13px; }
+        .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 5px; }
+        .inp, .sel, .txt { width: 100%; padding: 10px 13px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface2); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13.5px; outline: none; transition: .15s; }
+        .inp:focus, .sel:focus, .txt:focus { border-color: var(--orange); }
+        .txt { resize: vertical; min-height: 74px; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border-radius: 11px; border: none; font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .15s; text-decoration: none; }
+        .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 6px 18px rgba(255,87,34,.28); }
+        .btn-primary:hover { background: var(--orange-h); }
+        .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+        .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+        .btn-soft { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-red { background: var(--red-pale); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+        .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+        .btn-full { width: 100%; }
+
+        /* LAYOUT */
+        .shell { display: none; min-height: 100vh; }
+        .shell.active { display: flex; }
+        .sidebar { width: 256px; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 200; transition: transform .25s ease; }
+        .sb-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; flex: 1; overflow-y: auto; }
+        .nav-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 11px 13px; border-radius: 12px; border: none; background: transparent; color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left; transition: .15s; }
+        .nav-btn:hover { background: var(--surface2); color: var(--text); }
+        .nav-btn.active { background: var(--orange-pale); color: var(--orange); }
+        .nav-left { display: flex; align-items: center; gap: 10px; }
+        .nav-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--surface2); color: var(--text2); }
+        .nav-btn.active .nav-badge { background: var(--orange); color: #fff; }
+        .nav-badge.alert { background: var(--red); color: #fff; }
+
+        .main { flex: 1; margin-left: 256px; display: flex; flex-direction: column; min-width: 0; }
+        .topbar { position: sticky; top: 0; z-index: 100; height: 64px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .top-left { display: flex; align-items: center; gap: 12px; }
+        .menu-toggle { display: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+        .page-title { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 17px; }
+        .mode-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 800; }
+        .pill-cloud { background: var(--green-pale); color: var(--green); }
+        .pill-local { background: var(--amber-pale); color: var(--amber); }
+
+        .content { padding: 22px; max-width: 1280px; width: 100%; margin: 0 auto; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* CARDS & GRIDS */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--sh); }
+        .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .stat-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .stat-val { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 26px; }
+        .stat-lbl { font-size: 12px; color: var(--text2); font-weight: 700; margin-top: 2px; }
+
+        .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--sh); margin-bottom: 18px; }
+        .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+        .panel-hdr h3 { font-family: 'Sora', sans-serif; font-size: 15.5px; font-weight: 800; }
+
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+        .toolbar .inp { flex: 1; min-width: 210px; }
+        .toolbar .sel { width: auto; min-width: 150px; }
+
+        /* TABLE */
+        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+        th { background: var(--surface2); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--text2); white-space: nowrap; }
+        tr:last-child td { border-bottom: none; }
+        .q-preview { max-width: 420px; line-height: 1.45; font-weight: 600; }
+        .q-sub { font-size: 11.5px; color: var(--text2); margin-top: 3px; }
+
+        /* BADGES */
+        .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+        .c-orange { background: var(--orange-pale); color: var(--orange); }
+        .c-green { background: var(--green-pale); color: var(--green); }
+        .c-blue { background: var(--blue-pale); color: var(--blue); }
+        .c-purple { background: var(--purple-pale); color: var(--purple); }
+        .c-amber { background: var(--amber-pale); color: var(--amber); }
+        .c-red { background: var(--red-pale); color: var(--red); }
+
+        /* TEST CARDS GRID */
+        .tests-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+        .test-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .tc-title { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 14.5px; line-height: 1.35; }
+        .tc-meta { font-size: 12px; color: var(--text2); display: flex; flex-wrap: wrap; gap: 8px; }
+        .tc-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+
+        /* MODALS */
+        .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,.72); backdrop-filter: blur(4px); z-index: 500; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-bg.open { display: flex; }
+        .modal-box { width: 100%; max-width: 780px; max-height: 92vh; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+        .modal-hdr { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .modal-hdr h3 { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 16.5px; }
+        .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+        .modal-ftr { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: var(--surface); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+        .opt-row { display: grid; grid-template-columns: 28px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .opt-radio { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+
+        .picker-box { max-height: 250px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; padding: 8px; background: var(--surface2); }
+        .picker-item { display: flex; align-items: flex-start; gap: 9px; padding: 8px; border-radius: 9px; font-size: 12.5px; cursor: pointer; }
+        .picker-item:hover { background: var(--surface); }
+        .picker-item input { margin-top: 3px; accent-color: var(--orange); }
+
+        .sb-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 190; display: none; }
+        .sb-overlay.open { display: block; }
+
+        .toast { position: fixed; bottom: 22px; right: 22px; background: #0F172A; color: #fff; border: 1px solid #334155; padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(12px); pointer-events: none; transition: .22s; z-index: 9999; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        .empty-msg { text-align: center; padding: 36px 16px; color: var(--text2); font-size: 13.5px; }
+
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+            .grid-2, .grid-3, .opt-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+<!-- ═══════════════ AUTH GATE ═══════════════ -->
+<div class="auth-gate" id="authGate">
+    <div class="auth-card">
+        <div class="brand-row">
+            <img src="logo.png" alt="Alfa SSC">
+            <div>
+                <div class="brand-title">Alfa SSC Admin</div>
+                <div class="brand-sub">Firebase Cloud Content &amp; Mock Control</div>
+            </div>
+        </div>
+
+        <div class="notice-box notice-warn" id="configNotice" style="display:none;">
+            <strong>Firebase keys not configured yet.</strong><br>
+            Paste your Firebase project keys in <code>firebase-config.js</code> (see <code>FIREBASE_SETUP.md</code>) to enable Live Cloud Sync. Until then, you can test everything in <strong>Local Preview Mode</strong>.
+        </div>
+
+        <div class="notice-box notice-err" id="authErrorBox"></div>
+
+        <div id="cloudLoginForm">
+            <div class="field">
+                <label>Admin Email</label>
+                <input type="email" id="adminEmail" class="inp" placeholder="alfassc.official@gmail.com">
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" id="adminPass" class="inp" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleEmailAdminLogin()">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="handleEmailAdminLogin()" style="margin-bottom:10px;">
+                <i class="fas fa-shield-alt"></i> Sign In to Cloud Admin
+            </button>
+            <button class="btn btn-outline btn-full" onclick="handleGoogleAdminLogin()" style="margin-bottom:12px;">
+                <i class="fab fa-google"></i> Continue with Google Admin
+            </button>
+        </div>
+
+        <button class="btn btn-soft btn-full" id="localPreviewBtn" style="display:none;margin-bottom:10px;" onclick="enterLocalPreviewMode()">
+            <i class="fas fa-laptop-code"></i> Open in Local Preview Mode
+        </button>
+
+        <div style="text-align:center;margin-top:10px;">
+            <a href="index.html" style="font-size:12.5px;color:var(--text2);text-decoration:none;font-weight:700;">← Back to Alfa SSC Student App</a>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ ADMIN SHELL ═══════════════ -->
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSidebar(false)"></div>
+<div class="shell" id="adminShell">
+    <aside class="sidebar" id="adminSidebar">
+        <div class="brand-row" style="margin-bottom:6px;padding:0 4px;">
+            <img src="logo.png" alt="Alfa SSC">
+            <div>
+                <div class="brand-title" style="font-size:16px;">Alfa SSC</div>
+                <div class="brand-sub" id="adminUserEmailLbl">Admin Console</div>
+            </div>
+        </div>
+
+        <div class="sb-nav">
+            <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+                <span class="nav-left"><i class="fas fa-chart-pie"></i> Overview</span>
+            </button>
+            <button class="nav-btn" data-tab="questions" onclick="switchTab('questions')">
+                <span class="nav-left"><i class="fas fa-database"></i> Question Bank</span>
+                <span class="nav-badge" id="nbQuestions">0</span>
+            </button>
+            <button class="nav-btn" data-tab="mocks" onclick="switchTab('mocks')">
+                <span class="nav-left"><i class="fas fa-file-signature"></i> Mock Tests</span>
+                <span class="nav-badge" id="nbMocks">0</span>
+            </button>
+            <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">
+                <span class="nav-left"><i class="fas fa-flag"></i> Reported Qs</span>
+                <span class="nav-badge" id="nbReports">0</span>
+            </button>
+            <button class="nav-btn" data-tab="partners" onclick="switchTab('partners')">
+                <span class="nav-left"><i class="fas fa-handshake"></i> Partners</span>
+                <span class="nav-badge" id="nbPartners">0</span>
+            </button>
+            <button class="nav-btn" data-tab="users" onclick="switchTab('users')">
+                <span class="nav-left"><i class="fas fa-users-cog"></i> Users &amp; Alerts</span>
+                <span class="nav-badge" id="nbUsers">0</span>
+            </button>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+            <a href="index.html" target="_blank" class="btn btn-soft btn-sm btn-full"><i class="fas fa-external-link-alt"></i> Open Student App</a>
+            <button class="btn btn-outline btn-sm btn-full" onclick="toggleAdminTheme()"><i class="fas fa-adjust"></i> Toggle Theme</button>
+            <button class="btn btn-red btn-sm btn-full" onclick="handleAdminSignOut()"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div class="top-left">
+                <button class="menu-toggle" onclick="toggleSidebar(true)"><i class="fas fa-bars"></i></button>
+                <div class="page-title" id="topbarTitle">Overview</div>
+                <span class="mode-pill pill-local" id="cloudModePill"><i class="fas fa-circle" style="font-size:8px;"></i> Local Preview</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn btn-soft btn-sm" onclick="refreshAllData(true)"><i class="fas fa-sync-alt"></i> Sync</button>
+                <button class="btn btn-primary btn-sm" onclick="openQuestionModal()"><i class="fas fa-plus"></i> Add Question</button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- TAB 1: OVERVIEW -->
+            <section class="tab-panel active" id="tab-overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-lbl">TOTAL QUESTIONS</span>
+                            <span class="stat-icon c-orange"><i class="fas fa-database"></i></span>
+                        </div>
+                        <div class="stat-val" id="stTotalQs">0</div>
+                        <div class="stat-lbl" id="stSecBreakdown">Loading...</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-lbl">MOCK TESTS</span>
+                            <span class="stat-icon c-blue"><i class="fas fa-file-alt"></i></span>
+                        </div>
+                        <div class="stat-val" id="stTotalMocks">0</div>
+                        <div class="stat-lbl" id="stPubMocks">0 published</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-lbl">OPEN REPORTS</span>
+                            <span class="stat-icon c-red"><i class="fas fa-flag"></i></span>
+                        </div>
+                        <div class="stat-val" id="stOpenReports">0</div>
+                        <div class="stat-lbl">Student flagged questions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-lbl">PARTNER REQUESTS</span>
+                            <span class="stat-icon c-purple"><i class="fas fa-handshake"></i></span>
+                        </div>
+                        <div class="stat-val" id="stPendingPartners">0</div>
+                        <div class="stat-lbl">Pending review</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-lbl">REGISTERED USERS</span>
+                            <span class="stat-icon c-green"><i class="fas fa-users"></i></span>
+                        </div>
+                        <div class="stat-val" id="stTotalUsers">0</div>
+                        <div class="stat-lbl" id="stProUsers">0 PRO Members</div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-hdr">
+                        <h3><i class="fas fa-cloud-upload-alt" style="color:var(--orange);margin-right:6px;"></i> Cloud Setup &amp; Quick Actions</h3>
+                    </div>
+                    <p style="font-size:13.5px;color:var(--text2);line-height:1.6;margin-bottom:14px;">
+                        First time connecting Firebase? Use the 1-click seed buttons below to push the built-in <strong>80 bilingual questions</strong> and <strong>16 SSC mock tests</strong> into Firestore so students immediately receive live cloud content.
+                    </p>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button class="btn btn-primary" onclick="handleSeedQuestions()"><i class="fas fa-cloud-upload-alt"></i> Seed 80 Default Questions</button>
+                        <button class="btn btn-outline" onclick="handleSeedMocks()"><i class="fas fa-layer-group"></i> Seed 16 Default Mock Tests</button>
+                        <button class="btn btn-soft" onclick="openBulkModal()"><i class="fas fa-file-csv"></i> Bulk Import CSV / JSON</button>
+                        <button class="btn btn-soft" onclick="exportQuestionsJsFile()"><i class="fas fa-download"></i> Export Offline Backup (questions.js)</button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-hdr"><h3>Section-Wise Question Bank Health</h3></div>
+                    <div id="sectionHealthBox" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div>
+                </div>
+            </section>
+
+            <!-- TAB 2: QUESTION BANK -->
+            <section class="tab-panel" id="tab-questions">
+                <div class="panel-card">
+                    <div class="panel-hdr">
+                        <h3>Master Bilingual Question Bank</h3>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-soft btn-sm" onclick="openBulkModal()"><i class="fas fa-file-import"></i> Bulk Import CSV/JSON</button>
+                            <button class="btn btn-soft btn-sm" onclick="exportQuestionsJsFile()"><i class="fas fa-download"></i> Export questions.js</button>
+                            <button class="btn btn-primary btn-sm" onclick="openQuestionModal()"><i class="fas fa-plus"></i> New Question</button>
+                        </div>
+                    </div>
+                    <div class="toolbar">
+                        <input type="text" id="qSearch" class="inp" placeholder="Search by ID, question text, Hindi, or topic..." oninput="renderQuestionsTable()">
+                        <select id="qFilterSec" class="sel" onchange="renderQuestionsTable()">
+                            <option value="all">All Sections</option>
+                            <option value="Reasoning">Reasoning</option>
+                            <option value="General Awareness">General Awareness</option>
+                            <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                            <option value="English">English</option>
+                        </select>
+                        <select id="qFilterDiff" class="sel" onchange="renderQuestionsTable()">
+                            <option value="all">All Difficulty</option>
+                            <option value="easy">Easy</option>
+                            <option value="moderate">Moderate</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                        <select id="qFilterSrc" class="sel" onchange="renderQuestionsTable()">
+                            <option value="all">All Sources</option>
+                            <option value="pyq">PYQ</option>
+                            <option value="fresh">Fresh</option>
+                            <option value="lastmile">Last Mile</option>
+                            <option value="warbook">War Book</option>
+                            <option value="brahmastra">Brahmastra Maths</option>
+                        </select>
+                    </div>
+                    <div style="font-size:12px;color:var(--text2);font-weight:700;margin-bottom:10px;" id="qCountSummary">Showing 0 questions</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Section / Chapter</th>
+                                    <th>Question &amp; Answer</th>
+                                    <th>Meta</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="questionsTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: MOCK TESTS -->
+            <section class="tab-panel" id="tab-mocks">
+                <div class="panel-card">
+                    <div class="panel-hdr">
+                        <h3>Live Mock Tests Manager</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openMockModal()"><i class="fas fa-plus"></i> Create Mock Test</button>
+                    </div>
+                    <div class="toolbar">
+                        <input type="text" id="mSearch" class="inp" placeholder="Search mock tests by title or ID..." oninput="renderMocksGrid()">
+                        <select id="mFilterFolder" class="sel" onchange="renderMocksGrid()">
+                            <option value="all">All Folders</option>
+                            <option value="exams">Exams (CGL/CHSL/CPO/MTS)</option>
+                            <option value="special">Special Series</option>
+                            <option value="books">Books Series</option>
+                        </select>
+                        <select id="mFilterStatus" class="sel" onchange="renderMocksGrid()">
+                            <option value="all">All Status</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                        </select>
+                    </div>
+                    <div class="tests-grid" id="mocksGrid"></div>
+                </div>
+            </section>
+
+            <!-- TAB 4: REPORTED QUESTIONS -->
+            <section class="tab-panel" id="tab-reports">
+                <div class="panel-card">
+                    <div class="panel-hdr">
+                        <h3>Student Reported Questions Inbox</h3>
+                        <select id="repFilterStatus" class="sel" style="width:auto;" onchange="renderReportsTable()">
+                            <option value="all">All Reports</option>
+                            <option value="open">Open Only</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="dismissed">Dismissed</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Question ID</th>
+                                    <th>Reason &amp; Note</th>
+                                    <th>Test / Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportsTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: PARTNER APPLICATIONS -->
+            <section class="tab-panel" id="tab-partners">
+                <div class="panel-card">
+                    <div class="panel-hdr">
+                        <h3>Creator &amp; Educator Partner Applications</h3>
+                        <select id="ptFilterStatus" class="sel" style="width:auto;" onchange="renderPartnersTable()">
+                            <option value="all">All Applications</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Applicant / Ref</th>
+                                    <th>Channel &amp; Contact</th>
+                                    <th>Role &amp; Note</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="partnersTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: USERS & ANNOUNCEMENTS -->
+            <section class="tab-panel" id="tab-users">
+                <div class="panel-card">
+                    <div class="panel-hdr"><h3><i class="fas fa-bullhorn" style="color:var(--orange);margin-right:6px;"></i> Live Student Announcements (Notification Bell)</h3></div>
+                    <div class="grid-2">
+                        <div class="field">
+                            <label>Announcement Title *</label>
+                            <input type="text" id="annTitle" class="inp" placeholder="e.g. SSC CGL 2026 Tier-1 Mock 3 Live! 🔥">
+                        </div>
+                        <div class="field">
+                            <label>Date Label (optional)</label>
+                            <input type="text" id="annDate" class="inp" placeholder="Auto today e.g. 02 DEC 2026">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Message Description *</label>
+                        <textarea id="annDesc" class="txt" style="min-height:60px;" placeholder="Short update shown inside the student app notification drawer..."></textarea>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="handlePublishAnnouncement()"><i class="fas fa-paper-plane"></i> Publish Live Alert</button>
+                    <div id="announcementsList" style="margin-top:16px;display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-hdr">
+                        <h3>Registered Students &amp; PRO Pass Control</h3>
+                        <input type="text" id="uSearch" class="inp" style="max-width:280px;" placeholder="Search student name or email..." oninput="renderUsersTable()">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Target Exam / Cat</th>
+                                    <th>Current Plan</th>
+                                    <th>Last Active</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- ═══════════════ MODAL: ADD / EDIT QUESTION ═══════════════ -->
+<div class="modal-bg" id="questionModal">
+    <div class="modal-box">
+        <div class="modal-hdr">
+            <h3 id="qModalTitle">Add New Question</h3>
+            <button class="btn btn-soft btn-sm" onclick="closeModal('questionModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="grid-3">
+                <div class="field">
+                    <label>Question ID *</label>
+                    <input type="text" id="qfId" class="inp" placeholder="e.g. qa_21">
+                </div>
+                <div class="field">
+                    <label>Section *</label>
+                    <select id="qfSec" class="sel" onchange="populateChapterDropdown()">
+                        <option value="Reasoning">Reasoning</option>
+                        <option value="General Awareness">General Awareness</option>
+                        <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                        <option value="English">English</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Chapter *</label>
+                    <select id="qfChap" class="sel"></select>
+                </div>
+            </div>
+            <div class="grid-3">
+                <div class="field">
+                    <label>Topic Badge *</label>
+                    <input type="text" id="qfTopic" class="inp" placeholder="e.g. Percentage / Polity">
+                </div>
+                <div class="field">
+                    <label>Difficulty</label>
+                    <select id="qfDiff" class="sel">
+                        <option value="easy">Easy</option>
+                        <option value="moderate" selected>Moderate</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Source Tag</label>
+                    <select id="qfSrc" class="sel">
+                        <option value="pyq">Official PYQ</option>
+                        <option value="fresh">Fresh / Expected</option>
+                        <option value="lastmile">Last Mile Book</option>
+                        <option value="warbook">The War Book</option>
+                        <option value="brahmastra">Brahmastra Maths Book</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="field">
+                    <label>Question (English) *</label>
+                    <textarea id="qfQ" class="txt" placeholder="Enter question text in English..."></textarea>
+                </div>
+                <div class="field">
+                    <label>Question (Hindi — Optional)</label>
+                    <textarea id="qfQHi" class="txt" placeholder="हिन्दी में प्रश्न लिखें (English section के लिए खाली छोड़ें)..."></textarea>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Options (Select radio for Correct Answer) *</label>
+                <div class="opt-row">
+                    <input type="radio" name="qfAns" value="0" class="opt-radio" checked>
+                    <input type="text" id="qfOpt0" class="inp" placeholder="Option A (English) *">
+                    <input type="text" id="qfOptHi0" class="inp" placeholder="विकल्प A (हिन्दी - optional)">
+                </div>
+                <div class="opt-row">
+                    <input type="radio" name="qfAns" value="1" class="opt-radio">
+                    <input type="text" id="qfOpt1" class="inp" placeholder="Option B (English) *">
+                    <input type="text" id="qfOptHi1" class="inp" placeholder="विकल्प B (हिन्दी - optional)">
+                </div>
+                <div class="opt-row">
+                    <input type="radio" name="qfAns" value="2" class="opt-radio">
+                    <input type="text" id="qfOpt2" class="inp" placeholder="Option C (English) *">
+                    <input type="text" id="qfOptHi2" class="inp" placeholder="विकल्प C (हिन्दी - optional)">
+                </div>
+                <div class="opt-row">
+                    <input type="radio" name="qfAns" value="3" class="opt-radio">
+                    <input type="text" id="qfOpt3" class="inp" placeholder="Option D (English) *">
+                    <input type="text" id="qfOptHi3" class="inp" placeholder="विकल्प D (हिन्दी - optional)">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="field">
+                    <label>Detailed Solution (English) *</label>
+                    <textarea id="qfExp" class="txt" placeholder="Step-by-step explanation..."></textarea>
+                </div>
+                <div class="field">
+                    <label>Detailed Solution (Hindi — Optional)</label>
+                    <textarea id="qfExpHi" class="txt" placeholder="हिन्दी में व्याख्या..."></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="modal-ftr">
+            <button class="btn btn-outline" onclick="closeModal('questionModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="handleSaveQuestion()"><i class="fas fa-save"></i> Save Question</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ MODAL: BULK IMPORT ═══════════════ -->
+<div class="modal-bg" id="bulkModal">
+    <div class="modal-box">
+        <div class="modal-hdr">
+            <h3>Bulk Import Questions (CSV / JSON)</h3>
+            <button class="btn btn-soft btn-sm" onclick="closeModal('bulkModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+                <button class="btn btn-outline btn-sm" onclick="downloadSampleCsv()"><i class="fas fa-file-csv"></i> Download Sample CSV Template</button>
+                <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                    <i class="fas fa-upload"></i> Upload .CSV / .JSON File
+                    <input type="file" accept=".csv,.json,.txt" style="display:none;" onchange="handleBulkFileUpload(event)">
+                </label>
+            </div>
+            <div class="field">
+                <label>Paste CSV or JSON Array</label>
+                <textarea id="bulkText" class="txt" style="min-height:170px;font-family:monospace;font-size:12px;" placeholder='Paste CSV rows (id,section,chapterId,topic,difficulty,source,q,qHi,optA,optB,optC,optD,optHiA,optHiB,optHiC,optHiD,ans,exp,expHi) OR a JSON array of question objects...' oninput="previewBulkInput()"></textarea>
+            </div>
+            <div id="bulkPreviewStatus" style="font-size:12.5px;font-weight:700;color:var(--text2);">Waiting for CSV or JSON data...</div>
+        </div>
+        <div class="modal-ftr">
+            <button class="btn btn-outline" onclick="closeModal('bulkModal')">Cancel</button>
+            <button class="btn btn-primary" id="bulkImportBtn" onclick="handleBulkImportCommit()" disabled><i class="fas fa-cloud-upload-alt"></i> Import Questions</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ MODAL: CREATE / EDIT MOCK TEST ═══════════════ -->
+<div class="modal-bg" id="mockModal">
+    <div class="modal-box">
+        <div class="modal-hdr">
+            <h3 id="mModalTitle">Create Mock Test</h3>
+            <button class="btn btn-soft btn-sm" onclick="closeModal('mockModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="grid-2">
+                <div class="field">
+                    <label>Mock Test Title *</label>
+                    <input type="text" id="mfTitle" class="inp" placeholder="e.g. SSC CGL Tier-1 Full Mock Test 3" oninput="autoSlugMockId()">
+                </div>
+                <div class="field">
+                    <label>Unique Test ID *</label>
+                    <input type="text" id="mfId" class="inp" placeholder="e.g. ssc_cgl_t1_fresh_full_3">
+                </div>
+            </div>
+            <div class="grid-3">
+                <div class="field">
+                    <label>Folder</label>
+                    <select id="mfFolder" class="sel" onchange="syncMockCategoryOptions()">
+                        <option value="exams">Exams</option>
+                        <option value="special">Special Series</option>
+                        <option value="books">Books Series</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Category</label>
+                    <select id="mfCat" class="sel"></select>
+                </div>
+                <div class="field">
+                    <label>Exam Badge Label</label>
+                    <input type="text" id="mfExam" class="inp" placeholder="SSC CGL">
+                </div>
+            </div>
+            <div class="grid-3">
+                <div class="field">
+                    <label>Duration (Minutes)</label>
+                    <input type="number" id="mfTime" class="inp" value="30" min="1" max="180">
+                </div>
+                <div class="field">
+                    <label>+ Positive Marks</label>
+                    <input type="number" id="mfPos" class="inp" value="2" step="0.5">
+                </div>
+                <div class="field">
+                    <label>- Negative Marks</label>
+                    <input type="number" id="mfNeg" class="inp" value="0.5" step="0.25">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="field">
+                    <label>Status</label>
+                    <select id="mfStatus" class="sel">
+                        <option value="published">Published (Live for Students)</option>
+                        <option value="draft">Draft (Hidden from Students)</option>
+                    </select>
+                </div>
+                <div class="field" style="display:flex;align-items:flex-end;padding-bottom:8px;">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;font-size:13px;color:var(--text);">
+                        <input type="checkbox" id="mfMts" style="width:16px;height:16px;accent-color:var(--orange);">
+                        MTS Qualifying Pattern (No negative in Reasoning &amp; Quant)
+                    </label>
+                </div>
+            </div>
+
+            <div class="field" style="margin-top:6px;">
+                <label>Question Selection Mode</label>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none;color:var(--text);">
+                        <input type="radio" name="mfMode" value="auto" checked onchange="toggleMockModeUI()"> Auto-Pick from Question Bank
+                    </label>
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none;color:var(--text);">
+                        <input type="radio" name="mfMode" value="fixed" onchange="toggleMockModeUI()"> Fixed Hand-Picked Questions
+                    </label>
+                </div>
+            </div>
+
+            <div id="mockAutoBox" style="padding:14px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);margin-bottom:12px;">
+                <div class="field">
+                    <label>Included Sections</label>
+                    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:600;">
+                        <label style="display:flex;align-items:center;gap:5px;text-transform:none;color:var(--text);"><input type="checkbox" class="mf-sec-cb" value="Reasoning" checked> Reasoning</label>
+                        <label style="display:flex;align-items:center;gap:5px;text-transform:none;color:var(--text);"><input type="checkbox" class="mf-sec-cb" value="General Awareness" checked> General Awareness</label>
+                        <label style="display:flex;align-items:center;gap:5px;text-transform:none;color:var(--text);"><input type="checkbox" class="mf-sec-cb" value="Quantitative Aptitude" checked> Quantitative Aptitude</label>
+                        <label style="display:flex;align-items:center;gap:5px;text-transform:none;color:var(--text);"><input type="checkbox" class="mf-sec-cb" value="English" checked> English</label>
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="field" style="margin:0;">
+                        <label>Questions / Section</label>
+                        <input type="number" id="mfPerSec" class="inp" value="10" min="1" max="100">
+                    </div>
+                    <div class="field" style="margin:0;">
+                        <label>Difficulty Filter</label>
+                        <select id="mfDiff" class="sel">
+                            <option value="TCS Exam Balanced">TCS Exam Balanced</option>
+                            <option value="Moderate to Hard">Moderate to Hard</option>
+                            <option value="Easy to Moderate">Easy to Moderate</option>
+                        </select>
+                    </div>
+                    <div class="field" style="margin:0;">
+                        <label>Source Filter</label>
+                        <select id="mfSource" class="sel">
+                            <option value="PYQ + Fresh Mixed">PYQ + Fresh Mixed</option>
+                            <option value="100% Official PYQs">100% Official PYQs</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mockFixedBox" style="display:none;padding:14px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:13px;" id="fixedCountLbl">0 Questions Selected</strong>
+                    <div style="display:flex;gap:8px;">
+                        <select id="pickerSecFilter" class="sel" style="padding:6px 10px;font-size:12px;width:auto;" onchange="renderFixedPicker()">
+                            <option value="all">All Sections</option>
+                            <option value="Reasoning">Reasoning</option>
+                            <option value="General Awareness">General Awareness</option>
+                            <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                            <option value="English">English</option>
+                        </select>
+                        <input type="text" id="pickerSearch" class="inp" style="padding:6px 10px;font-size:12px;width:180px;" placeholder="Filter Qs..." oninput="renderFixedPicker()">
+                        <button class="btn btn-soft btn-sm" type="button" onclick="clearFixedSelection()">Clear</button>
+                    </div>
+                </div>
+                <div class="picker-box" id="fixedPickerBox"></div>
+            </div>
+        </div>
+        <div class="modal-ftr">
+            <button class="btn btn-outline" onclick="closeModal('mockModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="handleSaveMockTest()"><i class="fas fa-check-circle"></i> Save &amp; Publish</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="adminToast"></div>
+
+<!-- Firebase Compat SDKs (CDN) + Alfa Config + Question Bank -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="questions.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firebase-cloud.js"></script>
+
+<script>
+    const CHAPTER_MAP = {
+        'Quantitative Aptitude': [
+            { id: 'qa_perc', name: 'Percentage, Profit & Loss, Discount' },
+            { id: 'qa_si_ci', name: 'Simple & Compound Interest' },
+            { id: 'qa_ratio', name: 'Ratio, Mixture, Partnership & Average' },
+            { id: 'qa_tsw', name: 'Time & Work, Pipe & TSD' },
+            { id: 'qa_geom', name: 'Geometry & Mensuration 2D/3D' },
+            { id: 'qa_alg', name: 'Algebra, Trig & Number System' },
+            { id: 'qa_di', name: 'Data Interpretation' }
+        ],
+        'Reasoning': [
+            { id: 're_series', name: 'Analogy, Odd One Out & Series' },
+            { id: 're_coding', name: 'Coding-Decoding, Syllogism & Venn' },
+            { id: 're_blood', name: 'Blood Relations, Direction & Ranking' },
+            { id: 're_puzzle', name: 'Seating, Math Ops & Dice' },
+            { id: 're_nonverb', name: 'Mirror, Paper Folding & Figures' }
+        ],
+        'English': [
+            { id: 'en_vocab', name: 'Synonyms, Antonyms, OWS & Idioms' },
+            { id: 'en_grammar', name: 'Error Spotting, Improvement & Blanks' },
+            { id: 'en_voice', name: 'Voice & Narration' },
+            { id: 'en_rc', name: 'Cloze Test, PQRS & Comprehension' }
+        ],
+        'General Awareness': [
+            { id: 'gs_polity', name: 'Indian Polity & Constitution' },
+            { id: 'gs_hist', name: 'Indian History & Freedom Struggle' },
+            { id: 'gs_geo', name: 'Geography, Rivers & Census' },
+            { id: 'gs_sci', name: 'General Science (Phy/Chem/Bio)' },
+            { id: 'gs_static', name: 'Static GK & Current Affairs' },
+            { id: 'gs_econ', name: 'Indian Economy, Budget & Banking' }
+        ]
+    };
+
+    const FOLDER_CATS = {
+        exams: [
+            { key: 'cgl', label: 'SSC CGL (Tier-1)' },
+            { key: 'chsl', label: 'SSC CHSL (10+2)' },
+            { key: 'cpo', label: 'SSC CPO (SI Delhi Police)' },
+            { key: 'mts', label: 'SSC MTS & Havaldar' }
+        ],
+        special: [
+            { key: 'merit', label: 'Mission Merit' },
+            { key: 'super30', label: 'Alfa Rankers Super Series' }
+        ],
+        books: [
+            { key: 'lastmile', label: 'Last Mile (English)' },
+            { key: 'warbook', label: 'The War Book (GS)' },
+            { key: 'brahmastra', label: 'Brahmastra (SSC Maths)' }
+        ]
+    };
+
+    const state = {
+        questions: [],
+        mocks: [],
+        reports: [],
+        partners: [],
+        announcements: [],
+        users: [],
+        editingQId: null,
+        editingMockId: null,
+        selectedFixedIds: new Set(),
+        bulkParsed: [],
+        isLocalPreview: false
+    };
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('adminToast');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function showAuthError(msg) {
+        const box = document.getElementById('authErrorBox');
+        if (!msg) { box.style.display = 'none'; return; }
+        box.textContent = msg;
+        box.style.display = 'block';
+    }
+
+    function toggleAdminTheme() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('ssc_theme', isDark ? 'dark' : 'light');
+    }
+
+    function toggleSidebar(open) {
+        document.getElementById('adminSidebar').classList.toggle('open', open);
+        document.getElementById('sbOverlay').classList.toggle('open', open);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ── BOOTSTRAP & AUTH ─────────────────────────────────────────────── */
+    (function initAdmin() {
+        document.body.classList.toggle('dark-mode', localStorage.getItem('ssc_theme') !== 'light');
+        const configured = window.ALFA_CLOUD && window.ALFA_CLOUD.isConfigured();
+        if (!configured) {
+            document.getElementById('configNotice').style.display = 'block';
+            document.getElementById('localPreviewBtn').style.display = 'inline-flex';
+            document.getElementById('cloudLoginForm').style.opacity = '0.6';
+        } else {
+            window.ALFA_CLOUD.init();
+            window.ALFA_CLOUD.onAuthStateChanged(async (user) => {
+                if (!user) {
+                    if (!state.isLocalPreview) showAuthGate();
+                    return;
+                }
+                const allowed = await window.ALFA_CLOUD.checkAdminAccess(user);
+                if (!allowed) {
+                    showAuthError('Access Denied: ' + user.email + ' is not in ALFA_ADMIN_EMAILS or Firestore admins/.');
+                    await window.ALFA_CLOUD.signOut();
+                    return;
+                }
+                enterDashboard(user.email, true);
+            });
+        }
+    })();
+
+    function showAuthGate() {
+        document.getElementById('authGate').style.display = 'flex';
+        document.getElementById('adminShell').classList.remove('active');
+    }
+
+    async function handleEmailAdminLogin() {
+        showAuthError('');
+        if (!window.ALFA_CLOUD.isConfigured()) {
+            showAuthError('Please paste your Firebase keys in firebase-config.js first, or use Local Preview Mode below.');
+            return;
+        }
+        const email = document.getElementById('adminEmail').value.trim();
+        const pass = document.getElementById('adminPass').value;
+        if (!email || !pass) { showAuthError('Enter admin email and password.'); return; }
+        try {
+            await window.ALFA_CLOUD.signInWithEmail(email, pass);
+        } catch (err) {
+            showAuthError(err.message || 'Sign in failed.');
+        }
+    }
+
+    async function handleGoogleAdminLogin() {
+        showAuthError('');
+        if (!window.ALFA_CLOUD.isConfigured()) {
+            showAuthError('Please paste your Firebase keys in firebase-config.js first, or use Local Preview Mode below.');
+            return;
+        }
+        try {
+            await window.ALFA_CLOUD.signInWithGoogle();
+        } catch (err) {
+            showAuthError(err.message || 'Google sign-in failed.');
+        }
+    }
+
+    function enterLocalPreviewMode() {
+        state.isLocalPreview = true;
+        enterDashboard('Local Preview (Offline Sandbox)', false);
+    }
+
+    async function enterDashboard(emailLabel, isLiveCloud) {
+        document.getElementById('authGate').style.display = 'none';
+        document.getElementById('adminShell').classList.add('active');
+        document.getElementById('adminUserEmailLbl').textContent = emailLabel;
+        const pill = document.getElementById('cloudModePill');
+        if (isLiveCloud && window.ALFA_CLOUD.isCloudLive()) {
+            pill.className = 'mode-pill pill-cloud';
+            pill.innerHTML = '<i class="fas fa-circle" style="font-size:8px;"></i> Live Firebase Cloud';
+        } else {
+            pill.className = 'mode-pill pill-local';
+            pill.innerHTML = '<i class="fas fa-circle" style="font-size:8px;"></i> Local Preview Mode';
+        }
+        await refreshAllData(false);
+    }
+
+    async function handleAdminSignOut() {
+        state.isLocalPreview = false;
+        if (window.ALFA_CLOUD.isCloudLive()) {
+            await window.ALFA_CLOUD.signOut();
+        }
+        showAuthGate();
+        showToast('Signed out');
+    }
+
+    /* ── TABS & DATA LOADING ──────────────────────────────────────────── */
+    const TAB_TITLES = {
+        overview: 'Dashboard Overview',
+        questions: 'Question Bank Manager',
+        mocks: 'Mock Test Builder',
+        reports: 'Reported Questions Inbox',
+        partners: 'Partner Applications',
+        users: 'Users, PRO Pass & Alerts'
+    };
+
+    function switchTab(tab) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+        document.getElementById('topbarTitle').textContent = TAB_TITLES[tab] || 'Admin';
+        toggleSidebar(false);
+    }
+
+    async function refreshAllData(notify) {
+        try {
+            const [qRes, mRes, rRes, pRes, aRes, uRes] = await Promise.all([
+                window.ALFA_CLOUD.fetchQuestions({ allowEmptyCloud: false }),
+                window.ALFA_CLOUD.fetchMockTests({ includeDrafts: true }),
+                window.ALFA_CLOUD.fetchQuestionReports(),
+                window.ALFA_CLOUD.fetchPartnerApplications(),
+                window.ALFA_CLOUD.fetchAnnouncements(),
+                window.ALFA_CLOUD.fetchUsers()
+            ]);
+            state.questions = qRes.items || [];
+            state.mocks = mRes.items || [];
+            state.reports = rRes.items || [];
+            state.partners = pRes.items || [];
+            state.announcements = aRes.items || [];
+            state.users = uRes.items || [];
+            renderAll();
+            if (notify) showToast('Synced latest data ✓');
+        } catch (err) {
+            showToast('Sync error: ' + (err.message || 'Check console'));
+        }
+    }
+
+    function renderAll() {
+        renderOverview();
+        renderQuestionsTable();
+        renderMocksGrid();
+        renderReportsTable();
+        renderPartnersTable();
+        renderAnnouncementsList();
+        renderUsersTable();
+    }
+
+    /* ── OVERVIEW ─────────────────────────────────────────────────────── */
+    function renderOverview() {
+        const secs = ['Reasoning', 'General Awareness', 'Quantitative Aptitude', 'English'];
+        const counts = {};
+        secs.forEach(s => counts[s] = 0);
+        state.questions.forEach(q => { counts[q.section] = (counts[q.section] || 0) + 1; });
+
+        const pubMocks = state.mocks.filter(m => m.status === 'published').length;
+        const openReps = state.reports.filter(r => (r.status || 'open') === 'open').length;
+        const pendPts = state.partners.filter(p => (p.status || 'pending') === 'pending').length;
+        const proUsers = state.users.filter(u => u.role === 'PRO Member').length;
+
+        document.getElementById('stTotalQs').textContent = state.questions.length;
+        document.getElementById('stSecBreakdown').textContent = `RE:${counts['Reasoning']} · GA:${counts['General Awareness']} · QA:${counts['Quantitative Aptitude']} · EN:${counts['English']}`;
+        document.getElementById('stTotalMocks').textContent = state.mocks.length;
+        document.getElementById('stPubMocks').textContent = `${pubMocks} published · ${state.mocks.length - pubMocks} draft`;
+        document.getElementById('stOpenReports').textContent = openReps;
+        document.getElementById('stPendingPartners').textContent = pendPts;
+        document.getElementById('stTotalUsers').textContent = state.users.length;
+        document.getElementById('stProUsers').textContent = `${proUsers} PRO Members`;
+
+        document.getElementById('nbQuestions').textContent = state.questions.length;
+        document.getElementById('nbMocks').textContent = state.mocks.length;
+        const nbRep = document.getElementById('nbReports');
+        nbRep.textContent = openReps;
+        nbRep.classList.toggle('alert', openReps > 0);
+        document.getElementById('nbPartners').textContent = pendPts;
+        document.getElementById('nbUsers').textContent = state.users.length;
+
+        const colors = { 'Reasoning': '#7C3AED', 'General Awareness': '#16A34A', 'Quantitative Aptitude': '#2563EB', 'English': '#FF5722' };
+        document.getElementById('sectionHealthBox').innerHTML = secs.map(sec => {
+            const cnt = counts[sec] || 0;
+            const pct = Math.min(100, Math.round((cnt / 25) * 100));
+            return `
+                <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:8px;">
+                        <span>${esc(sec)}</span>
+                        <span style="color:${colors[sec]}">${cnt} Qs</span>
+                    </div>
+                    <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;">
+                        <div style="height:100%;width:${pct}%;background:${colors[sec]};border-radius:99px;"></div>
+                    </div>
+                    <div style="font-size:11px;color:var(--text2);margin-top:6px;">${cnt >= 25 ? 'Ready for full 100-Q SSC mock ✓' : (25 - cnt) + ' more Qs needed for 25/sec full mock'}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function handleSeedQuestions() {
+        if (!confirm('Upload all 80 built-in bilingual questions from questions.js into your database? Existing IDs will be merged safely.')) return;
+        try {
+            const res = await window.ALFA_CLOUD.seedDefaultQuestions();
+            await refreshAllData(false);
+            showToast(`Seeded ${res.count} questions successfully ✓`);
+        } catch (err) {
+            showToast('Seed failed: ' + err.message);
+        }
+    }
+
+    async function handleSeedMocks() {
+        if (!confirm('Seed all 16 default SSC mock tests into your database?')) return;
+        try {
+            const res = await window.ALFA_CLOUD.seedDefaultMockTests();
+            await refreshAllData(false);
+            showToast(`Seeded ${res.count} mock tests successfully ✓`);
+        } catch (err) {
+            showToast('Seed failed: ' + err.message);
+        }
+    }
+
+    /* ── QUESTION BANK CRUD ───────────────────────────────────────────── */
+    function renderQuestionsTable() {
+        const qTxt = (document.getElementById('qSearch').value || '').trim().toLowerCase();
+        const sec = document.getElementById('qFilterSec').value;
+        const diff = document.getElementById('qFilterDiff').value;
+        const src = document.getElementById('qFilterSrc').value;
+
+        const filtered = state.questions.filter(q => {
+            if (sec !== 'all' && q.section !== sec) return false;
+            if (diff !== 'all' && q.difficulty !== diff) return false;
+            if (src !== 'all' && q.source !== src) return false;
+            if (qTxt) {
+                const hay = (q.id + ' ' + q.q + ' ' + (q.qHi || '') + ' ' + q.topic + ' ' + q.chapterId).toLowerCase();
+                if (!hay.includes(qTxt)) return false;
+            }
+            return true;
+        });
+
+        document.getElementById('qCountSummary').textContent = `Showing ${filtered.length} of ${state.questions.length} questions`;
+        const tbody = document.getElementById('questionsTbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">No matching questions found. Click "+ New Question" or "Bulk Import" to add some.</td></tr>';
+            return;
+        }
+
+        const letters = ['A', 'B', 'C', 'D'];
+        tbody.innerHTML = filtered.slice(0, 200).map(q => `
+            <tr>
+                <td><span class="chip c-blue">${esc(q.id)}</span></td>
+                <td>
+                    <div style="font-weight:700;">${esc(q.section)}</div>
+                    <div class="q-sub">${esc(q.topic)} · <code>${esc(q.chapterId)}</code></div>
+                </td>
+                <td>
+                    <div class="q-preview">${esc(q.q).slice(0, 150)}${q.q.length > 150 ? '…' : ''}</div>
+                    <div class="q-sub">
+                        <strong style="color:var(--green);">Ans (${letters[q.ans] || 'A'}):</strong> ${esc((q.opts || [])[q.ans] || '')}
+                        ${q.qHi ? ' · <span class="chip c-purple" style="padding:1px 6px;">हिन्दी ✓</span>' : ''}
+                    </div>
+                </td>
+                <td>
+                    <span class="chip ${q.difficulty === 'hard' ? 'c-red' : (q.difficulty === 'easy' ? 'c-green' : 'c-amber')}">${esc(q.difficulty)}</span>
+                    <div class="q-sub" style="margin-top:4px;">${esc(q.source)}</div>
+                </td>
+                <td style="white-space:nowrap;">
+                    <button class="btn btn-soft btn-sm" onclick="openQuestionModal('${esc(q.id)}')"><i class="fas fa-pen"></i></button>
+                    <button class="btn btn-red btn-sm" onclick="handleDeleteQuestion('${esc(q.id)}')"><i class="fas fa-trash"></i></button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function populateChapterDropdown(selectedChapterId) {
+        const sec = document.getElementById('qfSec').value;
+        const list = CHAPTER_MAP[sec] || [];
+        const sel = document.getElementById('qfChap');
+        sel.innerHTML = list.map(c => `<option value="${c.id}">${esc(c.name)} (${c.id})</option>`).join('');
+        if (selectedChapterId) sel.value = selectedChapterId;
+    }
+
+    function generateNextQId(section) {
+        const prefixMap = { 'Reasoning': 're_', 'General Awareness': 'gs_', 'Quantitative Aptitude': 'qa_', 'English': 'en_' };
+        const pre = prefixMap[section] || 'q_';
+        let maxN = 0;
+        state.questions.forEach(q => {
+            if (String(q.id).startsWith(pre)) {
+                const n = parseInt(String(q.id).slice(pre.length), 10);
+                if (!isNaN(n) && n > maxN) maxN = n;
+            }
+        });
+        return pre + String(maxN + 1).padStart(2, '0');
+    }
+
+    function openQuestionModal(qId) {
+        state.editingQId = qId || null;
+        const existing = qId ? state.questions.find(x => x.id === qId) : null;
+        document.getElementById('qModalTitle').textContent = existing ? ('Edit Question · ' + existing.id) : 'Add New Bilingual Question';
+
+        const sec = existing ? existing.section : 'Quantitative Aptitude';
+        document.getElementById('qfSec').value = sec;
+        populateChapterDropdown(existing ? existing.chapterId : null);
+
+        const idInp = document.getElementById('qfId');
+        idInp.value = existing ? existing.id : generateNextQId(sec);
+        idInp.readOnly = Boolean(existing);
+
+        document.getElementById('qfTopic').value = existing ? existing.topic : '';
+        document.getElementById('qfDiff').value = existing ? existing.difficulty : 'moderate';
+        document.getElementById('qfSrc').value = existing ? existing.source : 'pyq';
+        document.getElementById('qfQ').value = existing ? existing.q : '';
+        document.getElementById('qfQHi').value = existing ? (existing.qHi || '') : '';
+        document.getElementById('qfExp').value = existing ? (existing.exp || '') : '';
+        document.getElementById('qfExpHi').value = existing ? (existing.expHi || '') : '';
+
+        for (let i = 0; i < 4; i++) {
+            document.getElementById('qfOpt' + i).value = existing && existing.opts ? (existing.opts[i] || '') : '';
+            document.getElementById('qfOptHi' + i).value = existing && existing.optsHi ? (existing.optsHi[i] || '') : '';
+        }
+        const ansVal = existing ? Number(existing.ans) || 0 : 0;
+        document.querySelectorAll('input[name="qfAns"]').forEach(r => r.checked = (Number(r.value) === ansVal));
+        openModal('questionModal');
+    }
+
+    async function handleSaveQuestion() {
+        const id = document.getElementById('qfId').value.trim();
+        const section = document.getElementById('qfSec').value;
+        const chapterId = document.getElementById('qfChap').value;
+        const topic = document.getElementById('qfTopic').value.trim() || 'General';
+        const difficulty = document.getElementById('qfDiff').value;
+        const source = document.getElementById('qfSrc').value;
+        const q = document.getElementById('qfQ').value.trim();
+        const qHi = document.getElementById('qfQHi').value.trim();
+        const opts = [0,1,2,3].map(i => document.getElementById('qfOpt' + i).value.trim());
+        const optsHiRaw = [0,1,2,3].map(i => document.getElementById('qfOptHi' + i).value.trim());
+        const optsHi = optsHiRaw.some(Boolean) ? optsHiRaw.map((v, i) => v || opts[i]) : null;
+        const ansRadio = document.querySelector('input[name="qfAns"]:checked');
+        const ans = ansRadio ? Number(ansRadio.value) : 0;
+        const exp = document.getElementById('qfExp').value.trim();
+        const expHi = document.getElementById('qfExpHi').value.trim();
+
+        if (!id || !q || opts.some(o => !o)) {
+            showToast('Please fill ID, Question, and all 4 English Options');
+            return;
+        }
+        try {
+            await window.ALFA_CLOUD.saveQuestion({ id, section, chapterId, topic, difficulty, source, q, qHi, opts, optsHi, ans, exp, expHi });
+            closeModal('questionModal');
+            await refreshAllData(false);
+            showToast('Saved question ' + id + ' ✓');
+        } catch (err) {
+            showToast('Save failed: ' + err.message);
+        }
+    }
+
+    async function handleDeleteQuestion(qId) {
+        if (!confirm('Delete question ' + qId + '?')) return;
+        try {
+            await window.ALFA_CLOUD.deleteQuestion(qId);
+            await refreshAllData(false);
+            showToast('Deleted ' + qId);
+        } catch (err) {
+            showToast('Delete failed: ' + err.message);
+        }
+    }
+
+    /* ── BULK IMPORT (CSV / JSON) ─────────────────────────────────────── */
+    function openBulkModal() {
+        document.getElementById('bulkText').value = '';
+        state.bulkParsed = [];
+        document.getElementById('bulkPreviewStatus').textContent = 'Waiting for CSV or JSON data...';
+        document.getElementById('bulkImportBtn').disabled = true;
+        openModal('bulkModal');
+    }
+
+    function downloadSampleCsv() {
+        const csv = [
+            'id,section,chapterId,topic,difficulty,source,q,qHi,optA,optB,optC,optD,optHiA,optHiB,optHiC,optHiD,ans,exp,expHi',
+            'qa_21,Quantitative Aptitude,qa_perc,Percentage,easy,pyq,"If 25% of a number is 80, find the number.","यदि किसी संख्या का 25%, 80 है, तो संख्या ज्ञात कीजिए।",240,320,300,360,240,320,300,360,1,"25% = 1/4, so number = 80 × 4 = 320.","25% = 1/4, अतः संख्या = 80 × 4 = 320।"',
+            'gs_21,General Awareness,gs_polity,Polity,moderate,warbook,"Which Article deals with Right to Constitutional Remedies?","संवैधानिक उपचारों का अधिकार किस अनुच्छेद में है?",Article 19,Article 21,Article 32,Article 44,अनुच्छेद 19,अनुच्छेद 21,अनुच्छेद 32,अनुच्छेद 44,2,"Article 32 empowers citizens to move the Supreme Court for enforcement of Fundamental Rights.","अनुच्छेद 32 को डॉ. अम्बेडकर ने संविधान की आत्मा कहा है।"'
+        ].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'alfa_ssc_sample_questions.csv'; a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function handleBulkFileUpload(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            document.getElementById('bulkText').value = reader.result || '';
+            previewBulkInput();
+        };
+        reader.readAsText(file);
+    }
+
+    function parseCsvRows(text) {
+        const rows = [];
+        let cur = [], val = '', inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i], next = text[i + 1];
+            if (inQuotes) {
+                if (ch === '"' && next === '"') { val += '"'; i++; }
+                else if (ch === '"') inQuotes = false;
+                else val += ch;
+            } else {
+                if (ch === '"') inQuotes = true;
+                else if (ch === ',') { cur.push(val); val = ''; }
+                else if (ch === '\n' || ch === '\r') {
+                    if (ch === '\r' && next === '\n') i++;
+                    cur.push(val); val = '';
+                    if (cur.some(c => c.trim() !== '')) rows.push(cur);
+                    cur = [];
+                } else val += ch;
+            }
+        }
+        cur.push(val);
+        if (cur.some(c => c.trim() !== '')) rows.push(cur);
+        return rows;
+    }
+
+    function previewBulkInput() {
+        const raw = document.getElementById('bulkText').value.trim();
+        const statusEl = document.getElementById('bulkPreviewStatus');
+        const btn = document.getElementById('bulkImportBtn');
+        state.bulkParsed = [];
+        btn.disabled = true;
+        if (!raw) { statusEl.textContent = 'Waiting for CSV or JSON data...'; return; }
+
+        try {
+            let parsed = [];
+            if (raw.startsWith('[') || raw.startsWith('{')) {
+                const json = JSON.parse(raw);
+                parsed = Array.isArray(json) ? json : [json];
+            } else {
+                const rows = parseCsvRows(raw);
+                if (rows.length < 2) throw new Error('CSV needs a header row + at least 1 data row.');
+                const hdr = rows[0].map(h => h.trim().toLowerCase());
+                const col = (row, name) => {
+                    const idx = hdr.indexOf(name.toLowerCase());
+                    return idx >= 0 ? (row[idx] || '').trim() : '';
+                };
+                for (let r = 1; r < rows.length; r++) {
+                    const row = rows[r];
+                    const opts = [col(row, 'optA'), col(row, 'optB'), col(row, 'optC'), col(row, 'optD')];
+                    const optsHiRaw = [col(row, 'optHiA'), col(row, 'optHiB'), col(row, 'optHiC'), col(row, 'optHiD')];
+                    const ansStr = col(row, 'ans').toUpperCase();
+                    const ansMap = { 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
+                    const ans = ansMap[ansStr] !== undefined ? ansMap[ansStr] : (Number(ansStr) || 0);
+                    parsed.push({
+                        id: col(row, 'id') || ('imp_' + Date.now() + '_' + r),
+                        section: col(row, 'section') || 'Reasoning',
+                        chapterId: col(row, 'chapterId') || 're_series',
+                        topic: col(row, 'topic') || 'General',
+                        difficulty: col(row, 'difficulty') || 'moderate',
+                        source: col(row, 'source') || 'pyq',
+                        q: col(row, 'q'),
+                        qHi: col(row, 'qHi'),
+                        opts: opts,
+                        optsHi: optsHiRaw.some(Boolean) ? optsHiRaw.map((v, i) => v || opts[i]) : null,
+                        ans: ans,
+                        exp: col(row, 'exp'),
+                        expHi: col(row, 'expHi')
+                    });
+                }
+            }
+            const valid = parsed.filter(x => x && x.q && Array.isArray(x.opts) && x.opts[0] && x.opts[1]);
+            state.bulkParsed = valid;
+            if (valid.length === 0) {
+                statusEl.style.color = 'var(--red)';
+                statusEl.textContent = 'No valid questions detected. Ensure each item has q and opts.';
+            } else {
+                statusEl.style.color = 'var(--green)';
+                statusEl.textContent = `✓ Ready to import ${valid.length} valid question(s)!`;
+                btn.disabled = false;
+            }
+        } catch (err) {
+            statusEl.style.color = 'var(--red)';
+            statusEl.textContent = 'Parse error: ' + err.message;
+        }
+    }
+
+    async function handleBulkImportCommit() {
+        if (state.bulkParsed.length === 0) return;
+        try {
+            const res = await window.ALFA_CLOUD.bulkImportQuestions(state.bulkParsed);
+            closeModal('bulkModal');
+            await refreshAllData(false);
+            showToast(`Imported ${res.count} questions ✓`);
+        } catch (err) {
+            showToast('Bulk import failed: ' + err.message);
+        }
+    }
+
+    function exportQuestionsJsFile() {
+        const grouped = { 'Reasoning': [], 'General Awareness': [], 'Quantitative Aptitude': [], 'English': [] };
+        state.questions.forEach(q => {
+            const sec = grouped[q.section] ? q.section : 'Reasoning';
+            const clean = {
+                id: q.id, section: sec, chapterId: q.chapterId, topic: q.topic,
+                difficulty: q.difficulty, source: q.source, q: q.q,
+                opts: q.opts, ans: q.ans, exp: q.exp
+            };
+            if (q.qHi) clean.qHi = q.qHi;
+            if (q.optsHi) clean.optsHi = q.optsHi;
+            if (q.expHi) clean.expHi = q.expHi;
+            grouped[sec].push(clean);
+        });
+        const content = `/* Exported from Alfa SSC Cloud Admin (${new Date().toISOString()}) */\n` +
+            `(function (global) {\n    'use strict';\n    const QUESTION_BANK = ${JSON.stringify(grouped, null, 4)};\n` +
+            `    if (global.ALFA_BANK && global.ALFA_BANK.setCloudQuestions) {\n        global.ALFA_BANK.setCloudQuestions(Object.values(QUESTION_BANK).flat());\n    }\n    global.ALFA_EXPORTED_BANK = QUESTION_BANK;\n})(window);\n`;
+        const blob = new Blob([content], { type: 'application/javascript;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'alfa_questions_backup.js'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported ✓');
+    }
+
+    /* ── MOCK TESTS BUILDER ───────────────────────────────────────────── */
+    function renderMocksGrid() {
+        const q = (document.getElementById('mSearch').value || '').trim().toLowerCase();
+        const folder = document.getElementById('mFilterFolder').value;
+        const st = document.getElementById('mFilterStatus').value;
+
+        const filtered = state.mocks.filter(m => {
+            if (folder !== 'all' && m.folder !== folder) return false;
+            if (st !== 'all' && m.status !== st) return false;
+            if (q && !(m.title.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || m.exam.toLowerCase().includes(q))) return false;
+            return true;
+        });
+
+        const grid = document.getElementById('mocksGrid');
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">No mock tests found. Click "+ Create Mock Test" to build one.</div>';
+            return;
+        }
+
+        grid.innerHTML = filtered.map(m => {
+            const isFixed = Array.isArray(m.fixedQuestionIds) && m.fixedQuestionIds.length > 0;
+            return `
+                <div class="test-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                        <span class="chip c-blue">${esc(m.folder.toUpperCase())} · ${esc(m.cat.toUpperCase())}</span>
+                        <span class="chip ${m.status === 'published' ? 'c-green' : 'c-amber'}">${m.status === 'published' ? '● Published' : '○ Draft'}</span>
+                    </div>
+                    <div class="tc-title">${esc(m.title)}</div>
+                    <div class="tc-meta">
+                        <span><i class="fas fa-question-circle"></i> ${esc(m.qsLabel)}</span>
+                        <span><i class="fas fa-clock"></i> ${m.timeMinutes} Min</span>
+                        <span><i class="fas fa-award"></i> +${m.posMarks} / -${m.negMarks}</span>
+                        <span class="chip ${isFixed ? 'c-purple' : 'c-orange'}">${isFixed ? ('Fixed ' + m.fixedQuestionIds.length + ' Qs') : 'Auto-Pool'}</span>
+                    </div>
+                    <div style="font-size:11px;color:var(--text3);">ID: <code>${esc(m.id)}</code></div>
+                    <div class="tc-actions">
+                        <button class="btn btn-soft btn-sm" onclick="openMockModal('${esc(m.id)}')"><i class="fas fa-pen"></i> Edit</button>
+                        <button class="btn btn-soft btn-sm" onclick="toggleMockPublish('${esc(m.id)}')">${m.status === 'published' ? 'Set Draft' : 'Publish'}</button>
+                        <a href="test1.html?id=${encodeURIComponent(m.id)}&title=${encodeURIComponent(m.title)}" target="_blank" class="btn btn-outline btn-sm"><i class="fas fa-play"></i> Preview</a>
+                        <button class="btn btn-red btn-sm" onclick="handleDeleteMock('${esc(m.id)}')"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function syncMockCategoryOptions(selectedCat) {
+        const folder = document.getElementById('mfFolder').value;
+        const cats = FOLDER_CATS[folder] || FOLDER_CATS.exams;
+        const sel = document.getElementById('mfCat');
+        sel.innerHTML = cats.map(c => `<option value="${c.key}">${esc(c.label)}</option>`).join('');
+        if (selectedCat) sel.value = selectedCat;
+    }
+
+    function autoSlugMockId() {
+        if (state.editingMockId) return;
+        const title = document.getElementById('mfTitle').value.trim();
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 42);
+        document.getElementById('mfId').value = slug || ('mock_' + Date.now());
+    }
+
+    function toggleMockModeUI() {
+        const mode = document.querySelector('input[name="mfMode"]:checked').value;
+        document.getElementById('mockAutoBox').style.display = mode === 'auto' ? 'block' : 'none';
+        document.getElementById('mockFixedBox').style.display = mode === 'fixed' ? 'block' : 'none';
+        if (mode === 'fixed') renderFixedPicker();
+    }
+
+    function renderFixedPicker() {
+        const sec = document.getElementById('pickerSecFilter').value;
+        const q = (document.getElementById('pickerSearch').value || '').trim().toLowerCase();
+        const list = state.questions.filter(item => {
+            if (sec !== 'all' && item.section !== sec) return false;
+            if (q && !(item.id + ' ' + item.q + ' ' + item.topic).toLowerCase().includes(q)) return false;
+            return true;
+        });
+        document.getElementById('fixedCountLbl').textContent = state.selectedFixedIds.size + ' Questions Selected';
+        document.getElementById('fixedPickerBox').innerHTML = list.map(item => `
+            <label class="picker-item">
+                <input type="checkbox" ${state.selectedFixedIds.has(item.id) ? 'checked' : ''} onchange="toggleFixedQ('${esc(item.id)}', this.checked)">
+                <div>
+                    <div><strong>${esc(item.id)}</strong> <span class="chip c-blue" style="padding:1px 6px;font-size:10px;">${esc(item.section)}</span> <span style="color:var(--text2);">(${esc(item.topic)})</span></div>
+                    <div style="color:var(--text2);margin-top:2px;">${esc(item.q).slice(0, 110)}</div>
+                </div>
+            </label>
+        `).join('') || '<div class="empty-msg">No questions match filter.</div>';
+    }
+
+    function toggleFixedQ(id, checked) {
+        if (checked) state.selectedFixedIds.add(id);
+        else state.selectedFixedIds.delete(id);
+        document.getElementById('fixedCountLbl').textContent = state.selectedFixedIds.size + ' Questions Selected';
+    }
+
+    function clearFixedSelection() {
+        state.selectedFixedIds.clear();
+        renderFixedPicker();
+    }
+
+    function openMockModal(mockId) {
+        state.editingMockId = mockId || null;
+        const m = mockId ? state.mocks.find(x => x.id === mockId) : null;
+        document.getElementById('mModalTitle').textContent = m ? ('Edit Mock · ' + m.id) : 'Create New Mock Test';
+        document.getElementById('mfTitle').value = m ? m.title : '';
+        const idEl = document.getElementById('mfId');
+        idEl.value = m ? m.id : '';
+        idEl.readOnly = Boolean(m);
+        document.getElementById('mfFolder').value = m ? m.folder : 'exams';
+        syncMockCategoryOptions(m ? m.cat : 'cgl');
+        document.getElementById('mfExam').value = m ? m.exam : 'SSC CGL';
+        document.getElementById('mfTime').value = m ? m.timeMinutes : 30;
+        document.getElementById('mfPos').value = m ? m.posMarks : 2;
+        document.getElementById('mfNeg').value = m ? m.negMarks : 0.5;
+        document.getElementById('mfStatus').value = m ? m.status : 'published';
+        document.getElementById('mfMts').checked = m ? Boolean(m.isMtsPattern) : false;
+        document.getElementById('mfPerSec').value = m ? m.perSectionCount : 10;
+        document.getElementById('mfDiff').value = m ? m.difficulty : 'TCS Exam Balanced';
+        document.getElementById('mfSource').value = m ? m.source : 'PYQ + Fresh Mixed';
+
+        const activeSecs = m && Array.isArray(m.sections) ? m.sections : ['Reasoning', 'General Awareness', 'Quantitative Aptitude', 'English'];
+        document.querySelectorAll('.mf-sec-cb').forEach(cb => cb.checked = activeSecs.includes(cb.value));
+
+        state.selectedFixedIds = new Set(m && Array.isArray(m.fixedQuestionIds) ? m.fixedQuestionIds : []);
+        const isFixed = state.selectedFixedIds.size > 0;
+        document.querySelectorAll('input[name="mfMode"]').forEach(r => r.checked = (r.value === (isFixed ? 'fixed' : 'auto')));
+        toggleMockModeUI();
+        openModal('mockModal');
+    }
+
+    async function handleSaveMockTest() {
+        const title = document.getElementById('mfTitle').value.trim();
+        const id = document.getElementById('mfId').value.trim();
+        if (!title || !id) { showToast('Enter Mock Title and Test ID'); return; }
+
+        const mode = document.querySelector('input[name="mfMode"]:checked').value;
+        const sections = Array.from(document.querySelectorAll('.mf-sec-cb:checked')).map(cb => cb.value);
+        const fixedQuestionIds = mode === 'fixed' ? Array.from(state.selectedFixedIds) : [];
+        if (mode === 'fixed' && fixedQuestionIds.length === 0) {
+            showToast('Select at least 1 question in Fixed mode, or switch to Auto-Pick');
+            return;
+        }
+        if (mode === 'auto' && sections.length === 0) {
+            showToast('Select at least 1 section');
+            return;
+        }
+
+        const perSectionCount = Math.max(1, Number(document.getElementById('mfPerSec').value) || 10);
+        const posMarks = Number(document.getElementById('mfPos').value) || 2.0;
+        const negMarks = Number(document.getElementById('mfNeg').value) || 0;
+        const timeMinutes = Math.max(1, Number(document.getElementById('mfTime').value) || 30);
+        const totalQs = mode === 'fixed' ? fixedQuestionIds.length : (perSectionCount * sections.length);
+
+        const payload = {
+            id, title,
+            folder: document.getElementById('mfFolder').value,
+            cat: document.getElementById('mfCat').value,
+            exam: document.getElementById('mfExam').value.trim() || 'SSC CGL',
+            timeMinutes, posMarks, negMarks,
+            qsLabel: totalQs + ' Qs',
+            marksLabel: Math.round(totalQs * posMarks) + ' Marks',
+            isMtsPattern: document.getElementById('mfMts').checked,
+            sections: mode === 'fixed' ? ['Reasoning', 'General Awareness', 'Quantitative Aptitude', 'English'] : sections,
+            perSectionCount,
+            difficulty: document.getElementById('mfDiff').value,
+            source: document.getElementById('mfSource').value,
+            fixedQuestionIds,
+            status: document.getElementById('mfStatus').value
+        };
+
+        try {
+            await window.ALFA_CLOUD.saveMockTest(payload);
+            closeModal('mockModal');
+            await refreshAllData(false);
+            showToast('Mock test saved ✓');
+        } catch (err) {
+            showToast('Save failed: ' + err.message);
+        }
+    }
+
+    async function toggleMockPublish(mockId) {
+        const m = state.mocks.find(x => x.id === mockId);
+        if (!m) return;
+        const next = m.status === 'published' ? 'draft' : 'published';
+        await window.ALFA_CLOUD.saveMockTest(Object.assign({}, m, { status: next }));
+        await refreshAllData(false);
+        showToast(`Mock marked as ${next}`);
+    }
+
+    async function handleDeleteMock(mockId) {
+        if (!confirm('Delete mock test ' + mockId + '?')) return;
+        await window.ALFA_CLOUD.deleteMockTest(mockId);
+        await refreshAllData(false);
+        showToast('Mock deleted');
+    }
+
+    /* ── REPORTED QUESTIONS INBOX ─────────────────────────────────────── */
+    function renderReportsTable() {
+        const st = document.getElementById('repFilterStatus').value;
+        const filtered = state.reports.filter(r => st === 'all' || (r.status || 'open') === st);
+        const tbody = document.getElementById('reportsTbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">No reported questions right now. All clean! ✓</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map(r => {
+            const status = r.status || 'open';
+            const dateStr = r.date ? new Date(r.date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+            return `
+                <tr>
+                    <td><span class="chip c-blue">${esc(r.qId)}</span></td>
+                    <td>
+                        <div style="font-weight:700;">${esc(r.reason)}</div>
+                        <div class="q-sub">${esc(r.note || 'No additional student note')}</div>
+                    </td>
+                    <td>
+                        <div style="font-size:12px;"><code>${esc(r.testId || '-')}</code></div>
+                        <div class="q-sub">${esc(dateStr)}</div>
+                    </td>
+                    <td><span class="chip ${status === 'open' ? 'c-red' : (status === 'resolved' ? 'c-green' : 'c-amber')}">${esc(status)}</span></td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-soft btn-sm" onclick="editReportedQuestion('${esc(r.qId)}')"><i class="fas fa-pen"></i> Fix Q</button>
+                        <button class="btn btn-green btn-sm" onclick="setReportStatus('${esc(r.docId)}','resolved')">Resolve</button>
+                        <button class="btn btn-outline btn-sm" onclick="setReportStatus('${esc(r.docId)}','dismissed')">Dismiss</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function editReportedQuestion(qId) {
+        const found = state.questions.find(q => q.id === qId);
+        if (!found) { showToast('Question ' + qId + ' not found in current bank'); return; }
+        openQuestionModal(qId);
+    }
+
+    async function setReportStatus(docId, status) {
+        await window.ALFA_CLOUD.updateReportStatus(docId, status);
+        await refreshAllData(false);
+        showToast('Report marked ' + status);
+    }
+
+    /* ── PARTNER APPLICATIONS INBOX ───────────────────────────────────── */
+    function renderPartnersTable() {
+        const st = document.getElementById('ptFilterStatus').value;
+        const filtered = state.partners.filter(p => st === 'all' || (p.status || 'pending') === st);
+        const tbody = document.getElementById('partnersTbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">No partner applications received yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map(p => {
+            const status = p.status || 'pending';
+            return `
+                <tr>
+                    <td>
+                        <div style="font-weight:700;">${esc(p.name)}</div>
+                        <div class="q-sub"><code>${esc(p.refId || '')}</code></div>
+                    </td>
+                    <td>
+                        <div><a href="${esc(p.link)}" target="_blank" rel="noopener" style="color:var(--orange);font-weight:700;">${esc(p.link)}</a></div>
+                        <div class="q-sub">${esc(p.contact)}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight:700;">${esc(p.role)}</div>
+                        <div class="q-sub">${esc(p.note || '-')}</div>
+                    </td>
+                    <td><span class="chip ${status === 'approved' ? 'c-green' : (status === 'rejected' ? 'c-red' : 'c-amber')}">${esc(status)}</span></td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-green btn-sm" onclick="setPartnerStatus('${esc(p.docId)}','approved')">Approve</button>
+                        <button class="btn btn-red btn-sm" onclick="setPartnerStatus('${esc(p.docId)}','rejected')">Reject</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function setPartnerStatus(docId, status) {
+        await window.ALFA_CLOUD.updatePartnerStatus(docId, status);
+        await refreshAllData(false);
+        showToast('Partner marked ' + status);
+    }
+
+    /* ── ANNOUNCEMENTS & USERS ────────────────────────────────────────── */
+    function renderAnnouncementsList() {
+        const box = document.getElementById('announcementsList');
+        if (state.announcements.length === 0) {
+            box.innerHTML = '<div style="font-size:12.5px;color:var(--text2);">No live cloud announcements yet. Publish one above to show inside index.html notifications!</div>';
+            return;
+        }
+        box.innerHTML = state.announcements.map(a => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);">
+                <div>
+                    <div style="font-size:11px;font-weight:800;color:var(--orange);">${esc(a.dateLabel || '')}</div>
+                    <div style="font-weight:700;font-size:13.5px;">${esc(a.title)}</div>
+                    <div style="font-size:12px;color:var(--text2);">${esc(a.desc)}</div>
+                </div>
+                <button class="btn btn-red btn-sm" onclick="handleDeleteAnnouncement('${esc(a.id)}')"><i class="fas fa-trash"></i></button>
+            </div>
+        `).join('');
+    }
+
+    async function handlePublishAnnouncement() {
+        const title = document.getElementById('annTitle').value.trim();
+        const desc = document.getElementById('annDesc').value.trim();
+        const dateLabel = document.getElementById('annDate').value.trim();
+        if (!title || !desc) { showToast('Enter title and description'); return; }
+        await window.ALFA_CLOUD.saveAnnouncement({ title, desc, dateLabel: dateLabel || undefined });
+        document.getElementById('annTitle').value = '';
+        document.getElementById('annDesc').value = '';
+        document.getElementById('annDate').value = '';
+        await refreshAllData(false);
+        showToast('Announcement published live 📢');
+    }
+
+    async function handleDeleteAnnouncement(id) {
+        await window.ALFA_CLOUD.deleteAnnouncement(id);
+        await refreshAllData(false);
+        showToast('Announcement deleted');
+    }
+
+    function renderUsersTable() {
+        const q = (document.getElementById('uSearch').value || '').trim().toLowerCase();
+        const filtered = state.users.filter(u => !q || ((u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q));
+        const tbody = document.getElementById('usersTbody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-msg">No registered students synced yet. Students appear here automatically when they sign in.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map(u => {
+            const isPro = u.role === 'PRO Member';
+            const lastStr = u.lastSeen ? new Date(u.lastSeen).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+            return `
+                <tr>
+                    <td>
+                        <div style="font-weight:700;">${esc(u.name || 'Aspirant')}</div>
+                        <div class="q-sub">${esc(u.email)}</div>
+                    </td>
+                    <td>${esc(u.targetExam || 'SSC CGL')} · ${esc(u.category || 'UR')}</td>
+                    <td><span class="chip ${isPro ? 'c-amber' : 'c-blue'}">${isPro ? '👑 PRO Member' : '👤 Normal User'}</span></td>
+                    <td style="font-size:12px;color:var(--text2);">${esc(lastStr)}</td>
+                    <td>
+                        <button class="btn ${isPro ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="toggleUserPro('${esc(u.uid)}', '${isPro ? 'Normal User' : 'PRO Member'}')">
+                            ${isPro ? 'Revoke PRO' : 'Grant PRO 👑'}
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function toggleUserPro(uid, nextRole) {
+        await window.ALFA_CLOUD.updateUserRole(uid, nextRole);
+        await refreshAllData(false);
+        showToast('Updated user plan to ' + nextRole);
+    }
+</script>
+</body>
+</html>

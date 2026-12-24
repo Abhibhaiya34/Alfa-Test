@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Test Generator — Alfa SSC</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="questions.js"></script>
+    <style>
+        /* ===================== ALFA THEME VARIABLES ===================== */
+        :root {
+            --primary: #FF5722; --primary-dark: #E64A19; --primary-light: #fff3e0;
+            --secondary: #2196F3;
+            --text-dark: #212121; --text-grey: #757575;
+            --bg-light: #f5f7fb; --white: #ffffff;
+            --success: #00C853; --danger: #D32F2F; --warning: #F9A825;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow: 0 4px 16px rgba(0,0,0,0.08);
+            --border: #eeeeee;
+            --radius: 12px; --radius-lg: 16px;
+        }
+
+        /* ===================== DARK MODE ===================== */
+        body.dark-mode {
+            --text-dark: #f1f1f1; --text-grey: #aaaaaa;
+            --bg-light: #121212; --white: #1e1e1e;
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.5);
+            --border: #333333;
+            background-color: var(--bg-light) !important;
+            color: var(--text-dark) !important;
+        }
+        body.dark-mode h1,body.dark-mode h2,body.dark-mode h3,
+        body.dark-mode h4,body.dark-mode h5,body.dark-mode h6,
+        body.dark-mode p { color: var(--text-dark) !important; }
+        body.dark-mode .text-dark { color: var(--text-dark) !important; }
+        body.dark-mode .text-muted { color: var(--text-grey) !important; }
+        body.dark-mode .app-header,
+        body.dark-mode .bottom-nav,
+        body.dark-mode .gen-card,
+        body.dark-mode .step-panel,
+        body.dark-mode .option-chip { background-color: var(--white) !important; border-color: var(--border) !important; }
+        body.dark-mode .option-chip { color: var(--text-dark) !important; }
+        body.dark-mode .option-chip.selected { background: rgba(255,87,34,0.15) !important; border-color: var(--primary) !important; color: var(--primary) !important; }
+        body.dark-mode .gen-input { background: var(--bg-light) !important; color: var(--text-dark) !important; border-color: var(--border) !important; }
+        body.dark-mode .chapter-row { background: var(--bg-light) !important; border-color: var(--border) !important; }
+        body.dark-mode .chapter-row.selected { background: rgba(255,87,34,0.08) !important; border-color: var(--primary) !important; }
+        body.dark-mode .subject-tab { color: var(--text-grey) !important; }
+        body.dark-mode .subject-tab.active { color: var(--primary) !important; background: rgba(255,87,34,0.08) !important; }
+        body.dark-mode .step-dot { background: var(--border) !important; }
+        body.dark-mode .step-dot.done { background: var(--primary) !important; }
+        body.dark-mode .modal-inner { background: var(--white) !important; }
+        body.dark-mode .alloc-input { background: var(--bg-light) !important; color: var(--text-dark) !important; border-color: var(--border) !important; }
+
+        /* ===================== BASE ===================== */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); margin: 0; padding: 0; }
+
+        /* ===================== HEADER ===================== */
+        .app-header {
+            background: var(--white);
+            padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+        .brand-logo { font-weight: 800; font-size: 1.4rem; color: var(--primary); text-decoration: none; letter-spacing: -0.5px; }
+        .action-icons i { font-size: 1.2rem; margin-left: 15px; color: var(--text-dark); cursor: pointer; }
+
+        /* ===================== HERO BANNER ===================== */
+        .gen-hero {
+            background: linear-gradient(135deg, #b71c1c, #FF5722);
+            color: white; padding: 24px 20px 28px;
+            border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;
+            margin-bottom: 20px;
+        }
+        .gen-hero h2 { font-size: 1.35rem; font-weight: 800; margin: 0 0 4px; }
+        .gen-hero p { font-size: 0.85rem; opacity: 0.85; margin: 0; }
+
+        /* ===================== STEP INDICATOR ===================== */
+        .step-indicator {
+            display: flex; align-items: center; justify-content: center;
+            gap: 6px; padding: 0 20px 20px;
+        }
+        .step-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--border); transition: all 0.3s;
+        }
+        .step-dot.done { background: var(--primary); transform: scale(1.2); }
+        .step-dot.active { background: var(--primary); width: 22px; border-radius: 4px; }
+
+        /* ===================== STEP PANELS ===================== */
+        .step-panel {
+            background: var(--white); border-radius: var(--radius-lg);
+            margin: 0 16px 16px; padding: 20px;
+            box-shadow: var(--shadow-sm); display: none;
+            max-width: 720px; margin-left: auto; margin-right: auto;
+        }
+        @media (max-width: 752px) {
+            .step-panel { margin: 0 16px 16px; }
+        }
+        .step-panel.active { display: block; animation: slideIn 0.25s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .step-label {
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.8px; color: var(--primary); margin-bottom: 6px;
+        }
+        .step-title { font-size: 1.1rem; font-weight: 800; margin: 0 0 18px; color: var(--text-dark); }
+
+        /* ===================== INPUT ===================== */
+        .gen-input {
+            width: 100%; padding: 13px 15px;
+            border: 2px solid var(--border); border-radius: var(--radius);
+            font-size: 1rem; font-family: 'Inter', sans-serif;
+            background: var(--bg-light); color: var(--text-dark);
+            transition: border-color 0.2s; outline: none;
+        }
+        .gen-input:focus { border-color: var(--primary); }
+
+        /* ===================== OPTION CHIPS ===================== */
+        .chips-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        .option-chip {
+            padding: 9px 16px; border-radius: 30px;
+            border: 2px solid var(--border); background: var(--white);
+            font-size: 0.88rem; font-weight: 600; color: var(--text-grey);
+            cursor: pointer; transition: all 0.2s; user-select: none;
+        }
+        .option-chip.selected {
+            background: var(--primary-light); border-color: var(--primary);
+            color: var(--primary);
+        }
+        .option-chip:active { transform: scale(0.96); }
+
+        /* ===================== SUBJECT TABS ===================== */
+        .subject-tabs {
+            display: flex; overflow-x: auto; gap: 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 16px; scrollbar-width: none;
+        }
+        .subject-tabs::-webkit-scrollbar { display: none; }
+        .subject-tab {
+            padding: 10px 18px; font-weight: 700; font-size: 0.88rem;
+            color: var(--text-grey); white-space: nowrap; cursor: pointer;
+            border-bottom: 3px solid transparent; margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        .subject-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(255,87,34,0.04); }
+
+        /* ===================== CHAPTER ROWS & COLLAPSIBLE GROUPS ===================== */
+        .chapter-group { margin-bottom: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-light); overflow: hidden; }
+        .chapter-group-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; cursor: pointer; font-weight: 700; color: var(--text-dark); background: var(--white); transition: background 0.2s; }
+        .chapter-group-header:active { background: var(--bg-light); }
+        .chapter-group-header .chevron { transition: transform 0.3s ease; color: var(--text-grey); }
+        .chapter-group.expanded .chapter-group-header .chevron { transform: rotate(180deg); }
+        .chapter-group-body { display: none; padding: 10px 14px; border-top: 1px solid var(--border); }
+        .chapter-group.expanded .chapter-group-body { display: block; }
+        
+        .chapter-row { display: flex; align-items: center; padding: 12px 14px; border-radius: 8px; border: 1.5px solid rgba(0,0,0,0.05); background: var(--white); margin-bottom: 8px; cursor: pointer; transition: all 0.2s; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .chapter-row:last-child { margin-bottom: 0; }
+        .chapter-row.selected { background: rgba(255,87,34,0.06); border-color: var(--primary); }
+        .chapter-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+        .chapter-row.selected .chapter-check { background: var(--primary); border-color: var(--primary); }
+        .chapter-row.selected .chapter-check::after { content: '✓'; color: white; font-size: 0.75rem; font-weight: 900; }
+        .chapter-name { font-weight: 600; font-size: 0.85rem; color: var(--text-dark); flex: 1; line-height: 1.4; }
+        .chapter-meta { font-size: 0.7rem; color: var(--text-grey); text-align: right; line-height: 1.5; }
+        
+        /* Dark Mode Extends */
+        body.dark-mode .chapter-group { background: var(--bg-light); border-color: var(--border); }
+        body.dark-mode .chapter-group-header { background: var(--white); color: var(--text-dark); }
+        body.dark-mode .chapter-row { background: var(--bg-light); border-color: var(--border); }
+
+        /* ===================== ALLOCATION INPUTS ===================== */
+        .alloc-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 0; border-bottom: 1px solid var(--border);
+        }
+        .alloc-row:last-child { border-bottom: none; }
+        .alloc-name { font-weight: 600; font-size: 0.9rem; color: var(--text-dark); }
+        .alloc-input {
+            width: 64px; padding: 7px 10px; text-align: center;
+            border: 2px solid var(--border); border-radius: 8px;
+            font-size: 0.95rem; font-weight: 700; font-family: 'Inter', sans-serif;
+            background: var(--bg-light); color: var(--text-dark); outline: none;
+            transition: border-color 0.2s;
+        }
+        .alloc-input:focus { border-color: var(--primary); }
+        .alloc-counter { display: flex; align-items: center; gap: 6px; }
+        .alloc-btn {
+            width: 30px; height: 30px; border-radius: 50%; border: none;
+            background: var(--primary-light); color: var(--primary);
+            font-size: 1.1rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s;
+        }
+        .alloc-btn:active { background: var(--primary); color: white; }
+
+        /* ===================== SUMMARY CARD ===================== */
+        .summary-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,87,34,0.12); color: var(--primary);
+            border-radius: 20px; padding: 6px 14px;
+            font-size: 0.82rem; font-weight: 700; margin: 4px;
+        }
+
+        /* ===================== ALLOCATION COUNTER BADGE ===================== */
+        .alloc-badge {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,87,34,0.12); border-radius: var(--radius);
+            padding: 12px 16px; margin-bottom: 16px;
+        }
+        .alloc-badge-label { font-size: 0.82rem; color: var(--primary); font-weight: 600; }
+        .alloc-badge-val { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+
+        /* ===================== BUTTONS ===================== */
+        .btn-primary-full {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; border: none; border-radius: var(--radius);
+            font-size: 1rem; font-weight: 700; font-family: 'Inter', sans-serif;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(255,87,34,0.3); letter-spacing: 0.3px;
+        }
+        .btn-primary-full:active { transform: scale(0.98); }
+        .btn-secondary-full {
+            width: 100%; padding: 13px;
+            background: var(--white); color: var(--text-grey);
+            border: 1.5px solid var(--border); border-radius: var(--radius);
+            font-size: 0.95rem; font-weight: 600; font-family: 'Inter', sans-serif;
+            cursor: pointer; margin-top: 10px; transition: all 0.2s;
+        }
+        .btn-secondary-full:active { background: var(--bg-light); }
+
+        /* ===================== MIXED DB SPLIT ===================== */
+        .mixed-split {
+            display: none; background: var(--bg-light);
+            border-radius: var(--radius); padding: 15px;
+            margin-top: 14px; border: 1.5px solid var(--border);
+        }
+        .mixed-split.show { display: block; }
+        .split-label { font-size: 0.8rem; font-weight: 700; color: var(--text-grey); margin-bottom: 10px; }
+        .split-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .split-row:last-child { margin-bottom: 0; }
+        .split-tag { width: 50px; font-size: 0.78rem; font-weight: 700; color: var(--text-dark); }
+        .split-input {
+            flex: 1; padding: 8px 12px;
+            border: 2px solid var(--border); border-radius: 8px;
+            font-size: 0.95rem; font-weight: 700; font-family: 'Inter', sans-serif;
+            background: var(--white); color: var(--text-dark); outline: none;
+            transition: border-color 0.2s; text-align: center;
+        }
+        .split-input:focus { border-color: var(--primary); }
+
+        /* ===================== GENERATE BUTTON ===================== */
+        .btn-generate {
+            width: 100%; padding: 16px;
+            background: linear-gradient(135deg, #FF5722, #b71c1c);
+            color: white; border: none; border-radius: var(--radius);
+            font-size: 1.05rem; font-weight: 800; font-family: 'Inter', sans-serif;
+            cursor: pointer; box-shadow: 0 6px 20px rgba(255,87,34,0.35);
+            letter-spacing: 0.5px; transition: transform 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-generate:active { transform: scale(0.98); }
+
+        /* ===================== BOTTOM NAV ===================== */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 72px; background: var(--white); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; z-index: 1000; padding: 0 8px; }
+        .bnav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1; padding: 6px 4px; border: none; background: transparent; text-decoration: none; color: var(--text-grey); }
+        .bnav-icon { font-size: 20px; color: var(--text-grey); }
+        .bnav-label { font-size: 10px; font-weight: 600; color: var(--text-grey); }
+        .bnav-item.active .bnav-icon, .bnav-item.active .bnav-label { color: var(--primary); }
+        .bnav-fab { width: 56px; height: 56px; border-radius: 50%; background: var(--primary); border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 24px rgba(255,87,34,.32); gap: 1px; margin-top: -16px; text-decoration: none; }
+        .bnav-fab-icon { font-size: 20px; color: white; }
+        .bnav-fab-label { font-size: 9px; font-weight: 700; color: white; }
+
+        /* ===================== SPACER ===================== */
+        .page-spacer { height: 90px; }
+
+        /* ===================== TOAST ===================== */
+        .toast-bar {
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: #212121; color: white; padding: 12px 24px; border-radius: 30px;
+            font-size: 0.88rem; font-weight: 600; z-index: 9999;
+            opacity: 0; transition: all 0.35s; pointer-events: none; white-space: nowrap;
+            max-width: 90vw; text-align: center;
+        }
+        .toast-bar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ===================== PROGRESS BAR ===================== */
+        .progress-bar-wrap { background: var(--border); border-radius: 10px; height: 4px; margin-bottom: 20px; max-width: 720px; margin-left: auto; margin-right: auto; }
+        .progress-bar-fill { height: 4px; border-radius: 10px; background: var(--primary); transition: width 0.4s ease; }
+    </style>
+</head>
+<body class="dark-mode">
+
+<header class="app-header">
+    <a href="index.html" class="brand-logo" style="display:flex; align-items:center; gap:8px; text-decoration:none;">
+        <img src="logo.png" alt="Alfa SSC" style="width:32px; height:32px; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'">
+        <span>Alfa<span style="color:var(--primary-dark);">SSC</span></span>
+    </a>
+    <div class="action-icons" style="display:flex; align-items:center;">
+        <i class="fas fa-moon" id="darkToggle" title="Toggle Dark Mode" onclick="toggleGenTheme()"></i>
+    </div>
+</header>
+
+<div class="gen-hero">
+    <h2><i class="fas fa-flask me-2"></i>Custom Test Generator</h2>
+    <p>Build your own practice test — pick subjects, chapters, timer, marks etc</p>
+    <div style="margin-top:14px; background:rgba(0,0,0,0.2); padding:10px 14px; border-radius:10px; font-size:0.85rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; border:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex; flex-direction:column; align-items:center;">
+            <div style="color:#FFB347; font-size:1.1rem;"><span id="heroDbTotal">80</span> <span style="font-size:0.75rem;">Questions</span></div>
+            <span style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.5px; opacity:0.8;">In Vault</span>
+        </div>
+        <div style="height:24px; width:1px; background:rgba(255,255,255,0.2);"></div>
+        <div style="display:flex; flex-direction:column; align-items:center;">
+            <div style="color:#4ADE80; font-size:1.1rem;"><span id="heroUnattempted">80</span> <span style="font-size:0.75rem;">Questions</span></div>
+            <span style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.5px; opacity:0.8;">Unattempted</span>
+        </div>
+        <div style="height:24px; width:1px; background:rgba(255,255,255,0.2);"></div>
+        <div style="display:flex; flex-direction:column; align-items:center;">
+            <div style="color:#F87171; font-size:1.1rem;"><span id="heroAttempted">0</span> <span style="font-size:0.75rem;">Questions</span></div>
+            <span style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.5px; opacity:0.8;">Attempted</span>
+        </div>
+    </div>
+</div>
+
+<div class="step-indicator" id="stepDots">
+    <div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div>
+</div>
+
+<div style="padding: 0 16px;">
+    <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar" style="width: 11.1111%;"></div>
+    </div>
+</div>
+
+<!-- STEP 1 -->
+<div class="step-panel active" id="step1">
+    <div class="step-label">Step 1 of 9</div>
+    <div class="step-title">What's your test name?</div>
+    <input type="text" class="gen-input" id="testTitle" placeholder="e.g. Math Weak Area Test" maxlength="60" autocomplete="off">
+    <button class="btn-primary-full mt-3" onclick="nextStep(1)">Continue <i class="fas fa-arrow-right ms-2"></i></button>
+</div>
+
+<!-- STEP 2 -->
+<div class="step-panel" id="step2">
+    <div class="step-label">Step 2 of 9</div>
+    <div class="step-title">Select Target Exam</div>
+    <div class="chips-grid" id="examChips">
+        <div class="option-chip selected" onclick="selectSingleChip('examChips', this, 'SSC CGL')">SSC CGL</div>
+        <div class="option-chip" onclick="selectSingleChip('examChips', this, 'SSC CHSL')">SSC CHSL</div>
+        <div class="option-chip" onclick="selectSingleChip('examChips', this, 'SSC CPO')">SSC CPO</div>
+        <div class="option-chip" onclick="selectSingleChip('examChips', this, 'SSC MTS')">SSC MTS</div>
+        <div class="option-chip" onclick="selectSingleChip('examChips', this, 'Selection Post')">Selection Post</div>
+        <div class="option-chip" onclick="selectSingleChip('examChips', this, 'All SSC Exams')">All SSC Exams</div>
+    </div>
+    <button class="btn-primary-full mt-3" onclick="nextStep(2)">Continue <i class="fas fa-arrow-right ms-2"></i></button>
+    <button class="btn-secondary-full" onclick="prevStep(2)">← Back</button>
+</div>
+
+<!-- STEP 3 -->
+<div class="step-panel" id="step3">
+    <div class="step-label">Step 3 of 9</div>
+    <div class="step-title">Select Subjects</div>
+    <div class="chips-grid" id="subjChips">
+        <div class="option-chip selected" data-subj="Quantitative Aptitude" onclick="toggleMultiChip(this)">📐 Quantitative Aptitude</div>
+        <div class="option-chip selected" data-subj="Reasoning" onclick="toggleMultiChip(this)">🧠 General Intelligence &amp; Reasoning</div>
+        <div class="option-chip" data-subj="English" onclick="toggleMultiChip(this)">📖 English Comprehension</div>
+        <div class="option-chip" data-subj="General Awareness" onclick="toggleMultiChip(this)">🌍 General Awareness (GS)</div>
+    </div>
+    <button class="btn-primary-full mt-3" onclick="nextStep(3)">Continue <i class="fas fa-arrow-right ms-2"></i></button>
+    <button class="btn-secondary-full" onclick="prevStep(3)">← Back</button>
+</div>
+
+<!-- STEP 4 -->
+<div class="step-panel" id="step4">
+    <div class="step-label">Step 4 of 9</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div class="step-title" style="margin:0;">Pick Chapters &amp; Topics</div>
+        <span id="selectedChaptersBadge" style="font-size:0.78rem;font-weight:700;color:var(--primary);background:rgba(255,87,34,0.12);padding:4px 10px;border-radius:99px;">0 Chapters</span>
+    </div>
+    <div id="chaptersContainer"></div>
+    <button class="btn-primary-full mt-3" onclick="nextStep(4)">Continue <i class="fas fa-arrow-right ms-2"></i></button>
+    <button class="btn-secondary-full" onclick="prevStep(4)">← Back</button>
+</div>
+
+<!-- STEP 5 -->
+<div class="step-panel" id="step5">
+    <div class="step-label">Step 5 of 9</div>
+    <div class="step-title">Question Source &amp; Attempt Filter</div>
+    <div class="chips-grid" id="sourceChips">
+        <div class="option-chip selected" onclick="selectSingleChip('sourceChips', this, 'PYQ + Fresh Mixed')">🔥 PYQ + Fresh Mixed</div>
+        <div class="option-chip" onclick="selectSingleChip('sourceChips', this, '100% Official PYQs (2018-2025)')">🏛️ 100% Official PYQs</div>
+        <div class="option-chip" onclick="selectSingleChip('sourceChips', this, 'Unattempted Only')">✨ Unattempted Only</div>
+        <div class="option-chip" onclick="selectSingleChip('sourceChips', this, 'Previously Wrong / Skipped')">🎯 Weak Area (Wrong/Skipped)</div>
+    </div>
+    <button class="btn-primary-full mt-3" onclick="nextStep(5)">Continue <i class="fas fa-arrow-right ms-2"></i></button>
+    <button class="btn-secondary-full" onclick="prevStep(5)">← Back</button>
+</div>
+
+<!-- STEP 6 -->
+<div class="step-panel" id="step6">
+    <div class="step-label">Step 6 of 9</div>
+    <div class="step-title">Difficulty Distribution</div>
+    <div class="chips-grid" id="diffChips">
+        <div class="option-chip selected" onclick="selectSingleChip('diffChips', this, 'TCS Exam Balanced')">⚡ TCS Exam Balanced (Recommended)</div>
+        <div class="option-chip" onclick="selectSingleChip('diffChips', this, 'Moderate to Hard')">🔥 Moderate to Hard (Rank Booster)</div>
+        <div class="option-chip" onclick="selectSingleChip('diffChips', this, 'Easy to Moderate')">🌱 Easy to Moderate</div>
+    </div>
+    <button class="btn-primary-full mt-3" onclick="nextStep(6)">Continue <i class="fas fa-arrow-right ms-2"></i></button>
+    <button class="btn-secondary-full" onclick="prevStep(6)">← Back</button>
+</div>
+
+<!-- STEP 7 -->
+<div class="step-panel" id="step7">
+    <div class="step-label">Step 7 of 9</div>
+    <div class="step-title">Total Questions</div>
+    <div class="alloc-badge">
+        <span class="alloc-badge-label">Selected Question Count</span>
+        <span class="alloc-badge-val" id="qCountDisplay">20 Questions</span>
+    </div>
+    <div class="chips-grid" id="qCountChips">
+        <div class="option-chip" onclick="selectQCount(this, 10)">10 Qs</div>
+        <div class="option-chip selected" onclick="selectQCount(this, 20)">20 Qs</div>
+        <div class="option-chip" onclick="selectQCount(this, 40)">40 Qs</div>
+        <div class="option-chip" onclick="selectQCount(this, 80)">80 Qs (Full Vault)</div>
+    </div>
+    <button class="btn-primary-full mt-3" onclick="nextStep(7)">Continue <i class="fas fa-arrow-right ms-2"></i></button>
+    <button class="btn-secondary-full" onclick="prevStep(7)">← Back</button>
+</div>
+
+<!-- STEP 8 -->
+<div class="step-panel" id="step8">
+    <div class="step-label">Step 8 of 9</div>
+    <div class="step-title">Timer &amp; Marking Scheme</div>
+    <div style="margin-bottom:14px;">
+        <div class="small fw-bold mb-2 text-muted">Duration (Minutes)</div>
+        <div class="chips-grid" id="timeChips">
+            <div class="option-chip" onclick="selectSingleChip('timeChips', this, '15 Min')">15 Min</div>
+            <div class="option-chip selected" onclick="selectSingleChip('timeChips', this, '20 Min')">20 Min</div>
+            <div class="option-chip" onclick="selectSingleChip('timeChips', this, '30 Min')">30 Min</div>
+            <div class="option-chip" onclick="selectSingleChip('timeChips', this, '60 Min')">60 Min</div>
+        </div>
+    </div>
+    <div>
+        <div class="small fw-bold mb-2 text-muted">Marking Scheme</div>
+        <div class="chips-grid" id="markChips">
+            <div class="option-chip selected" onclick="selectSingleChip('markChips', this, '+2.0 / -0.50 (Tier-1)')">+2.0 / -0.50 (Tier-1)</div>
+            <div class="option-chip" onclick="selectSingleChip('markChips', this, '+3.0 / -1.00 (Tier-2)')">+3.0 / -1.00 (Tier-2)</div>
+            <div class="option-chip" onclick="selectSingleChip('markChips', this, '+1.0 / 0.00 (No Negative)')">+1.0 / No Negative</div>
+        </div>
+    </div>
+    <button class="btn-primary-full mt-3" onclick="nextStep(8)">Review Blueprint <i class="fas fa-arrow-right ms-2"></i></button>
+    <button class="btn-secondary-full" onclick="prevStep(8)">← Back</button>
+</div>
+
+<!-- STEP 9 -->
+<div class="step-panel" id="step9">
+    <div class="step-label">Step 9 of 9 · Ready to Launch</div>
+    <div class="step-title">Your Custom Test Blueprint</div>
+    <div id="blueprintSummary" style="margin-bottom:20px;"></div>
+    <button class="btn-generate" onclick="launchGeneratedTest()"><i class="fas fa-rocket"></i> Generate &amp; Start Test Now</button>
+    <button class="btn-secondary-full" onclick="prevStep(9)">← Modify Settings</button>
+</div>
+
+<div class="toast-bar" id="genToast">Please enter a test name</div>
+
+<div class="page-spacer"></div>
+
+<nav class="bottom-nav">
+    <a href="index.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+        <span class="bnav-icon">🏠</span>
+        <span class="bnav-label">Home</span>
+    </a>
+    <a href="tests.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+        <span class="bnav-icon">📖</span>
+        <span class="bnav-label">Tests</span>
+    </a>
+    <a href="generator.html" class="bnav-fab" onclick="sessionStorage.removeItem('ssc_router_state')">
+        <span class="bnav-fab-icon"><i class="fas fa-flask"></i></span>
+        <span class="bnav-fab-label">Rank Up</span>
+    </a>
+    <a href="analysis.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+        <span class="bnav-icon">📊</span>
+        <span class="bnav-label">Analysis</span>
+    </a>
+    <a href="profile.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+        <span class="bnav-icon">👤</span>
+        <span class="bnav-label">Profile</span>
+    </a>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firebase-cloud.js"></script>
+<script>
+    let currentStep = 1;
+    const SUBJECT_CHAPTERS = {
+        'Quantitative Aptitude': {
+            icon: '📐',
+            label: 'Quantitative Aptitude',
+            chapters: [
+                { id: 'qa_perc', name: 'Percentage, Profit & Loss, Discount', meta: '1,840 Qs · PYQ + Fresh', defaultSelected: true },
+                { id: 'qa_si_ci', name: 'Simple & Compound Interest, Installments', meta: '1,120 Qs · PYQ + Fresh', defaultSelected: true },
+                { id: 'qa_ratio', name: 'Ratio, Mixture, Partnership & Average', meta: '1,620 Qs · PYQ + Fresh', defaultSelected: true },
+                { id: 'qa_tsw', name: 'Time & Work, Pipe & Cistern, Time Speed Distance', meta: '1,950 Qs · PYQ + Fresh', defaultSelected: false },
+                { id: 'qa_geom', name: 'Geometry, Circle Theorems, Mensuration 2D & 3D', meta: '2,410 Qs · PYQ + Fresh', defaultSelected: true },
+                { id: 'qa_alg', name: 'Algebra, Trigonometry, Height & Distance, Number System', meta: '2,190 Qs · PYQ + Fresh', defaultSelected: false },
+                { id: 'qa_di', name: 'Data Interpretation (Tables, Pie, Bar & Line Graphs)', meta: '980 Qs · PYQ + Fresh', defaultSelected: false }
+            ]
+        },
+        'Reasoning': {
+            icon: '🧠',
+            label: 'General Intelligence & Reasoning',
+            chapters: [
+                { id: 're_series', name: 'Analogy, Odd One Out & Number/Alphabet Series', meta: '2,310 Qs · PYQ + Fresh', defaultSelected: true },
+                { id: 're_coding', name: 'Coding-Decoding, Syllogism & Venn Diagrams', meta: '1,980 Qs · PYQ + Fresh', defaultSelected: true },
+                { id: 're_blood', name: 'Blood Relations, Direction Sense & Order Ranking', meta: '1,450 Qs · PYQ + Fresh', defaultSelected: true },
+                { id: 're_puzzle', name: 'Seating Arrangement, Mathematical Operations & Dice', meta: '1,640 Qs · PYQ + Fresh', defaultSelected: false },
+                { id: 're_nonverb', name: 'Mirror Image, Paper Folding, Embedded Figures & Matrix', meta: '1,390 Qs · PYQ + Fresh', defaultSelected: false }
+            ]
+        },
+        'English': {
+            icon: '📖',
+            label: 'English Comprehension',
+            chapters: [
+                { id: 'en_vocab', name: 'Synonyms, Antonyms, One Word Substitution & Idioms', meta: '3,200 Qs · Last Mile Vault', defaultSelected: true },
+                { id: 'en_grammar', name: 'Error Spotting, Sentence Improvement & Fill in the Blanks', meta: '2,450 Qs · Last Mile Vault', defaultSelected: true },
+                { id: 'en_voice', name: 'Active/Passive Voice & Direct/Indirect Narration', meta: '1,380 Qs · PYQ + Fresh', defaultSelected: true },
+                { id: 'en_rc', name: 'Cloze Test, Para Jumbles (PQRS) & Reading Comprehension', meta: '1,820 Qs · PYQ + Fresh', defaultSelected: false }
+            ]
+        },
+        'General Awareness': {
+            icon: '🌍',
+            label: 'General Awareness (GS)',
+            chapters: [
+                { id: 'gs_polity', name: 'Indian Polity, Constitution Articles & Amendments', meta: '1,760 Qs · War Book Vault', defaultSelected: true },
+                { id: 'gs_hist', name: 'Ancient, Medieval & Modern Indian History (Freedom Struggle)', meta: '2,140 Qs · War Book Vault', defaultSelected: true },
+                { id: 'gs_geo', name: 'Indian & World Geography, Rivers, National Parks & Census', meta: '1,680 Qs · War Book Vault', defaultSelected: true },
+                { id: 'gs_sci', name: 'General Science (Physics, Chemistry, Biology & Diseases)', meta: '2,290 Qs · War Book Vault', defaultSelected: false },
+                { id: 'gs_static', name: 'Static GK (Dance, Festivals, Awards, Books) & Current Affairs', meta: '2,750 Qs · War Book Vault', defaultSelected: true },
+                { id: 'gs_econ', name: 'Indian Economy, Five Year Plans, Budget & Banking', meta: '950 Qs · War Book Vault', defaultSelected: false }
+            ]
+        }
+    };
+
+    const genState = {
+        title: '',
+        exam: 'SSC CGL',
+        qCount: 20,
+        time: '20 Min',
+        timeMinutes: 20,
+        marking: '+2.0 / -0.50 (Tier-1)',
+        posMarks: 2.0,
+        negMarks: 0.5,
+        difficulty: 'TCS Exam Balanced',
+        source: 'PYQ + Fresh Mixed',
+        subjects: ['Quantitative Aptitude', 'Reasoning'],
+        chapters: [],
+        chapterIds: []
+    };
+
+    const escGen = (window.ALFA_BANK && window.ALFA_BANK.escapeHTML)
+        ? window.ALFA_BANK.escapeHTML
+        : (s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+    (function() {
+        const savedTheme = localStorage.getItem('ssc_theme');
+        if (savedTheme === 'light') {
+            document.body.classList.remove('dark-mode');
+        } else {
+            document.body.classList.add('dark-mode');
+        }
+        updateVaultStats();
+        renderChaptersForSelectedSubjects();
+        if (window.ALFA_CLOUD && typeof window.ALFA_CLOUD.fetchQuestions === 'function') {
+            window.ALFA_CLOUD.fetchQuestions().then(() => {
+                updateVaultStats();
+                renderChaptersForSelectedSubjects();
+            }).catch(() => {});
+        }
+    })();
+
+    function updateVaultStats() {
+        const hist = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
+        const totalVault = window.ALFA_BANK ? window.ALFA_BANK.getTotalCount() : 80;
+        const uniqueAttempted = new Set();
+        let fallbackSum = 0;
+        hist.forEach(h => {
+            if (Array.isArray(h.questions)) {
+                h.questions.forEach(q => uniqueAttempted.add(String(q.id || '').split('_v')[0]));
+            } else if (h.totalQs) {
+                fallbackSum += Number(h.totalQs) || 0;
+            }
+        });
+        const attempted = Math.min(totalVault, uniqueAttempted.size > 0 ? uniqueAttempted.size : fallbackSum);
+        const unattempted = Math.max(0, totalVault - attempted);
+        const totEl = document.getElementById('heroDbTotal');
+        const unEl = document.getElementById('heroUnattempted');
+        const atEl = document.getElementById('heroAttempted');
+        if (totEl) totEl.textContent = totalVault.toLocaleString('en-IN');
+        if (unEl) unEl.textContent = unattempted.toLocaleString('en-IN');
+        if (atEl) atEl.textContent = attempted.toLocaleString('en-IN');
+    }
+
+    function toggleGenTheme() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('ssc_theme', isDark ? 'dark' : 'light');
+    }
+
+    function showGenToast(msg) {
+        const t = document.getElementById('genToast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function getSelectedSubjects() {
+        return Array.from(document.querySelectorAll('#subjChips .option-chip.selected'))
+            .map(c => c.getAttribute('data-subj'));
+    }
+
+    function renderChaptersForSelectedSubjects() {
+        const selectedSubjs = getSelectedSubjects();
+        genState.subjects = selectedSubjs;
+        const container = document.getElementById('chaptersContainer');
+        if (!container) return;
+        const chCounts = window.ALFA_BANK ? window.ALFA_BANK.getCountsByChapter() : {};
+
+        let html = '';
+        selectedSubjs.forEach((subjKey, idx) => {
+            const sData = SUBJECT_CHAPTERS[subjKey];
+            if (!sData) return;
+            const expandedClass = idx === 0 ? 'expanded' : '';
+            html += `
+                <div class="chapter-group ${expandedClass}" data-group-subj="${subjKey}">
+                    <div class="chapter-group-header" onclick="this.parentElement.classList.toggle('expanded')">
+                        <span>${sData.icon} ${sData.label}</span>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span style="font-size:0.73rem;color:var(--primary);text-decoration:underline;" onclick="event.stopPropagation();toggleAllChaptersInGroup('${subjKey}')">Toggle All</span>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </div>
+                    </div>
+                    <div class="chapter-group-body">
+                        ${sData.chapters.map(ch => {
+                            const liveCnt = chCounts[ch.id] || 0;
+                            return `
+                            <div class="chapter-row ${ch.defaultSelected ? 'selected' : ''}" data-ch-id="${ch.id}" data-ch-name="${ch.name}" data-ch-subj="${subjKey}" onclick="toggleChapterRow(this)">
+                                <div class="chapter-check"></div>
+                                <div class="chapter-name">${ch.name}</div>
+                                <div class="chapter-meta">${liveCnt} Verified Qs</div>
+                            </div>
+                        `;}).join('')}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        updateSelectedChaptersCount();
+    }
+
+    function toggleChapterRow(rowEl) {
+        rowEl.classList.toggle('selected');
+        updateSelectedChaptersCount();
+    }
+
+    function toggleAllChaptersInGroup(subjKey) {
+        const rows = Array.from(document.querySelectorAll(`.chapter-row[data-ch-subj="${subjKey}"]`));
+        const allSelected = rows.every(r => r.classList.contains('selected'));
+        rows.forEach(r => r.classList.toggle('selected', !allSelected));
+        updateSelectedChaptersCount();
+    }
+
+    function updateSelectedChaptersCount() {
+        const selectedRows = Array.from(document.querySelectorAll('#chaptersContainer .chapter-row.selected'));
+        genState.chapters = selectedRows.map(r => r.getAttribute('data-ch-name'));
+        genState.chapterIds = selectedRows.map(r => r.getAttribute('data-ch-id'));
+        const badge = document.getElementById('selectedChaptersBadge');
+        if (badge) badge.textContent = selectedRows.length + ' Chapters Selected';
+    }
+
+    function updateProgress(step) {
+        currentStep = step;
+        document.querySelectorAll('.step-panel').forEach((p, idx) => {
+            p.classList.toggle('active', idx + 1 === step);
+        });
+        document.querySelectorAll('#stepDots .step-dot').forEach((d, idx) => {
+            d.className = 'step-dot';
+            if (idx + 1 < step) d.classList.add('done');
+            else if (idx + 1 === step) d.classList.add('active');
+        });
+        document.getElementById('progressBar').style.width = ((step / 9) * 100).toFixed(4) + '%';
+        if (step === 9) renderBlueprint();
+    }
+
+    function nextStep(step) {
+        if (step === 1) {
+            const val = document.getElementById('testTitle').value.trim();
+            genState.title = val || 'Alfa Custom Rank Booster Test';
+        }
+        if (step === 3) {
+            const subjs = getSelectedSubjects();
+            if (subjs.length === 0) {
+                showGenToast('Please select at least 1 subject');
+                return;
+            }
+            renderChaptersForSelectedSubjects();
+        }
+        if (step === 4) {
+            updateSelectedChaptersCount();
+            if (genState.chapters.length === 0) {
+                showGenToast('Please pick at least 1 chapter');
+                return;
+            }
+        }
+        updateProgress(Math.min(9, step + 1));
+    }
+
+    function prevStep(step) {
+        updateProgress(Math.max(1, step - 1));
+    }
+
+    function selectSingleChip(containerId, el, val) {
+        document.querySelectorAll('#' + containerId + ' .option-chip').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        if (containerId === 'examChips') genState.exam = val;
+        if (containerId === 'sourceChips') genState.source = val;
+        if (containerId === 'diffChips') genState.difficulty = val;
+        if (containerId === 'timeChips') {
+            genState.time = val;
+            genState.timeMinutes = parseInt(val, 10) || 20;
+        }
+        if (containerId === 'markChips') {
+            genState.marking = val;
+            if (val.includes('+3.0')) {
+                genState.posMarks = 3.0;
+                genState.negMarks = 1.0;
+            } else if (val.includes('No Negative')) {
+                genState.posMarks = 1.0;
+                genState.negMarks = 0.0;
+            } else {
+                genState.posMarks = 2.0;
+                genState.negMarks = 0.5;
+            }
+        }
+    }
+
+    function toggleMultiChip(el) {
+        el.classList.toggle('selected');
+    }
+
+    function selectQCount(el, count) {
+        document.querySelectorAll('#qCountChips .option-chip').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        genState.qCount = count;
+        document.getElementById('qCountDisplay').textContent = count + ' Questions';
+    }
+
+    function renderBlueprint() {
+        const subjs = getSelectedSubjects();
+        updateSelectedChaptersCount();
+        const previewPool = window.ALFA_BANK ? window.ALFA_BANK.buildTestQuestions({
+            id: 'preview',
+            sections: subjs,
+            chapterIds: genState.chapterIds,
+            difficulty: genState.difficulty,
+            source: genState.source,
+            targetCount: genState.qCount,
+            perSectionCount: 20
+        }) : [];
+        const actualCount = previewPool.length || genState.qCount;
+        const box = document.getElementById('blueprintSummary');
+        box.innerHTML = `
+            <div style="background:var(--bg-light);padding:16px;border-radius:12px;border:1px solid var(--border);margin-bottom:12px;">
+                <div style="font-weight:800;font-size:1.05rem;margin-bottom:8px;color:var(--primary);">${escGen(genState.title)}</div>
+                <div>
+                    <span class="summary-pill"><i class="fas fa-bullseye"></i> ${escGen(genState.exam)}</span>
+                    <span class="summary-pill"><i class="fas fa-list-ol"></i> ${actualCount} Matched Questions</span>
+                    <span class="summary-pill"><i class="fas fa-clock"></i> ${escGen(genState.time)}</span>
+                    <span class="summary-pill"><i class="fas fa-check-double"></i> ${escGen(genState.marking)}</span>
+                    <span class="summary-pill"><i class="fas fa-layer-group"></i> ${escGen(genState.difficulty)}</span>
+                    <span class="summary-pill"><i class="fas fa-database"></i> ${escGen(genState.source)}</span>
+                </div>
+                <div style="font-size:0.82rem;color:var(--text-grey);margin-top:10px;line-height:1.6;">
+                    <div><strong>Subjects (${subjs.length}):</strong> ${escGen(subjs.join(' · '))}</div>
+                    <div><strong>Selected Topics (${genState.chapters.length}):</strong> ${escGen(genState.chapters.slice(0, 4).join(', '))}${genState.chapters.length > 4 ? ' +' + (genState.chapters.length - 4) + ' more' : ''}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function launchGeneratedTest() {
+        updateSelectedChaptersCount();
+        const config = {
+            id: 'custom_gen_' + Date.now(),
+            title: genState.title || 'Alfa Custom Rank Booster Test',
+            exam: genState.exam,
+            qCount: genState.qCount,
+            timeMinutes: genState.timeMinutes,
+            posMarks: genState.posMarks,
+            negMarks: genState.negMarks,
+            markingLabel: genState.marking,
+            difficulty: genState.difficulty,
+            source: genState.source,
+            subjects: genState.subjects,
+            chapters: genState.chapters,
+            chapterIds: genState.chapterIds
+        };
+        localStorage.setItem('alfa_custom_test_config', JSON.stringify(config));
+        showGenToast('Compiling custom test from Alfa Vault...');
+        setTimeout(() => {
+            window.location.href = 'test1.html?id=custom_gen&title=' + encodeURIComponent(config.title);
+        }, 450);
+    }
+</script>
+</body>
+</html>

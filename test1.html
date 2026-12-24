@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Live Mock Test Engine — Alfa SSC</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="questions.js"></script>
+    <script src="brahmastra-bank.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        :root{
+            --orange:#FF5722;--orange-l:#FF7043;--orange-pale:#FFF3EE;
+            --green:#16A34A;--green-pale:#F0FDF4;--blue:#2563EB;--blue-pale:#EFF6FF;
+            --purple:#7C3AED;--purple-pale:#F5F3FF;--red:#DC2626;--red-pale:#FEF2F2;
+            --amber:#D97706;--amber-pale:#FFFBEB;
+            --text:#0F172A;--text2:#64748B;--text3:#94A3B8;
+            --border:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF;
+            --sh:0 4px 16px rgba(0,0,0,.08);--sh-orange:0 8px 24px rgba(255,87,34,.28);
+            --r:18px;
+        }
+        body.dark-mode{
+            --bg:#0F172A;--white:#1E293B;--border:#334155;
+            --text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;
+            --orange-pale:rgba(255,87,34,.15);--green-pale:rgba(22,163,74,.15);
+            --blue-pale:rgba(37,99,235,.15);--purple-pale:rgba(124,58,237,.18);
+            --red-pale:rgba(220,38,38,.15);--amber-pale:rgba(217,119,6,.15);
+        }
+        body{font-family:'DM Sans','Noto Sans Devanagari',sans-serif;background:var(--bg);color:var(--text);padding-bottom:92px;}
+
+        /* HEADER */
+        .test-hdr{position:sticky;top:0;background:var(--white);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:200;}
+        .hdr-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+        .icon-circle{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;}
+        .icon-circle:hover{border-color:var(--orange);color:var(--orange);}
+        .t-title{font-family:'Sora',sans-serif;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .t-sub{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+        .hdr-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+        .lang-toggle{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:.15s;}
+        .lang-toggle:hover,.lang-toggle.hi-on{border-color:var(--orange);color:var(--orange);background:var(--orange-pale);}
+        .timer-pill{background:var(--orange-pale);color:var(--orange);font-family:'Sora',sans-serif;font-weight:800;font-size:13px;padding:6px 11px;border-radius:99px;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+        .timer-pill.urgent{background:var(--red-pale);color:var(--red);animation:pulse 1s infinite;}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+        .btn-pause{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:.15s;}
+        .btn-pause:hover{border-color:var(--orange);color:var(--orange);}
+        @media(max-width:480px){.btn-pause span{display:none;}}
+
+        /* SECTION TABS */
+        .sec-tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:var(--white);border-bottom:1px solid var(--border);scrollbar-width:none;position:sticky;top:56px;z-index:190;}
+        .sec-tabs::-webkit-scrollbar{display:none}
+        .sec-tab{padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;background:var(--bg);color:var(--text2);border:1px solid var(--border);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:.15s;}
+        .sec-tab:hover{border-color:var(--orange);}
+        .sec-tab.active{background:var(--orange);color:white;border-color:var(--orange);}
+        .sec-cnt{font-size:10.5px;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.08);font-weight:800;}
+        .sec-tab.active .sec-cnt{background:rgba(255,255,255,.25);color:white;}
+
+        /* MAIN LAYOUT */
+        .wrap{max-width:860px;margin:16px auto;padding:0 16px;}
+
+        /* PALETTE BAR & LEGEND */
+        .palette-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;box-shadow:var(--sh);}
+        .palette-hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+        .palette-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:700;color:var(--text2);}
+        .leg-item{display:flex;align-items:center;gap:5px;}
+        .leg-dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+        .palette-bar{display:flex;gap:7px;flex-wrap:wrap;max-height:132px;overflow-y:auto;padding-top:2px;}
+        .p-dot{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.12s;}
+        .p-dot.visited{border-color:var(--red);color:var(--red);background:var(--red-pale);}
+        .p-dot.answered{background:var(--green);color:white;border-color:var(--green);}
+        .p-dot.review{background:var(--purple);color:white;border-color:var(--purple);}
+        .p-dot.answered.review::after{content:'✓';position:absolute;bottom:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:var(--green);color:white;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--white);}
+        .p-dot.active{outline:2.5px solid var(--orange);outline-offset:1px;}
+
+        /* QUESTION CARD */
+        .q-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--sh);margin-bottom:16px;}
+        .q-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--border);}
+        .q-top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+        .q-num{font-family:'Sora',sans-serif;font-weight:800;font-size:15px;color:var(--orange);}
+        .q-topic-pill{font-size:11px;font-weight:700;background:var(--blue-pale);color:var(--blue);padding:3px 9px;border-radius:99px;}
+        .q-top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+        .q-marks{font-size:11.5px;font-weight:700;color:var(--green);background:var(--green-pale);padding:4px 10px;border-radius:99px;}
+        .q-time-chip{font-size:11.5px;font-weight:700;color:var(--text2);background:var(--bg);border:1px solid var(--border);padding:3px 9px;border-radius:99px;}
+        .btn-bookmark{background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:.15s;}
+        .btn-bookmark.saved{background:var(--orange-pale);border-color:var(--orange);color:var(--orange);}
+
+        .q-stem{font-size:15.5px;font-weight:600;line-height:1.68;margin-bottom:18px;white-space:pre-line;}
+        .opt-row{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:10px;cursor:pointer;transition:.15s;background:var(--bg);}
+        .opt-row:hover{border-color:var(--orange);}
+        .opt-row.selected{border-color:var(--orange);background:var(--orange-pale);}
+        .opt-circle{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;flex-shrink:0;background:var(--white);}
+        .opt-row.selected .opt-circle{background:var(--orange);color:white;border-color:var(--orange);}
+
+        /* SECONDARY QUESTION ACTIONS */
+        .q-actions-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);}
+        .btn-chip{padding:7px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;}
+        .btn-chip:hover{border-color:var(--orange);color:var(--text);}
+        .btn-chip.review-on{background:var(--purple-pale);border-color:var(--purple);color:var(--purple);}
+        .kbd-hint{font-size:11px;color:var(--text3);margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;}
+        @media(max-width:700px){.kbd-hint{display:none;}}
+
+        /* FOOTER */
+        .test-ftr{position:fixed;bottom:0;left:0;right:0;height:70px;background:var(--white);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:200;gap:8px;}
+        .btn-nav{padding:11px 16px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;}
+        .btn-next{padding:11px 20px;border-radius:12px;border:none;background:var(--orange);color:white;font-weight:700;font-size:13px;cursor:pointer;box-shadow:var(--sh-orange);}
+        .btn-submit{padding:11px 16px;border-radius:12px;border:none;background:var(--green);color:white;font-weight:700;font-size:13px;cursor:pointer;}
+
+        /* MODALS */
+        .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;z-index:3000;}
+        .modal-backdrop.show{display:flex;}
+        .modal-card{background:var(--white);border:1px solid var(--border);border-radius:22px;padding:22px;max-width:440px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.45);}
+        .modal-title{font-family:'Sora',sans-serif;font-weight:800;font-size:18px;margin-bottom:6px;}
+        .modal-sub{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:16px;}
+        .sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+        .sum-box{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;}
+        .sum-box strong{display:block;font-family:'Sora',sans-serif;font-size:20px;font-weight:800;}
+        .sum-box span{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;}
+        .modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;}
+        .modal-input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;margin-bottom:12px;outline:none;}
+        .modal-input:focus{border-color:var(--orange);}
+
+        /* RESULT & SOLUTIONS VIEW */
+        .res-hero{background:linear-gradient(135deg,#0F172A,#1E293B);color:white;border-radius:var(--r);padding:24px 20px;text-align:center;margin-bottom:16px;box-shadow:var(--sh);}
+        .res-score-big{font-family:'Sora',sans-serif;font-size:40px;font-weight:800;color:#FF7043;margin:6px 0;}
+        .res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;}
+        @media(max-width:600px){.res-grid{grid-template-columns:repeat(2,1fr);}}
+        .res-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 10px;}
+        .res-stat-val{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:white;}
+        .res-stat-lbl{font-size:11px;color:rgba(255,255,255,.65);text-transform:uppercase;margin-top:2px;}
+
+        .sec-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;margin-bottom:16px;background:var(--white);}
+        table.sec-tbl{width:100%;border-collapse:collapse;font-size:13px;text-align:center;}
+        table.sec-tbl th,table.sec-tbl td{padding:11px 10px;border-bottom:1px solid var(--border);white-space:nowrap;}
+        table.sec-tbl th:first-child,table.sec-tbl td:first-child{text-align:left;padding-left:14px;}
+        table.sec-tbl thead{background:var(--bg);color:var(--text2);font-size:11px;text-transform:uppercase;}
+
+        .filter-bar{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px;scrollbar-width:none;}
+        .filter-btn{padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:var(--white);color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+        .filter-btn.active{background:var(--orange);color:white;border-color:var(--orange);}
+
+        .sol-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--sh);}
+        .sol-opt{padding:10px 13px;border-radius:10px;border:1.5px solid var(--border);margin-bottom:8px;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);}
+        .sol-opt.correct-opt{border-color:var(--green);background:var(--green-pale);color:var(--green);}
+        .sol-opt.wrong-opt{border-color:var(--red);background:var(--red-pale);color:var(--red);}
+        .sol-exp{background:var(--blue-pale);border-left:4px solid var(--blue);padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.6;margin-top:12px;color:var(--text);}
+
+        /* TOAST */
+        .toast-msg{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#0F172A;color:white;padding:10px 20px;border-radius:99px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:9999;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3);}
+        .toast-msg.show{opacity:1;}
+    </style>
+</head>
+<body class="dark-mode">
+    <header class="test-hdr">
+        <div class="hdr-left">
+            <button class="icon-circle" onclick="confirmExitOrPause()" title="Pause & Return"><i class="fas fa-arrow-left"></i></button>
+            <div style="min-width:0;">
+                <div class="t-title" id="mockTitle">SSC CGL Tier-1 Full Mock Test 1</div>
+                <div class="t-sub">
+                    <span id="subExamBadge">Alfa TCS Engine</span>
+                    <span>•</span>
+                    <span id="subQCountBadge">40 Qs</span>
+                </div>
+            </div>
+        </div>
+        <div class="hdr-right">
+            <button class="lang-toggle" id="langToggleBtn" onclick="toggleLanguage()" title="Switch English / Hindi">
+                <i class="fas fa-language"></i> <span id="langToggleLabel">EN</span>
+            </button>
+            <button class="btn-pause" id="pauseBtn" onclick="pauseAndSaveTest()"><i class="fas fa-pause"></i> <span>Pause</span></button>
+            <div class="timer-pill" id="timerPill"><i class="far fa-clock"></i> <span id="timerDisp">30:00</span></div>
+        </div>
+    </header>
+
+    <div class="sec-tabs" id="secTabsBar"></div>
+
+    <div class="wrap">
+        <!-- LIVE TEST CONTAINER -->
+        <div id="liveTestView">
+            <div class="palette-card">
+                <div class="palette-hdr">
+                    <span style="font-family:'Sora',sans-serif;font-size:12.5px;font-weight:800;" id="paletteSecTitle">Question Palette</span>
+                    <div class="palette-legend">
+                        <span class="leg-item"><span class="leg-dot" style="background:var(--green);"></span> <span id="legAns">0</span> Ans</span>
+                        <span class="leg-item"><span class="leg-dot" style="background:var(--purple);"></span> <span id="legRev">0</span> Review</span>
+                        <span class="leg-item"><span class="leg-dot" style="background:var(--red);"></span> <span id="legVis">0</span> Skipped</span>
+                        <span class="leg-item"><span class="leg-dot" style="background:var(--border);"></span> <span id="legLeft">0</span> Left</span>
+                    </div>
+                </div>
+                <div class="palette-bar" id="paletteBar"></div>
+            </div>
+
+            <div class="q-card" id="questionBox">
+                <div class="q-top">
+                    <div class="q-top-left">
+                        <span class="q-num" id="qNumber">Question 1</span>
+                        <span class="q-topic-pill" id="qTopicPill">Topic</span>
+                    </div>
+                    <div class="q-top-right">
+                        <span class="q-time-chip"><i class="fas fa-stopwatch"></i> <span id="qTimeSpent">0s</span></span>
+                        <span class="q-marks" id="qMarksBadge">+2.0 / -0.50</span>
+                        <button class="btn-bookmark" id="bookmarkBtn" onclick="toggleBookmarkCurrent()">
+                            <i class="far fa-bookmark" id="bookmarkIcon"></i> <span id="bookmarkText">Save</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="q-stem" id="qStem"></div>
+                <div id="optsBox"></div>
+
+                <div class="q-actions-bar">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn-chip" id="reviewBtn" onclick="toggleReviewCurrent()">
+                            <i class="fas fa-flag"></i> <span id="reviewBtnText">Mark for Review</span>
+                        </button>
+                        <button class="btn-chip" onclick="clearCurrentResponse()">
+                            <i class="fas fa-eraser"></i> Clear Response
+                        </button>
+                    </div>
+                    <button class="btn-chip" onclick="openReportModal()" title="Flag a typo or wrong answer">
+                        <i class="fas fa-exclamation-circle"></i> Report Q
+                    </button>
+                </div>
+                <div class="kbd-hint">
+                    <span>Keys: <strong>1-4 / A-D</strong> Select</span>
+                    <span><strong>← / →</strong> Prev / Next</span>
+                    <span><strong>M</strong> Review</span>
+                    <span><strong>X</strong> Clear</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST-SUBMIT RESULT & SOLUTIONS CONTAINER -->
+        <div id="resultView" style="display:none;">
+            <div class="res-hero">
+                <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#FFAB91;" id="resEyebrow">OFFICIAL ALFA SCORECARD</div>
+                <h2 style="font-family:'Sora',sans-serif;font-weight:800;font-size:20px;margin-top:4px;" id="resTestTitle">Mock Test Completed</h2>
+                <div class="res-score-big" id="resScoreBig">0.00 <span style="font-size:18px;color:rgba(255,255,255,.55);" id="resMaxBig">/ 80</span></div>
+                <div style="font-size:12.5px;color:rgba(255,255,255,.75);" id="resRankLine">Estimated Percentile: 94.2% · Time Taken: 04m 12s</div>
+
+                <div class="res-grid">
+                    <div class="res-stat">
+                        <div class="res-stat-val" style="color:#4ADE80;" id="resRightCnt">0</div>
+                        <div class="res-stat-lbl">Correct</div>
+                    </div>
+                    <div class="res-stat">
+                        <div class="res-stat-val" style="color:#F87171;" id="resWrongCnt">0</div>
+                        <div class="res-stat-lbl">Wrong</div>
+                    </div>
+                    <div class="res-stat">
+                        <div class="res-stat-val" style="color:#FBBF24;" id="resSkipCnt">0</div>
+                        <div class="res-stat-lbl">Skipped</div>
+                    </div>
+                    <div class="res-stat">
+                        <div class="res-stat-val" style="color:#60A5FA;" id="resAccVal">0%</div>
+                        <div class="res-stat-lbl">Accuracy</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+                    <button class="btn-next" onclick="document.getElementById('solutionsAnchor').scrollIntoView({behavior:'smooth'})"><i class="fas fa-lightbulb"></i> View Detailed Solutions</button>
+                    <a href="analysis.html" class="btn-nav" style="text-decoration:none;background:rgba(255,255,255,.1);color:white;border-color:rgba(255,255,255,.2);">📊 Performance Radar</a>
+                    <button class="btn-nav" onclick="reattemptTest()" style="background:rgba(255,255,255,.1);color:white;border-color:rgba(255,255,255,.2);"><i class="fas fa-redo"></i> Re-Attempt</button>
+                    <a href="index.html" class="btn-nav" style="text-decoration:none;background:rgba(255,255,255,.1);color:white;border-color:rgba(255,255,255,.2);">🏠 Home</a>
+                </div>
+            </div>
+
+            <div class="q-card" style="padding:16px;">
+                <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:15px;margin-bottom:12px;">📋 Section-Wise Performance Breakdown</div>
+                <div class="sec-table-wrap">
+                    <table class="sec-tbl">
+                        <thead>
+                            <tr><th>Section</th><th>Total</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Accuracy</th><th>Net Score</th></tr>
+                        </thead>
+                        <tbody id="secBreakdownBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="solutionsAnchor" style="margin-top:22px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                    <h3 style="font-family:'Sora',sans-serif;font-weight:800;font-size:17px;">💡 Step-by-Step Solutions &amp; Key</h3>
+                </div>
+                <div class="filter-bar" id="solFilterBar">
+                    <button class="filter-btn active" onclick="filterSolutions('all', this)">All Questions</button>
+                    <button class="filter-btn" onclick="filterSolutions('correct', this)">✓ Correct</button>
+                    <button class="filter-btn" onclick="filterSolutions('wrong', this)">✕ Wrong</button>
+                    <button class="filter-btn" onclick="filterSolutions('skipped', this)">− Skipped</button>
+                </div>
+                <div id="solutionsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBMIT CONFIRMATION MODAL -->
+    <div class="modal-backdrop" id="submitModal" onclick="if(event.target===this)closeSubmitModal()">
+        <div class="modal-card">
+            <div class="modal-title">Submit Test Now?</div>
+            <div class="modal-sub" id="submitModalSub">Review your attempt summary before locking your final answers.</div>
+            <div class="sum-grid">
+                <div class="sum-box"><strong style="color:var(--green);" id="smAns">0</strong><span>Answered</span></div>
+                <div class="sum-box"><strong style="color:var(--red);" id="smUnans">0</strong><span>Unanswered</span></div>
+                <div class="sum-box"><strong style="color:var(--purple);" id="smRev">0</strong><span>Marked Review</span></div>
+                <div class="sum-box"><strong style="color:var(--orange);" id="smTime">00:00</strong><span>Time Left</span></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-nav" onclick="closeSubmitModal()">Resume Test</button>
+                <button class="btn-submit" onclick="closeSubmitModal(); submitTest();"><i class="fas fa-check-circle"></i> Confirm &amp; Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPORT QUESTION MODAL -->
+    <div class="modal-backdrop" id="reportModal" onclick="if(event.target===this)closeReportModal()">
+        <div class="modal-card">
+            <div class="modal-title">Report Question Issue</div>
+            <div class="modal-sub" id="reportQInfo">Flag a factual error, typo, or Hindi translation issue.</div>
+            <select id="reportReason" class="modal-input">
+                <option value="Wrong Answer Key">Wrong Answer Key</option>
+                <option value="Typo / Translation Error">Typo / Hindi Translation Error</option>
+                <option value="Incomplete Question / Options">Incomplete Question / Options</option>
+                <option value="Explanation Unclear">Solution / Explanation Unclear</option>
+            </select>
+            <textarea id="reportNote" class="modal-input" rows="2" placeholder="Optional details..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-nav" onclick="closeReportModal()">Cancel</button>
+                <button class="btn-next" onclick="submitQuestionReport()">Submit Flag</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="test-ftr" id="testFooter">
+        <button class="btn-nav" onclick="prevQ()">← Prev</button>
+        <button class="btn-submit" onclick="confirmAndSubmitTest()"><i class="fas fa-check-circle"></i> Submit Test</button>
+        <button class="btn-next" id="nextBtn" onclick="saveAndNextQ()">Save &amp; Next →</button>
+    </footer>
+
+    <div class="toast-msg" id="testToast">Saved to Vault</div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="firebase-cloud.js"></script>
+    <script>
+        const esc = (window.ALFA_BANK && window.ALFA_BANK.escapeHTML)
+            ? window.ALFA_BANK.escapeHTML
+            : (s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+        const SECTION_DISPLAY_NAMES = {
+            'Reasoning': 'General Intelligence & Reasoning',
+            'General Awareness': 'General Awareness (GS)',
+            'Quantitative Aptitude': 'Quantitative Aptitude',
+            'English': 'English Comprehension'
+        };
+
+        let testConfig = {
+            id: 'ssc_cgl_t1_fresh_full_1',
+            title: 'SSC CGL Tier-1 Full Mock Test 1',
+            exam: 'SSC CGL',
+            posMarks: 2.0,
+            negMarks: 0.5,
+            isMtsPattern: false,
+            totalSeconds: 1800,
+            sections: ['Reasoning', 'General Awareness', 'Quantitative Aptitude', 'English'],
+            perSectionCount: 10
+        };
+
+        let QUESTIONS = [];
+        let curIdx = 0;
+        let answers = {};
+        let reviewed = {};
+        let visited = {};
+        let timeSpent = {};
+        let remainingSecs = 1800;
+        let timerHandle = null;
+        let isSubmitted = false;
+        let curLang = localStorage.getItem('alfa_lang') === 'hi' ? 'hi' : 'en';
+        let curSolFilter = 'all';
+
+        (async function initEngine() {
+            const savedTheme = localStorage.getItem('ssc_theme');
+            document.body.classList.toggle('dark-mode', savedTheme !== 'light');
+            updateLangButtonUI();
+
+            const params = new URLSearchParams(window.location.search);
+            const reviewAttemptId = params.get('reviewAttempt');
+
+            // MODE A: Review an existing completed attempt from History
+            if (reviewAttemptId) {
+                const hist = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
+                const found = hist.find(h => String(h.attemptId) === String(reviewAttemptId));
+                if (found && Array.isArray(found.questions) && found.questions.length > 0) {
+                    testConfig = Object.assign(testConfig, {
+                        id: found.id || 'review_test',
+                        title: found.title || 'Attempt Review',
+                        exam: found.exam || 'SSC',
+                        posMarks: Number(found.posMarks) || 2.0,
+                        negMarks: found.negMarks !== undefined ? Number(found.negMarks) : 0.5,
+                        isMtsPattern: !!found.isMtsPattern,
+                        totalSeconds: Number(found.totalSeconds) || 1800
+                    });
+                    QUESTIONS = found.questions;
+                    answers = found.answers || {};
+                    timeSpent = found.timeSpent || {};
+                    remainingSecs = Math.max(0, testConfig.totalSeconds - (Number(found.elapsedSecs) || 60));
+                    isSubmitted = true;
+
+                    document.getElementById('mockTitle').textContent = testConfig.title;
+                    document.getElementById('subExamBadge').textContent = testConfig.exam + ' · Review';
+                    document.getElementById('subQCountBadge').textContent = QUESTIONS.length + ' Questions';
+                    document.getElementById('timerPill').style.display = 'none';
+                    document.getElementById('resEyebrow').textContent = 'SAVED ATTEMPT REVIEW · ' + (found.date || '');
+                    renderResultsUI(found.elapsedSecs || 60, false);
+                    return;
+                }
+            }
+
+            // Sync live cloud questions & mock config (with fast fallback if offline)
+            const paramId = params.get('id') || 'ssc_cgl_t1_fresh_full_1';
+            const paramTitle = params.get('title');
+            let cloudMock = null;
+            if (window.ALFA_CLOUD) {
+                try {
+                    await Promise.race([
+                        Promise.all([
+                            window.ALFA_CLOUD.fetchQuestions(),
+                            paramId !== 'custom_gen'
+                                ? window.ALFA_CLOUD.getMockTestById(paramId).then(m => { cloudMock = m; })
+                                : Promise.resolve()
+                        ]),
+                        new Promise(resolve => setTimeout(resolve, 2500))
+                    ]);
+                } catch (e) {}
+            }
+
+            let usedBrahmastraBank = false;
+            if (window.BRAHMASTRA_MATHS_BANK && window.BRAHMASTRA_MATHS_BANK.hasTest(paramId)) {
+                const bCfg = window.BRAHMASTRA_MATHS_BANK.getTestConfig(paramId);
+                Object.assign(testConfig, bCfg);
+                if (paramTitle) testConfig.title = paramTitle;
+                QUESTIONS = window.BRAHMASTRA_MATHS_BANK.getTestQuestions(paramId);
+                usedBrahmastraBank = true;
+            } else if (paramId === 'custom_gen') {
+                const savedCustom = JSON.parse(localStorage.getItem('alfa_custom_test_config') || 'null');
+                if (savedCustom) {
+                    testConfig.id = savedCustom.id || 'custom_gen';
+                    testConfig.title = savedCustom.title || paramTitle || 'Alfa Custom Rank Booster Test';
+                    testConfig.exam = savedCustom.exam || 'SSC Custom';
+                    testConfig.posMarks = Number(savedCustom.posMarks) || 2.0;
+                    testConfig.negMarks = Number(savedCustom.negMarks !== undefined ? savedCustom.negMarks : 0.5);
+                    testConfig.totalSeconds = (Number(savedCustom.timeMinutes) || 20) * 60;
+                    testConfig.sections = (savedCustom.subjects && savedCustom.subjects.length > 0)
+                        ? savedCustom.subjects
+                        : ['Reasoning', 'General Awareness', 'Quantitative Aptitude', 'English'];
+                    testConfig.chapterIds = savedCustom.chapterIds || [];
+                    testConfig.difficulty = savedCustom.difficulty || '';
+                    testConfig.source = savedCustom.source || '';
+                    testConfig.targetCount = Number(savedCustom.qCount) || 25;
+                    testConfig.perSectionCount = 25;
+                }
+            } else if (cloudMock) {
+                testConfig.id = cloudMock.id;
+                testConfig.title = paramTitle || cloudMock.title;
+                testConfig.exam = cloudMock.exam || 'SSC CGL';
+                testConfig.posMarks = Number(cloudMock.posMarks) || 2.0;
+                testConfig.negMarks = cloudMock.negMarks !== undefined ? Number(cloudMock.negMarks) : 0.5;
+                testConfig.isMtsPattern = Boolean(cloudMock.isMtsPattern);
+                testConfig.sections = (Array.isArray(cloudMock.sections) && cloudMock.sections.length > 0)
+                    ? cloudMock.sections
+                    : ['Reasoning', 'General Awareness', 'Quantitative Aptitude', 'English'];
+                testConfig.perSectionCount = Number(cloudMock.perSectionCount) || 10;
+                testConfig.difficulty = cloudMock.difficulty || '';
+                testConfig.source = cloudMock.source || '';
+                testConfig.fixedQuestionIds = Array.isArray(cloudMock.fixedQuestionIds) ? cloudMock.fixedQuestionIds : [];
+                testConfig.totalSeconds = (Number(cloudMock.timeMinutes) || 30) * 60;
+            } else if (paramId.includes('lastmile')) {
+                testConfig.id = paramId;
+                testConfig.title = paramTitle || 'Last Mile English: High-Frequency Vocab & Grammar Set 1';
+                testConfig.exam = 'Last Mile Book Series';
+                testConfig.sections = ['English'];
+                testConfig.perSectionCount = 20;
+                testConfig.totalSeconds = 15 * 60;
+            } else if (paramId.includes('warbook')) {
+                testConfig.id = paramId;
+                testConfig.title = paramTitle || 'The War Book GS: Polity, History & Static GK Set 1';
+                testConfig.exam = 'The War Book Series';
+                testConfig.sections = ['General Awareness'];
+                testConfig.perSectionCount = 20;
+                testConfig.totalSeconds = 12 * 60;
+            } else if (paramId.includes('cpo')) {
+                testConfig.id = paramId;
+                testConfig.title = paramTitle || 'SSC CPO Tier-1 Full Mock Test 1';
+                testConfig.exam = 'SSC CPO';
+                testConfig.posMarks = 1.0;
+                testConfig.negMarks = 0.25;
+                testConfig.perSectionCount = 15;
+                testConfig.totalSeconds = 45 * 60;
+            } else if (paramId.includes('mts')) {
+                testConfig.id = paramId;
+                testConfig.title = paramTitle || 'SSC MTS Full Mock Test 1';
+                testConfig.exam = 'SSC MTS';
+                testConfig.posMarks = 3.0;
+                testConfig.negMarks = 1.0;
+                testConfig.isMtsPattern = true; // Session 1 (Reasoning + Quant): no negative marking
+                testConfig.perSectionCount = 10;
+                testConfig.totalSeconds = 40 * 60;
+            } else if (paramId.includes('mission_merit')) {
+                testConfig.id = paramId;
+                testConfig.title = paramTitle || 'Mission Merit: Full Mock';
+                testConfig.exam = 'Mission Merit';
+                testConfig.difficulty = 'Moderate to Hard';
+                testConfig.perSectionCount = 12;
+                testConfig.totalSeconds = 35 * 60;
+            } else {
+                testConfig.id = paramId;
+                testConfig.title = paramTitle || paramId.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                testConfig.exam = paramId.includes('chsl') ? 'SSC CHSL' : 'SSC CGL';
+                testConfig.perSectionCount = 10;
+                testConfig.totalSeconds = 30 * 60;
+            }
+
+            if (!usedBrahmastraBank) {
+                QUESTIONS = window.ALFA_BANK.buildTestQuestions(testConfig);
+            }
+            remainingSecs = testConfig.totalSeconds;
+
+            // Resume paused test if available
+            const pausedMap = JSON.parse(localStorage.getItem('alfa_paused_tests') || '{}');
+            const pausedState = pausedMap[testConfig.id] || (paramId === 'custom_gen' && pausedMap['custom_gen']);
+            if (pausedState && Array.isArray(pausedState.questions) && pausedState.questions.length > 0) {
+                QUESTIONS = pausedState.questions;
+                answers = pausedState.answers || {};
+                reviewed = pausedState.reviewed || {};
+                visited = pausedState.visited || {};
+                timeSpent = pausedState.timeSpent || {};
+                remainingSecs = pausedState.remainingSecs || testConfig.totalSeconds;
+                curIdx = Math.min(pausedState.curIdx || 0, QUESTIONS.length - 1);
+                showToast('Resumed your paused test! ▶️');
+            }
+
+            visited[curIdx] = true;
+
+            document.getElementById('mockTitle').textContent = testConfig.title;
+            document.getElementById('subExamBadge').textContent = testConfig.exam;
+            document.getElementById('subQCountBadge').textContent = QUESTIONS.length + ' Questions';
+
+            renderQ();
+            startTimer();
+            bindKeyboardShortcuts();
+        })();
+
+        function getMarksForSection(secName) {
+            if (testConfig.isMtsPattern && (secName === 'Reasoning' || secName === 'Quantitative Aptitude')) {
+                return { pos: 3.0, neg: 0.0, note: 'Qualifying · No Negative' };
+            }
+            return { pos: testConfig.posMarks, neg: testConfig.negMarks, note: '' };
+        }
+
+        function getQuestionText(item) {
+            if (curLang === 'hi' && item.qHi) return item.qHi;
+            return item.q;
+        }
+        function getQuestionOpts(item) {
+            if (curLang === 'hi' && Array.isArray(item.optsHi)) return item.optsHi;
+            return item.opts;
+        }
+        function getQuestionExp(item) {
+            if (curLang === 'hi' && item.expHi) return item.expHi;
+            return item.exp;
+        }
+
+        function updateLangButtonUI() {
+            const btn = document.getElementById('langToggleBtn');
+            const lbl = document.getElementById('langToggleLabel');
+            if (!btn || !lbl) return;
+            btn.classList.toggle('hi-on', curLang === 'hi');
+            lbl.textContent = curLang === 'hi' ? 'हिन्दी' : 'EN';
+        }
+
+        function toggleLanguage() {
+            curLang = curLang === 'en' ? 'hi' : 'en';
+            localStorage.setItem('alfa_lang', curLang);
+            updateLangButtonUI();
+            if (isSubmitted) {
+                renderSolutionsList(curSolFilter);
+            } else {
+                renderQ();
+            }
+            showToast(curLang === 'hi' ? 'भाषा: हिन्दी (English section stays EN)' : 'Language: English');
+        }
+
+        function bindKeyboardShortcuts() {
+            document.addEventListener('keydown', function (e) {
+                if (isSubmitted) return;
+                if (document.getElementById('submitModal').classList.contains('show')) return;
+                if (document.getElementById('reportModal').classList.contains('show')) return;
+                if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+                const k = e.key.toLowerCase();
+                if (k === '1' || k === 'a') pickOpt(0);
+                else if (k === '2' || k === 'b') pickOpt(1);
+                else if (k === '3' || k === 'c') pickOpt(2);
+                else if (k === '4' || k === 'd') pickOpt(3);
+                else if (k === 'x' || e.key === 'Delete') clearCurrentResponse();
+                else if (e.key === 'ArrowRight') saveAndNextQ();
+                else if (e.key === 'ArrowLeft') prevQ();
+                else if (k === 'm') toggleReviewCurrent();
+            });
+        }
+
+        function startTimer() {
+            updateTimerUI();
+            timerHandle = setInterval(() => {
+                if (isSubmitted) return;
+                if (remainingSecs > 0) {
+                    remainingSecs--;
+                    timeSpent[curIdx] = (timeSpent[curIdx] || 0) + 1;
+                    const qTimeEl = document.getElementById('qTimeSpent');
+                    if (qTimeEl) qTimeEl.textContent = (timeSpent[curIdx] || 0) + 's';
+                    updateTimerUI();
+                } else {
+                    clearInterval(timerHandle);
+                    showToast('Time is up! Auto-submitting your test...');
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        function formatMMSS(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return m + ':' + s;
+        }
+
+        function updateTimerUI() {
+            document.getElementById('timerDisp').textContent = formatMMSS(remainingSecs);
+            const pill = document.getElementById('timerPill');
+            if (pill) pill.classList.toggle('urgent', remainingSecs <= 180);
+        }
+
+        function getDistinctSections() {
+            const secs = [];
+            QUESTIONS.forEach(q => {
+                if (!secs.includes(q.section)) secs.push(q.section);
+            });
+            return secs;
+        }
+
+        function renderSectionTabs() {
+            const secs = getDistinctSections();
+            const curSec = QUESTIONS[curIdx].section;
+            const bar = document.getElementById('secTabsBar');
+            bar.innerHTML = secs.map((sec, sIdx) => {
+                const secQuestions = QUESTIONS.map((q, idx) => ({ q, idx })).filter(x => x.q.section === sec);
+                const ansCount = secQuestions.filter(x => answers[x.idx] !== undefined).length;
+                const firstIdx = secQuestions[0].idx;
+                return `
+                    <div class="sec-tab ${sec === curSec ? 'active' : ''}" onclick="jumpToQuestion(${firstIdx})">
+                        <span>${sIdx + 1}. ${esc(sec)}</span>
+                        <span class="sec-cnt">${ansCount}/${secQuestions.length}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function jumpToQuestion(idx) {
+            curIdx = idx;
+            visited[curIdx] = true;
+            renderQ();
+        }
+
+        function renderQ() {
+            const item = QUESTIONS[curIdx];
+            visited[curIdx] = true;
+            renderSectionTabs();
+
+            const mInfo = getMarksForSection(item.section);
+            document.getElementById('qNumber').textContent = 'Question ' + (curIdx + 1) + ' of ' + QUESTIONS.length;
+            document.getElementById('qTopicPill').textContent = item.section + ' · ' + item.topic;
+            document.getElementById('qTimeSpent').textContent = (timeSpent[curIdx] || 0) + 's';
+            document.getElementById('qMarksBadge').textContent = '+' + mInfo.pos.toFixed(1) + ' / -' + mInfo.neg.toFixed(2) + (mInfo.note ? ' (' + mInfo.note + ')' : '');
+            document.getElementById('qStem').textContent = getQuestionText(item);
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const opts = getQuestionOpts(item);
+            document.getElementById('optsBox').innerHTML = opts.map((o, i) =>
+                '<div class="opt-row ' + (answers[curIdx] === i ? 'selected' : '') + '" onclick="pickOpt(' + i + ')">' +
+                    '<div class="opt-circle">' + letters[i] + '</div>' +
+                    '<div style="font-weight:600;font-size:14.5px;">' + esc(o) + '</div>' +
+                '</div>'
+            ).join('');
+
+            const nextBtn = document.getElementById('nextBtn');
+            if (nextBtn) {
+                nextBtn.textContent = (curIdx === QUESTIONS.length - 1) ? 'Review & Submit →' : 'Save & Next →';
+            }
+
+            const revBtn = document.getElementById('reviewBtn');
+            const revTxt = document.getElementById('reviewBtnText');
+            const isRev = !!reviewed[curIdx];
+            revBtn.classList.toggle('review-on', isRev);
+            revTxt.textContent = isRev ? 'Marked for Review' : 'Mark for Review';
+
+            updateBookmarkButtonUI();
+
+            let ansCnt = 0, revCnt = 0, visCnt = 0, leftCnt = 0;
+            QUESTIONS.forEach((_, i) => {
+                const hasAns = answers[i] !== undefined;
+                const hasRev = !!reviewed[i];
+                const hasVis = !!visited[i];
+                if (hasAns) ansCnt++;
+                if (hasRev) revCnt++;
+                if (!hasAns && hasVis) visCnt++;
+                if (!hasVis) leftCnt++;
+            });
+            document.getElementById('legAns').textContent = ansCnt;
+            document.getElementById('legRev').textContent = revCnt;
+            document.getElementById('legVis').textContent = visCnt;
+            document.getElementById('legLeft').textContent = leftCnt;
+
+            document.getElementById('paletteBar').innerHTML = QUESTIONS.map((q, i) => {
+                const classes = ['p-dot'];
+                if (i === curIdx) classes.push('active');
+                if (answers[i] !== undefined) classes.push('answered');
+                else if (visited[i]) classes.push('visited');
+                if (reviewed[i]) classes.push('review');
+                return `<div class="${classes.join(' ')}" onclick="jumpToQuestion(${i})" title="Q${i + 1} (${esc(q.section)})">${i + 1}</div>`;
+            }).join('');
+        }
+
+        function pickOpt(i) {
+            answers[curIdx] = i;
+            renderQ();
+        }
+
+        function clearCurrentResponse() {
+            if (answers[curIdx] === undefined) return;
+            delete answers[curIdx];
+            renderQ();
+            showToast('Response cleared');
+        }
+
+        function toggleReviewCurrent() {
+            reviewed[curIdx] = !reviewed[curIdx];
+            renderQ();
+            showToast(reviewed[curIdx] ? 'Marked for Review 🟣' : 'Removed from Review');
+        }
+
+        function getSavedQuestionsList() {
+            return JSON.parse(localStorage.getItem('alfa_saved_questions') || '[]');
+        }
+
+        function isQuestionBookmarked(qObj) {
+            return getSavedQuestionsList().some(item => item.q === qObj.q);
+        }
+
+        function updateBookmarkButtonUI() {
+            const item = QUESTIONS[curIdx];
+            const saved = isQuestionBookmarked(item);
+            const btn = document.getElementById('bookmarkBtn');
+            const icon = document.getElementById('bookmarkIcon');
+            const txt = document.getElementById('bookmarkText');
+            btn.classList.toggle('saved', saved);
+            icon.className = saved ? 'fas fa-bookmark' : 'far fa-bookmark';
+            txt.textContent = saved ? 'Saved' : 'Save';
+        }
+
+        function toggleBookmarkQuestionByIndex(qIndex, btnEl) {
+            const item = QUESTIONS[qIndex];
+            let list = getSavedQuestionsList();
+            const exists = list.some(x => x.q === item.q);
+            if (exists) {
+                list = list.filter(x => x.q !== item.q);
+                showToast('Removed from Saved Questions');
+            } else {
+                list.unshift({
+                    id: item.id + '_' + Date.now(),
+                    tag: testConfig.exam + ' · ' + item.section + ' (' + item.topic + ')',
+                    section: item.section,
+                    q: item.q,
+                    ans: item.opts[item.ans],
+                    exp: item.exp,
+                    savedAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                });
+                showToast('Bookmarked to Saved Questions Vault 🔖');
+            }
+            localStorage.setItem('alfa_saved_questions', JSON.stringify(list));
+            if (!isSubmitted) updateBookmarkButtonUI();
+            if (btnEl) {
+                const nowSaved = !exists;
+                btnEl.classList.toggle('saved', nowSaved);
+                btnEl.innerHTML = nowSaved ? '<i class="fas fa-bookmark"></i> Saved' : '<i class="far fa-bookmark"></i> Save to Vault';
+            }
+        }
+
+        function toggleBookmarkCurrent() {
+            toggleBookmarkQuestionByIndex(curIdx);
+        }
+
+        function openReportModal() {
+            const q = QUESTIONS[curIdx];
+            document.getElementById('reportQInfo').textContent = `Question ${curIdx + 1} (${q.section} · ${q.topic}) — ID: ${q.id}`;
+            document.getElementById('reportNote').value = '';
+            document.getElementById('reportModal').classList.add('show');
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('show');
+        }
+
+        function submitQuestionReport() {
+            const q = QUESTIONS[curIdx];
+            const reason = document.getElementById('reportReason').value;
+            const note = document.getElementById('reportNote').value.trim();
+            const entry = { qId: q.id, testId: testConfig.id, section: q.section, reason, note, status: 'open', date: new Date().toISOString() };
+            const reports = JSON.parse(localStorage.getItem('alfa_reported_questions') || '[]');
+            reports.unshift(entry);
+            localStorage.setItem('alfa_reported_questions', JSON.stringify(reports));
+            if (window.ALFA_CLOUD && typeof window.ALFA_CLOUD.submitQuestionReport === 'function') {
+                window.ALFA_CLOUD.submitQuestionReport(entry).catch(() => {});
+            }
+            closeReportModal();
+            showToast('Question flagged for review. Thank you! ✓');
+        }
+
+        function saveAndNextQ() {
+            if (curIdx < QUESTIONS.length - 1) {
+                curIdx++;
+                visited[curIdx] = true;
+                renderQ();
+            } else {
+                confirmAndSubmitTest();
+            }
+        }
+
+        function prevQ() {
+            if (curIdx > 0) {
+                curIdx--;
+                visited[curIdx] = true;
+                renderQ();
+            }
+        }
+
+        function pauseAndSaveTest() {
+            if (isSubmitted) {
+                window.location.href = 'index.html';
+                return;
+            }
+            const pausedMap = JSON.parse(localStorage.getItem('alfa_paused_tests') || '{}');
+            const ansCount = Object.keys(answers).length;
+            pausedMap[testConfig.id] = {
+                id: testConfig.id,
+                title: testConfig.title,
+                exam: testConfig.exam,
+                totalQs: QUESTIONS.length,
+                answeredCount: ansCount,
+                remainingSecs: remainingSecs,
+                curIdx: curIdx,
+                answers: answers,
+                reviewed: reviewed,
+                visited: visited,
+                timeSpent: timeSpent,
+                questions: QUESTIONS,
+                posMarks: testConfig.posMarks,
+                negMarks: testConfig.negMarks,
+                updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            localStorage.setItem('alfa_paused_tests', JSON.stringify(pausedMap));
+            showToast('Test paused & saved! Redirecting to Home...');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 600);
+        }
+
+        function confirmExitOrPause() {
+            if (isSubmitted) {
+                window.location.href = 'history.html';
+                return;
+            }
+            pauseAndSaveTest();
+        }
+
+        function confirmAndSubmitTest() {
+            if (isSubmitted) return;
+            const ansCnt = Object.keys(answers).length;
+            const revCnt = Object.keys(reviewed).filter(k => reviewed[k]).length;
+            const unansCnt = QUESTIONS.length - ansCnt;
+            document.getElementById('smAns').textContent = ansCnt;
+            document.getElementById('smUnans').textContent = unansCnt;
+            document.getElementById('smRev').textContent = revCnt;
+            document.getElementById('smTime').textContent = formatMMSS(remainingSecs);
+            document.getElementById('submitModal').classList.add('show');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submitModal').classList.remove('show');
+        }
+
+        function submitTest() {
+            if (isSubmitted) return;
+            isSubmitted = true;
+            if (timerHandle) clearInterval(timerHandle);
+
+            const pausedMap = JSON.parse(localStorage.getItem('alfa_paused_tests') || '{}');
+            delete pausedMap[testConfig.id];
+            delete pausedMap['custom_gen'];
+            localStorage.setItem('alfa_paused_tests', JSON.stringify(pausedMap));
+
+            const elapsedSecs = Math.max(1, testConfig.totalSeconds - remainingSecs);
+            renderResultsUI(elapsedSecs, true);
+        }
+
+        function renderResultsUI(elapsedSecs, shouldSaveToHistory) {
+            let right = 0, wrong = 0, skipped = 0, netScore = 0, maxMarks = 0;
+            const secStats = {};
+            getDistinctSections().forEach(s => {
+                secStats[s] = { total: 0, attempted: 0, right: 0, wrong: 0, score: 0 };
+            });
+
+            QUESTIONS.forEach((q, i) => {
+                const st = secStats[q.section];
+                const mInfo = getMarksForSection(q.section);
+                st.total++;
+                maxMarks += mInfo.pos;
+                if (answers[i] !== undefined) {
+                    st.attempted++;
+                    if (answers[i] === q.ans) {
+                        right++;
+                        st.right++;
+                        st.score += mInfo.pos;
+                        netScore += mInfo.pos;
+                    } else {
+                        wrong++;
+                        st.wrong++;
+                        st.score -= mInfo.neg;
+                        netScore -= mInfo.neg;
+                    }
+                } else {
+                    skipped++;
+                }
+            });
+
+            const attempted = right + wrong;
+            const accuracy = attempted > 0 ? ((right / attempted) * 100) : 0;
+            const elMin = Math.floor(elapsedSecs / 60);
+            const elSec = elapsedSecs % 60;
+            const scorePct = maxMarks > 0 ? Math.max(0, (netScore / maxMarks) * 100) : 0;
+            const estPercentile = Math.min(99.9, Math.max(30.0, (45 + scorePct * 0.54))).toFixed(1);
+
+            if (shouldSaveToHistory) {
+                const hist = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
+                hist.unshift({
+                    attemptId: 'att_' + Date.now(),
+                    id: testConfig.id,
+                    title: testConfig.title,
+                    exam: testConfig.exam,
+                    date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+                    score: netScore.toFixed(2) + ' / ' + maxMarks.toFixed(0),
+                    rawScore: Number(netScore.toFixed(2)),
+                    maxMarks: maxMarks,
+                    posMarks: testConfig.posMarks,
+                    negMarks: testConfig.negMarks,
+                    isMtsPattern: !!testConfig.isMtsPattern,
+                    totalSeconds: testConfig.totalSeconds,
+                    elapsedSecs: elapsedSecs,
+                    totalQs: QUESTIONS.length,
+                    right: right,
+                    wrong: wrong,
+                    skipped: skipped,
+                    accuracyNum: Number(accuracy.toFixed(1)),
+                    percentileNum: Number(estPercentile),
+                    acc: accuracy.toFixed(1) + '% Accuracy · ' + right + 'R / ' + wrong + 'W',
+                    sectionBreakdown: secStats,
+                    questions: QUESTIONS,
+                    answers: answers,
+                    timeSpent: timeSpent
+                });
+                // Keep latest 25 full snapshots so localStorage stays lean
+                localStorage.setItem('alfa_attempt_history', JSON.stringify(hist.slice(0, 25)));
+            }
+
+            document.getElementById('liveTestView').style.display = 'none';
+            document.getElementById('testFooter').style.display = 'none';
+            document.getElementById('secTabsBar').style.display = 'none';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('resultView').style.display = 'block';
+
+            document.getElementById('resTestTitle').textContent = testConfig.title;
+            document.getElementById('resScoreBig').innerHTML = `${netScore.toFixed(2)} <span style="font-size:18px;color:rgba(255,255,255,.55);">/ ${maxMarks.toFixed(0)}</span>`;
+            document.getElementById('resRankLine').textContent = `Estimated Percentile: ${estPercentile}% · Time Taken: ${elMin}m ${elSec}s`;
+            document.getElementById('resRightCnt').textContent = right;
+            document.getElementById('resWrongCnt').textContent = wrong;
+            document.getElementById('resSkipCnt').textContent = skipped;
+            document.getElementById('resAccVal').textContent = accuracy.toFixed(1) + '%';
+
+            const tbody = document.getElementById('secBreakdownBody');
+            tbody.innerHTML = Object.keys(secStats).map(secName => {
+                const s = secStats[secName];
+                const sAcc = s.attempted > 0 ? ((s.right / s.attempted) * 100).toFixed(1) + '%' : '0.0%';
+                return `
+                    <tr>
+                        <td><strong>${esc(SECTION_DISPLAY_NAMES[secName] || secName)}</strong></td>
+                        <td>${s.total}</td>
+                        <td>${s.attempted}</td>
+                        <td style="color:var(--green);font-weight:700;">${s.right}</td>
+                        <td style="color:var(--red);font-weight:700;">${s.wrong}</td>
+                        <td>${sAcc}</td>
+                        <td style="color:var(--orange);font-weight:800;">${s.score.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderSolutionsList('all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterSolutions(mode, btnEl) {
+            curSolFilter = mode;
+            document.querySelectorAll('#solFilterBar .filter-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderSolutionsList(mode);
+        }
+
+        function renderSolutionsList(filterMode) {
+            const letters = ['A', 'B', 'C', 'D'];
+            const container = document.getElementById('solutionsList');
+            const cards = [];
+
+            QUESTIONS.forEach((q, idx) => {
+                const userAns = answers[idx];
+                const isSkipped = userAns === undefined;
+                const isCorrect = !isSkipped && userAns === q.ans;
+                const isWrong = !isSkipped && userAns !== q.ans;
+
+                if (filterMode === 'correct' && !isCorrect) return;
+                if (filterMode === 'wrong' && !isWrong) return;
+                if (filterMode === 'skipped' && !isSkipped) return;
+
+                const mInfo = getMarksForSection(q.section);
+                let statusBadge = '';
+                if (isCorrect) {
+                    statusBadge = `<span style="background:var(--green-pale);color:var(--green);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;">✓ Correct (+${mInfo.pos.toFixed(1)})</span>`;
+                } else if (isWrong) {
+                    statusBadge = `<span style="background:var(--red-pale);color:var(--red);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;">✕ Wrong (-${mInfo.neg.toFixed(2)})</span>`;
+                } else {
+                    statusBadge = `<span style="background:var(--amber-pale);color:var(--amber);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;">− Skipped (0.0)</span>`;
+                }
+
+                const saved = isQuestionBookmarked(q);
+                const opts = getQuestionOpts(q);
+                const optsHtml = opts.map((optText, oIdx) => {
+                    let cls = 'sol-opt';
+                    let tag = '';
+                    if (oIdx === q.ans) {
+                        cls += ' correct-opt';
+                        tag = '<span>✓ Correct Answer</span>';
+                    } else if (userAns === oIdx) {
+                        cls += ' wrong-opt';
+                        tag = '<span>✕ Your Answer</span>';
+                    }
+                    return `
+                        <div class="${cls}">
+                            <span><strong>(${letters[oIdx]})</strong> ${esc(optText)}</span>
+                            ${tag}
+                        </div>
+                    `;
+                }).join('');
+
+                cards.push(`
+                    <div class="sol-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:14px;color:var(--orange);">Q${idx + 1}.</span>
+                                <span class="q-topic-pill">${esc(q.section)} · ${esc(q.topic)}</span>
+                                <span style="font-size:11px;color:var(--text2);"><i class="far fa-clock"></i> ${timeSpent[idx] || 0}s</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                ${statusBadge}
+                                <button class="btn-bookmark ${saved ? 'saved' : ''}" onclick="toggleBookmarkQuestionByIndex(${idx}, this)">
+                                    <i class="${saved ? 'fas' : 'far'} fa-bookmark"></i> ${saved ? 'Saved' : 'Save to Vault'}
+                                </button>
+                            </div>
+                        </div>
+                        <div style="font-weight:600;font-size:14.5px;line-height:1.6;margin-bottom:12px;white-space:pre-line;">${esc(getQuestionText(q))}</div>
+                        <div>${optsHtml}</div>
+                        <div class="sol-exp">
+                            <strong><i class="fas fa-lightbulb" style="color:var(--blue);"></i> Solution:</strong><br>
+                            <span style="white-space:pre-line;">${esc(getQuestionExp(q))}</span>
+                        </div>
+                    </div>
+                `);
+            });
+
+            container.innerHTML = cards.length > 0
+                ? cards.join('')
+                : `<div class="sol-card" style="text-align:center;color:var(--text2);">No questions match this filter.</div>`;
+        }
+
+        function reattemptTest() {
+            window.location.href = 'test1.html?id=' + encodeURIComponent(testConfig.id) + '&title=' + encodeURIComponent(testConfig.title);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('testToast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2300);
+        }
+    </script>
+</body>
+</html>

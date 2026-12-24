@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Saved Questions — Alfa SSC</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        :root{
+            --orange:#FF5722;--orange-pale:#FFF3EE;--green:#16A34A;--green-pale:#F0FDF4;
+            --red:#DC2626;--red-pale:#FEF2F2;
+            --text:#0F172A;--text2:#64748B;--text3:#94A3B8;
+            --border:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF;
+            --sh:0 4px 16px rgba(0,0,0,.08);--r:20px;
+        }
+        body.dark-mode{
+            --bg:#0F172A;--white:#1E293B;--border:#334155;
+            --text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;
+            --orange-pale:rgba(255,87,34,.14);--green-pale:rgba(22,163,74,.14);--red-pale:rgba(220,38,38,.14);
+        }
+        body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);padding-bottom:60px;}
+        .app-header{position:sticky;top:0;height:64px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:150;}
+        .hdr-left{display:flex;align-items:center;gap:12px;}
+        .back-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+        .hdr-title{font-family:'Sora',sans-serif;font-weight:800;font-size:18px;}
+        .count-badge{background:var(--orange-pale);color:var(--orange);font-size:12px;font-weight:800;padding:4px 11px;border-radius:99px;}
+        .wrap{max-width:760px;margin:20px auto;padding:0 16px;}
+        .tools-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+        .search-inp{flex:1;min-width:190px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--white);color:var(--text);font-size:13.5px;outline:none;font-family:'DM Sans',sans-serif;}
+        .search-inp:focus{border-color:var(--orange);}
+        .flash-btn{padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--white);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+        .flash-btn.on{border-color:var(--orange);background:var(--orange-pale);color:var(--orange);}
+        .filter-bar{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px;scrollbar-width:none;}
+        .filter-bar::-webkit-scrollbar{display:none}
+        .f-chip{padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:var(--white);color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+        .f-chip.active{background:var(--orange);color:white;border-color:var(--orange);}
+        .q-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--sh);margin-bottom:16px;}
+        .q-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+        .q-tag{display:inline-block;background:var(--orange-pale);color:var(--orange);font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;}
+        .btn-del{background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+        .btn-del:hover{color:var(--red);border-color:var(--red);background:var(--red-pale);}
+        .q-text{font-weight:700;font-size:15px;line-height:1.55;margin-bottom:12px;white-space:pre-line;}
+        .q-ans{background:var(--green-pale);color:var(--green);padding:12px 14px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.55;white-space:pre-line;}
+        .q-ans.hidden-ans{background:var(--bg);color:var(--text2);border:1px dashed var(--border);cursor:pointer;text-align:center;}
+    </style>
+</head>
+<body class="dark-mode">
+    <header class="app-header">
+        <div class="hdr-left">
+            <button class="back-btn" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left"></i></button>
+            <div class="hdr-title">Saved Questions Vault</div>
+        </div>
+        <span class="count-badge" id="savedCountBadge">3 Saved</span>
+    </header>
+    <div class="wrap">
+        <div class="tools-row">
+            <input type="text" id="savedSearchInp" class="search-inp" placeholder="Search saved questions or topics..." oninput="renderSavedQuestions()">
+            <button class="flash-btn" id="flashToggleBtn" onclick="toggleFlashcardMode()">
+                <i class="fas fa-eye-slash"></i> <span>Revision Mode</span>
+            </button>
+        </div>
+        <div class="filter-bar" id="savedFilters">
+            <button class="f-chip active" onclick="setSavedFilter('all', this)">All Subjects</button>
+            <button class="f-chip" onclick="setSavedFilter('Quantitative Aptitude', this)">📐 Quant</button>
+            <button class="f-chip" onclick="setSavedFilter('Reasoning', this)">🧠 Reasoning</button>
+            <button class="f-chip" onclick="setSavedFilter('English', this)">📖 English</button>
+            <button class="f-chip" onclick="setSavedFilter('General Awareness', this)">🌍 GS</button>
+        </div>
+        <div id="savedListContainer"></div>
+    </div>
+    <script>
+        function escHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        const DEFAULT_SAVED = [
+            {
+                id: 'def_1',
+                tag: 'SSC CGL Tier-1 · Quantitative Aptitude',
+                section: 'Quantitative Aptitude',
+                q: 'In ΔABC, the bisectors of ∠B and ∠C intersect each other at point O. If ∠BOC = 122°, then what is the measure of ∠A?',
+                ans: '64°',
+                exp: 'Formula: ∠BOC = 90° + ∠A/2 ⇒ 122° - 90° = ∠A/2 ⇒ ∠A = 32° × 2 = 64°.'
+            },
+            {
+                id: 'def_2',
+                tag: 'The War Book · General Awareness (Polity)',
+                section: 'General Awareness',
+                q: 'Which Constitutional Amendment Act added Fundamental Duties (Part IV-A, Article 51A) to the Constitution of India on the recommendation of the Swaran Singh Committee?',
+                ans: '42nd Constitutional Amendment Act, 1976',
+                exp: 'Originally 10 Fundamental Duties were added; the 11th duty was added by the 86th Amendment Act, 2002.'
+            },
+            {
+                id: 'def_3',
+                tag: 'Last Mile · English Comprehension',
+                section: 'English',
+                q: 'Select the most appropriate meaning of the idiom: "Burn the midnight oil"',
+                ans: 'To study or work late into the night',
+                exp: 'Frequently asked across 14+ TCS SSC CGL & CHSL shifts.'
+            }
+        ];
+
+        let curFilter = 'all';
+        let flashcardMode = false;
+        let revealedSet = new Set();
+
+        (function() {
+            const savedTheme = localStorage.getItem('ssc_theme');
+            document.body.classList.toggle('dark-mode', savedTheme !== 'light');
+            if (!localStorage.getItem('alfa_saved_questions')) {
+                localStorage.setItem('alfa_saved_questions', JSON.stringify(DEFAULT_SAVED));
+            }
+            renderSavedQuestions();
+        })();
+
+        function toggleFlashcardMode() {
+            flashcardMode = !flashcardMode;
+            revealedSet.clear();
+            const btn = document.getElementById('flashToggleBtn');
+            btn.classList.toggle('on', flashcardMode);
+            btn.innerHTML = flashcardMode
+                ? '<i class="fas fa-eye"></i> <span>Show All Answers</span>'
+                : '<i class="fas fa-eye-slash"></i> <span>Revision Mode</span>';
+            renderSavedQuestions();
+        }
+
+        function revealAnswer(idx) {
+            revealedSet.add(idx);
+            renderSavedQuestions();
+        }
+
+        function setSavedFilter(f, btnEl) {
+            curFilter = f;
+            document.querySelectorAll('#savedFilters .f-chip').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderSavedQuestions();
+        }
+
+        function removeSavedQuestion(idx) {
+            const list = JSON.parse(localStorage.getItem('alfa_saved_questions') || '[]');
+            list.splice(idx, 1);
+            localStorage.setItem('alfa_saved_questions', JSON.stringify(list));
+            renderSavedQuestions();
+        }
+
+        function renderSavedQuestions() {
+            const list = JSON.parse(localStorage.getItem('alfa_saved_questions') || '[]');
+            document.getElementById('savedCountBadge').textContent = list.length + ' Saved';
+            const container = document.getElementById('savedListContainer');
+            const qSearch = (document.getElementById('savedSearchInp')?.value || '').trim().toLowerCase();
+
+            const filtered = list.map((item, idx) => ({ item, idx })).filter(x => {
+                const okSec = (curFilter === 'all') || (x.item.section === curFilter) || (x.item.tag && x.item.tag.includes(curFilter));
+                const okQ = !qSearch || (x.item.q || '').toLowerCase().includes(qSearch) || (x.item.tag || '').toLowerCase().includes(qSearch) || (x.item.ans || '').toLowerCase().includes(qSearch);
+                return okSec && okQ;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="q-card" style="text-align:center;color:var(--text2);padding:40px 20px;">
+                    <div style="font-size:32px;margin-bottom:8px;">🔖</div>
+                    <div style="font-weight:800;font-size:16px;color:var(--text);margin-bottom:4px;">No Saved Questions Found</div>
+                    <div style="font-size:13px;">Tap the "Save" bookmark button inside any live mock test or solution review to build your revision vault.</div>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((x, displayNum) => {
+                const hideAns = flashcardMode && !revealedSet.has(x.idx);
+                const ansBlock = hideAns
+                    ? `<div class="q-ans hidden-ans" onclick="revealAnswer(${x.idx})"><i class="fas fa-eye"></i> Tap to Reveal Answer &amp; Explanation</div>`
+                    : `<div class="q-ans"><strong>✓ Correct Answer: ${escHtml(x.item.ans)}</strong>\n${escHtml(x.item.exp || '')}</div>`;
+                return `
+                    <div class="q-card">
+                        <div class="q-top">
+                            <span class="q-tag">${escHtml(x.item.tag || x.item.section || 'SSC Vault')}</span>
+                            <button class="btn-del" onclick="removeSavedQuestion(${x.idx})"><i class="fas fa-trash-alt"></i> Remove</button>
+                        </div>
+                        <div class="q-text">Q${displayNum + 1}. ${escHtml(x.item.q)}</div>
+                        ${ansBlock}
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

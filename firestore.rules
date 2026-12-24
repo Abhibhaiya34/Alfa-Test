@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Replace/add your admin email(s) here AND/OR create a doc at admins/{your-email}
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email in [
+          'alfassc.official@gmail.com'
+        ] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+      );
+    }
+
+    // 1. Master Question Bank — public read for students, admin-only write
+    match /questions/{questionId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 2. Live Mock Tests — students see published tests; admin sees & edits all (including drafts)
+    match /mock_tests/{testId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 3. Live Announcements / Notifications — public read, admin-only write
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 4. Reported Questions from test1.html — anyone can submit a report; only admin can read/manage
+    match /reported_questions/{reportId} {
+      allow create: if request.resource.data.qId is string
+                    && request.resource.data.reason is string;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 5. Partner Applications from partner.html — anyone can submit; only admin can read/manage
+    match /partner_applications/{appId} {
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.contact is string;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 6. Student Users & PRO Pass — users manage own basic profile (cannot self-upgrade role); admin manages all
+    match /users/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && (!('role' in request.resource.data) || request.resource.data.role == 'Normal User');
+      allow update: if isAdmin() || (
+                      request.auth != null && request.auth.uid == uid
+                      && request.resource.data.role == resource.data.role
+                    );
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+    }
+
+    // 7. Admin Registry — readable by self or admin, writable only via Console or existing admin
+    match /admins/{email} {
+      allow read: if request.auth != null && (request.auth.token.email == email || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

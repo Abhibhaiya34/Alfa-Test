@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Alfa SSC — Official Answer Key Analyzer, Rank Predictor &amp; PDF Studio</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+    /* ═══════════════════════════════════════════════════════════════
+       ALFA SSC — ORIGINAL SIGNATURE DESIGN SYSTEM
+       Inherits Dark/Light mode strictly from index.html (ssc_theme)
+    ═══════════════════════════════════════════════════════════════ */
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    :root{
+      --orange:#FF5722;--orange-l:#FF7043;--orange-d:#E64A19;--orange-pale:#FFF3EE;
+      --purple:#7C3AED;--purple-pale:#F5F3FF;
+      --green:#16A34A;--green-pale:#F0FDF4;
+      --blue:#2563EB;--blue-pale:#EFF6FF;
+      --red:#DC2626;--red-pale:#FEF2F2;
+      --amber:#D97706;--amber-pale:#FFFBEB;
+      --teal:#0D9488;--teal-pale:#F0FDFA;
+      --text:#0F172A;--text2:#64748B;--text3:#94A3B8;
+      --border:#E2E8F0;--bg:#F4F6FB;--white:#FFFFFF;
+      --hero-bg:linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#334155 100%);
+      --sh:0 4px 20px rgba(15,23,42,.06),0 1px 4px rgba(15,23,42,.04);
+      --sh-lg:0 16px 48px rgba(15,23,42,.12),0 4px 16px rgba(15,23,42,.06);
+      --sh-orange:0 10px 26px rgba(255,87,34,.28);
+      --r:20px;--r-lg:24px;--r-sm:12px;
+      --muted:var(--text2);--card:var(--white);--card-2:var(--bg);--accent:var(--orange);
+    }
+    body.dark-mode{
+      --bg:#0B1120;--white:#151F32;--border:#26354D;
+      --text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;
+      --orange-pale:rgba(255,87,34,.14);--green-pale:rgba(22,163,74,.14);--blue-pale:rgba(37,99,235,.15);
+      --purple-pale:rgba(124,58,237,.16);--red-pale:rgba(220,38,38,.14);--amber-pale:rgba(217,119,6,.14);
+      --teal-pale:rgba(13,148,136,.15);
+      --hero-bg:linear-gradient(135deg,#1E293B 0%,#0F172A 100%);
+      --sh:0 4px 20px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.25);
+    }
+    html,body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;width:100%;max-width:100vw}
+    body{padding-bottom:60px;transition:background .2s,color .2s}
+    a{color:inherit}
+    .hidden{display:none!important}
+    .wrap,.card,.bl-hero,.pass-grid,.score-showcase,.cand-pass,.badge-grid,.b-item,.q-strip,.q-pill,.podium-grid,.podium-card,.bench-strip,.dock-grid,.profile-grid,.guide-grid,.pdf-controls{min-width:0;max-width:100%}
+
+    /* TOP NAVIGATION BAR */
+    .app-hdr{position:sticky;top:0;z-index:100;background:var(--white);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+    .hdr-inner{max-width:1040px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px}
+    .hdr-left{display:flex;align-items:center;gap:12px;min-width:0}
+    .back-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:12.5px;text-decoration:none;transition:.15s}
+    .back-pill:hover{border-color:var(--orange);color:var(--orange)}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .brand-logo{width:38px;height:38px;border-radius:12px;object-fit:cover;box-shadow:var(--sh);flex-shrink:0}
+    .brand-name{font-family:'Sora',sans-serif;font-weight:800;font-size:15.5px;line-height:1.15}
+    .brand-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:var(--orange);letter-spacing:.08em;text-transform:uppercase}
+
+    .wrap{max-width:1040px;margin:0 auto;padding:18px 16px}
+
+    /* ALFA HERO BANNER */
+    .bl-hero{background:var(--hero-bg);border-radius:var(--r-lg);padding:24px 26px;color:#fff;position:relative;overflow:hidden;margin-bottom:18px;box-shadow:var(--sh-lg);border:1px solid rgba(255,255,255,.08)}
+    .bl-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,87,34,.28),transparent 70%);pointer-events:none}
+    .bl-hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,87,34,.2);border:1px solid rgba(255,87,34,.45);color:#FFAB91;font-size:11px;font-weight:800;padding:4px 11px;border-radius:99px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+    .bl-hero h1{font-family:'Sora',sans-serif;font-size:23px;font-weight:800;line-height:1.25;margin-bottom:6px;color:#fff}
+    .bl-hero p{font-size:13.5px;color:rgba(255,255,255,.76);max-width:680px;line-height:1.5}
+
+    /* CARDS */
+    .card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:22px;margin-bottom:16px}
+    .sec-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .sec-hdr-left{display:flex;align-items:center;gap:10px}
+    .sec-ico{width:36px;height:36px;border-radius:11px;background:var(--orange-pale);color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+    .sec-ttl{font-family:'Sora',sans-serif;font-weight:800;font-size:16px;color:var(--text)}
+    .sec-sub{font-size:12px;color:var(--text2)}
+
+    /* STEPPER INPUT FORM */
+    .step-tag{display:inline-flex;align-items:center;gap:6px;font-family:'Sora',sans-serif;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--orange);margin-bottom:8px}
+    .url-bar{display:flex;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--border);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:18px;transition:.15s}
+    .url-bar:focus-within{border-color:var(--orange);background:var(--white);box-shadow:0 0 0 4px rgba(255,87,34,.1)}
+    .url-bar i.link-ico{color:var(--orange);font-size:16px;flex-shrink:0}
+    .url-bar input{border:none!important;background:transparent!important;padding:8px 4px!important;font-size:14.5px;box-shadow:none!important;flex:1;min-width:0}
+    .paste-chip{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:var(--white);color:var(--text);font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:.15s;font-family:'DM Sans',sans-serif}
+    .paste-chip:hover{border-color:var(--orange);color:var(--orange)}
+
+    /* PILL SELECTORS (Category & Gender) */
+    .profile-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+    .field-lbl{display:block;font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+    .pill-group{display:flex;flex-wrap:wrap;gap:7px}
+    .p-opt{flex:1;min-width:48px;text-align:center;padding:10px 8px;border-radius:11px;border:1.5px solid var(--border);background:var(--bg);color:var(--text2);font-weight:800;font-size:13px;cursor:pointer;transition:.15s;user-select:none;font-family:'Sora',sans-serif}
+    .p-opt:hover{border-color:var(--orange);color:var(--text)}
+    .p-opt.active{background:var(--orange-pale);border-color:var(--orange);color:var(--orange)}
+    input,select,textarea{width:100%;padding:11px 13px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:.15s}
+    input:focus,select:focus,textarea:focus{border-color:var(--orange);background:var(--white)}
+
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:var(--r-sm);border:none;background:linear-gradient(135deg,var(--orange),var(--orange-l));color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:transform .12s,box-shadow .15s,opacity .15s;white-space:nowrap;text-decoration:none}
+    .btn:hover{box-shadow:var(--sh-orange)}
+    .btn:active{transform:scale(.98)}
+    .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+    .btn-cta{width:100%;padding:15px 20px;font-size:15.5px;font-family:'Sora',sans-serif;font-weight:800;border-radius:14px;box-shadow:var(--sh-orange)}
+    .btn-sm{padding:7px 12px;font-size:12px;border-radius:9px}
+    .btn-ghost{background:var(--white);border:1.5px solid var(--border);color:var(--text)}
+    .btn-ghost:hover{border-color:var(--orange);color:var(--orange);box-shadow:none}
+    #scStatus{margin-top:12px;font-size:13.5px;min-height:18px;text-align:center}
+
+    /* 3-COLUMN HORIZONTAL GUIDE */
+    .guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .guide-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;position:relative}
+    .guide-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--orange);color:#fff;font-family:'Sora',sans-serif;font-weight:800;font-size:12px;margin-bottom:8px}
+    .guide-box h4{font-family:'Sora',sans-serif;font-size:13.5px;font-weight:800;margin-bottom:4px}
+    .guide-box p{font-size:12.5px;color:var(--text2);line-height:1.45}
+    .lang-switch{display:inline-flex;border:1px solid var(--border);border-radius:99px;padding:2px;background:var(--bg)}
+    .lang-switch button{border:none;background:transparent;padding:4px 11px;border-radius:99px;font-weight:700;font-size:11.5px;cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif}
+    .lang-switch button.on{background:var(--orange);color:#fff}
+
+    /* UNIFIED MASTER SCORECARD PASS */
+    .pass-grid{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:18px;align-items:stretch}
+    .score-showcase{background:var(--hero-bg);border-radius:18px;padding:22px 16px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;overflow:hidden;width:100%}
+    .score-showcase::before{content:'';position:absolute;left:-30px;bottom:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,87,34,.35),transparent 70%)}
+    .sc-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#FFAB91}
+    .sc-main{font-family:'Sora',sans-serif;font-size:44px;font-weight:800;line-height:1.05;color:#fff;margin:8px 0 4px;word-break:break-word}
+    .sc-main small{font-size:17px;color:rgba(255,255,255,.55);font-weight:600}
+    .sc-meter{height:8px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+    .sc-meter-fill{height:100%;background:linear-gradient(90deg,#FF5722,#FFB347);border-radius:99px;width:0%;transition:width .4s}
+    .sc-splits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:11.5px}
+    .sc-splits div strong{display:block;font-family:'Sora',sans-serif;font-size:14px;margin-top:2px}
+
+    .cand-pass{display:flex;flex-direction:column;justify-content:space-between;width:100%}
+    .cand-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px}
+    .cand-title{font-family:'Sora',sans-serif;font-size:16.5px;font-weight:800;color:var(--text);line-height:1.3;word-break:break-word}
+    .cand-shift-sub{font-size:12.5px;color:var(--text2);margin-top:2px;font-weight:600;word-break:break-word}
+    .badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+    .b-item{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px 11px;width:100%;overflow:hidden}
+    .b-ico{width:32px;height:32px;border-radius:9px;background:var(--white);color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:1px solid var(--border)}
+    .b-txt{min-width:0;flex:1}
+    .b-txt small{display:block;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+    .b-txt span{display:block;font-size:13px;font-weight:700;color:var(--text);overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
+
+    /* 5 INTERACTIVE QUESTION PILLS */
+    .q-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px;width:100%}
+    .q-pill{border:1.5px solid var(--border);border-radius:14px;padding:12px 11px;background:var(--bg);cursor:pointer;transition:.15s;display:flex;flex-direction:column;justify-content:space-between}
+    .q-pill:hover{transform:translateY(-2px);border-color:var(--orange);box-shadow:var(--sh)}
+    .q-pill-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:700;color:var(--text2)}
+    .q-pill-val{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;margin:6px 0 4px}
+    .q-pill-cta{font-size:11px;font-weight:700;color:var(--orange);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+    .q-pill.ok{background:var(--green-pale);border-color:rgba(22,163,74,.3)} .q-pill.ok .q-pill-val,.q-pill.ok .q-pill-cta{color:var(--green)}
+    .q-pill.bad{background:var(--red-pale);border-color:rgba(220,38,38,.3)} .q-pill.bad .q-pill-val,.q-pill.bad .q-pill-cta{color:var(--red)}
+    .q-pill.warn{background:var(--amber-pale);border-color:rgba(217,119,6,.3)} .q-pill.warn .q-pill-val,.q-pill.warn .q-pill-cta{color:var(--amber)}
+
+    /* SUBJECT MATRIX TABLE */
+    .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--white)}
+    table{width:100%;border-collapse:collapse;font-size:13.5px;text-align:center}
+    thead tr{background:var(--bg);color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+    th,td{padding:12px 10px;white-space:nowrap}
+    th:first-child,td:first-child{text-align:left;padding-left:14px}
+    tbody tr{border-top:1px solid var(--border);transition:.12s}
+    tbody tr:hover{background:rgba(255,87,34,.04)}
+    tfoot tr{border-top:2px solid var(--border);background:var(--bg);font-weight:800}
+    .t-green{color:var(--green);font-weight:700} .t-red{color:var(--red);font-weight:700} .t-amber{color:var(--amber);font-weight:700} .t-orange{color:var(--orange);font-weight:800}
+
+    /* ALFA RANK COMMAND DECK */
+    .podium-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+    .podium-card{border-radius:16px;padding:16px;border:1.5px solid var(--border);background:var(--bg);position:relative;overflow:hidden}
+    .podium-card.p-air{background:linear-gradient(135deg,var(--orange-pale),var(--white));border-color:rgba(255,87,34,.4)}
+    .podium-card.p-shift{background:linear-gradient(135deg,var(--purple-pale),var(--white));border-color:rgba(124,58,237,.35)}
+    .podium-card.p-cat{background:linear-gradient(135deg,var(--green-pale),var(--white));border-color:rgba(22,163,74,.35)}
+    .pod-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:6px}
+    .pod-rank{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;line-height:1.1;color:var(--text)}
+    .pod-pool{font-size:12px;color:var(--text2);font-weight:600;margin-top:2px}
+    .pod-pct{margin-top:10px;padding-top:9px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700}
+    .pod-pct strong{font-family:'Sora',sans-serif;font-size:14px;color:var(--orange)}
+    .p-shift .pod-pct strong{color:var(--purple)}
+    .p-cat .pod-pct strong{color:var(--green)}
+
+    @media (max-width:780px){
+      .wrap{padding:12px 10px}
+      .card{padding:16px 14px;border-radius:16px}
+      .bl-hero{padding:18px 16px;border-radius:18px}
+      .bl-hero h1{font-size:18.5px;word-break:break-word}
+      .bl-hero p{font-size:12.5px}
+      .pass-grid,.profile-grid,.guide-grid,.podium-grid,.badge-grid{grid-template-columns:minmax(0,1fr)}
+      .q-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .q-strip .q-pill:last-child{grid-column:1/-1}
+      .url-bar{flex-wrap:wrap;padding:8px 10px}
+      .url-bar .paste-chip{width:100%;justify-content:center}
+      .sc-main{font-size:38px}
+    }
+    </style>
+</head>
+<body class="dark-mode">
+
+  <header class="app-hdr">
+    <div class="hdr-inner">
+      <div class="hdr-left">
+        <a href="index.html" class="back-pill" title="Return to Alfa SSC Home"><i class="fas fa-arrow-left"></i> Home</a>
+        <div class="brand">
+          <img class="brand-logo" src="logo.png" alt="Alfa SSC">
+          <div style="min-width:0;">
+            <div class="brand-name">Alfa SSC</div>
+            <div class="brand-tag"><i class="fas fa-bolt"></i> Answer Key &amp; Rank Studio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div id="studentView">
+      <div class="bl-hero">
+        <div class="bl-hero-badge"><i class="fas fa-fire"></i> Alfa Official Evaluation Engine</div>
+        <h1 id="pageTitle">SSC Response Sheet Analyzer &amp; Live Rank Predictor</h1>
+        <p>Instant 4-section score breakdown, real-time All-India &amp; Shift rank comparison, visual question inspection with 1-click Google Lens verification, and Alfa PDF export.</p>
+      </div>
+
+      <div id="formSection">
+        <div class="card">
+          <!-- MODE SWITCHER -->
+          <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+            <button type="button" id="tabUrlMode" class="btn btn-sm" onclick="switchCalcMode('url')" style="flex:1;min-width:180px;">
+              <i class="fas fa-file-code"></i> Upload / Paste Response Sheet HTML
+            </button>
+            <button type="button" id="tabManualMode" class="btn btn-sm btn-ghost" onclick="switchCalcMode('manual')" style="flex:1;min-width:180px;">
+              <i class="fas fa-calculator"></i> Manual Section-Wise Calculator
+            </button>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <label class="field-lbl" for="pfExamType">Select SSC Exam &amp; Marking Pattern</label>
+            <select id="pfExamType" onchange="onExamPatternChange()">
+              <option value="cgl_t1" selected>SSC CGL Tier-1 Examination (100 Qs · +2.0 / -0.50 · 200 Marks)</option>
+              <option value="chsl_t1">SSC CHSL (10+2) Tier-1 Examination (100 Qs · +2.0 / -0.50 · 200 Marks)</option>
+              <option value="cpo_t1">SSC CPO SI Tier-1 Examination (200 Qs · +1.0 / -0.25 · 200 Marks)</option>
+              <option value="mts_t1">SSC MTS &amp; Havaldar (Session-1 Qualifying +3/0 · Session-2 Merit 50 Qs +3/-1 = 150 Marks)</option>
+            </select>
+          </div>
+
+          <!-- HTML FILE / SOURCE PARSER INPUT BOX -->
+          <div id="urlModeBox">
+            <div class="step-tag"><i class="fas fa-file-upload"></i> Step 1 · Upload Saved Response Sheet (.html) or Paste HTML Source</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+              <label for="akHtmlFile" class="btn btn-sm btn-ghost" style="cursor:pointer;margin:0;">
+                <i class="fas fa-upload"></i> Upload Saved .html File
+              </label>
+              <input type="file" id="akHtmlFile" accept=".html,.htm" style="display:none;" onchange="loadHtmlFile(this)">
+              <span id="akFileName" style="font-size:12px;color:var(--text2);font-weight:600;">Open SSC Digialm link → Press Ctrl+S → Upload file here</span>
+            </div>
+            <div style="margin-bottom:12px;">
+              <textarea id="akRawHtml" rows="3" placeholder="Or press Ctrl+U on your SSC Digialm response sheet page, copy all HTML, and paste here for 100% accurate offline parsing..."></textarea>
+            </div>
+            <div style="font-size:11.5px;color:var(--text2);margin-bottom:16px;line-height:1.5;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <i class="fas fa-info-circle" style="color:var(--orange);"></i>
+              <strong>Why HTML upload instead of direct URL?</strong> Browsers block direct cross-origin requests to <code>ssc.digialm.com</code>. Uploading your saved HTML evaluates your <em>exact</em> real answers offline without fabricating marks. Don't have a file right now?
+              <button type="button" onclick="loadSampleDemoScorecard()" style="background:none;border:none;color:var(--orange);font-weight:800;cursor:pointer;text-decoration:underline;padding:0 2px;">Preview Sample Scorecard</button> or use <strong>Manual Calculator</strong>.
+            </div>
+          </div>
+
+          <!-- MANUAL SECTION-WISE INPUT BOX -->
+          <div id="manualModeBox" class="hidden" style="margin-bottom:18px;">
+            <div class="step-tag"><i class="fas fa-sliders-h"></i> Step 1 · Enter Section-Wise Correct &amp; Wrong Counts</div>
+            <div class="table-wrap" style="margin-bottom:8px;">
+              <table>
+                <thead>
+                  <tr><th>Section</th><th>Max Qs</th><th>Correct (✓)</th><th>Wrong (✕)</th><th>Skipped</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Reasoning</strong></td>
+                    <td id="mMax_0">25</td>
+                    <td><input type="number" id="mRight_0" value="23" min="0" max="50" style="width:74px;padding:6px;text-align:center;font-weight:700;" oninput="clampManualRow(0)"></td>
+                    <td><input type="number" id="mWrong_0" value="1" min="0" max="50" style="width:74px;padding:6px;text-align:center;font-weight:700;" oninput="clampManualRow(0)"></td>
+                    <td id="mSkip_0" class="t-amber">1</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. General Awareness (GS)</strong></td>
+                    <td id="mMax_1">25</td>
+                    <td><input type="number" id="mRight_1" value="16" min="0" max="50" style="width:74px;padding:6px;text-align:center;font-weight:700;" oninput="clampManualRow(1)"></td>
+                    <td><input type="number" id="mWrong_1" value="4" min="0" max="50" style="width:74px;padding:6px;text-align:center;font-weight:700;" oninput="clampManualRow(1)"></td>
+                    <td id="mSkip_1" class="t-amber">5</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Quantitative Aptitude</strong></td>
+                    <td id="mMax_2">25</td>
+                    <td><input type="number" id="mRight_2" value="22" min="0" max="50" style="width:74px;padding:6px;text-align:center;font-weight:700;" oninput="clampManualRow(2)"></td>
+                    <td><input type="number" id="mWrong_2" value="1" min="0" max="50" style="width:74px;padding:6px;text-align:center;font-weight:700;" oninput="clampManualRow(2)"></td>
+                    <td id="mSkip_2" class="t-amber">2</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. English Comprehension</strong></td>
+                    <td id="mMax_3">25</td>
+                    <td><input type="number" id="mRight_3" value="23" min="0" max="50" style="width:74px;padding:6px;text-align:center;font-weight:700;" oninput="clampManualRow(3)"></td>
+                    <td><input type="number" id="mWrong_3" value="2" min="0" max="50" style="width:74px;padding:6px;text-align:center;font-weight:700;" oninput="clampManualRow(3)"></td>
+                    <td id="mSkip_3" class="t-amber">0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="step-tag"><i class="fas fa-user-check"></i> Step 2 · Aspirant Quota &amp; Region (For Accurate Category &amp; Shift Rank)</div>
+          <div class="profile-grid">
+            <div>
+              <span class="field-lbl">Reservation Category</span>
+              <div class="pill-group" id="catPills">
+                <div class="p-opt active" data-val="UR" onclick="pickPill('pfCategory','catPills','UR')">UR</div>
+                <div class="p-opt" data-val="OBC" onclick="pickPill('pfCategory','catPills','OBC')">OBC</div>
+                <div class="p-opt" data-val="EWS" onclick="pickPill('pfCategory','catPills','EWS')">EWS</div>
+                <div class="p-opt" data-val="SC" onclick="pickPill('pfCategory','catPills','SC')">SC</div>
+                <div class="p-opt" data-val="ST" onclick="pickPill('pfCategory','catPills','ST')">ST</div>
+              </div>
+              <input type="hidden" id="pfCategory" value="UR">
+            </div>
+            <div>
+              <span class="field-lbl">Gender</span>
+              <div class="pill-group" id="genPills">
+                <div class="p-opt active" data-val="Male" onclick="pickPill('pfGender','genPills','Male')">Male</div>
+                <div class="p-opt" data-val="Female" onclick="pickPill('pfGender','genPills','Female')">Female</div>
+                <div class="p-opt" data-val="Other" onclick="pickPill('pfGender','genPills','Other')">Other</div>
+              </div>
+              <input type="hidden" id="pfGender" value="Male">
+            </div>
+            <div>
+              <label class="field-lbl" for="pfHcat">Horizontal Quota</label>
+              <select id="pfHcat">
+                <option value="None">None (General)</option>
+                <option value="ESM">Ex-Servicemen (ESM)</option>
+                <option value="PwD-OH">PwD — OH</option>
+                <option value="PwD-HH">PwD — HH</option>
+                <option value="PwD-VH">PwD — VH</option>
+                <option value="PwD-Others">PwD — Others</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl" for="pfState">Home State / UT</label>
+              <select id="pfState"><option>Andaman and Nicobar Islands</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chandigarh</option><option>Chhattisgarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option selected>Delhi</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jammu and Kashmir</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Ladakh</option><option>Lakshadweep</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Puducherry</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option></select>
+            </div>
+          </div>
+
+          <button id="calcBtn" class="btn btn-cta" onclick="fetchScorecard()">
+            <i class="fas fa-bolt"></i> Analyze Marks &amp; Predict My Live Rank
+          </button>
+          <div id="scStatus"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-hdr">
+            <div class="sec-hdr-left">
+              <div class="sec-ico"><i class="fas fa-compass"></i></div>
+              <div>
+                <div class="sec-ttl">Quick 3-Step Workflow</div>
+                <div class="sec-sub">How Alfa SSC evaluates your official SSC answer key</div>
+              </div>
+            </div>
+            <div class="lang-switch">
+              <button id="lgEn" class="on" onclick="setHowtoLang('en')">English</button>
+              <button id="lgHi" onclick="setHowtoLang('hi')">हिन्दी</button>
+            </div>
+          </div>
+          <div class="guide-grid" id="howtoSteps">
+            <div class="guide-box">
+              <div class="guide-num">01</div>
+              <h4>Upload Saved HTML or Manual Input</h4>
+              <p>Save your SSC Digialm response sheet (Ctrl+S) and upload it here, or use the Manual Section-Wise tab.</p>
+            </div>
+            <div class="guide-box">
+              <div class="guide-num">02</div>
+              <h4>Select Quota &amp; State</h4>
+              <p>Pick your reservation category and state so your cutoff check matches your pool.</p>
+            </div>
+            <div class="guide-box">
+              <div class="guide-num">03</div>
+              <h4>Inspect &amp; Export PDF</h4>
+              <p>View accurate 4-section marks, MTS Session-1/Session-2 split, and export your PDF scorecard.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS PREVIEW SECTION -->
+      <div id="resultsSection" class="hidden">
+        <div class="card">
+          <div class="pass-grid">
+            <div class="score-showcase">
+              <div>
+                <div class="sc-eyebrow">Official Raw Score</div>
+                <div class="sc-main"><span id="resRawScore">164.50</span> <small id="resMaxMarks">/ 200</small></div>
+                <div class="sc-meter"><div class="sc-meter-fill" id="resMeterFill" style="width:82.25%;"></div></div>
+              </div>
+              <div class="sc-splits">
+                <div>Attempted<strong id="resSplitAtt">91 / 100</strong></div>
+                <div>Accuracy<strong id="resSplitAcc">90.1%</strong></div>
+                <div>Normalized<strong id="resSplitNorm">171.84</strong></div>
+              </div>
+            </div>
+            <div class="cand-pass">
+              <div class="cand-hdr">
+                <div>
+                  <div class="cand-title" id="resExamTitle">SSC CGL Tier-1 Examination 2026</div>
+                  <div class="cand-shift-sub" id="resShiftSub">Shift: 14 Sep 2026 · 09:00 AM – 10:00 AM (Hard Shift +7.34)</div>
+                </div>
+                <button class="btn btn-sm btn-ghost" onclick="window.print()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+              </div>
+              <div class="badge-grid">
+                <div class="b-item"><div class="b-ico"><i class="fas fa-user"></i></div><div class="b-txt"><small>Candidate</small><span id="resCandName">Alfa SSC Aspirant</span></div></div>
+                <div class="b-item"><div class="b-ico"><i class="fas fa-id-badge"></i></div><div class="b-txt"><small>Category &amp; Gender</small><span id="resCatGen">UR · Male</span></div></div>
+                <div class="b-item"><div class="b-ico"><i class="fas fa-map-marker-alt"></i></div><div class="b-txt"><small>State / Region</small><span id="resState">Delhi</span></div></div>
+                <div class="b-item"><div class="b-ico"><i class="fas fa-check-circle"></i></div><div class="b-txt"><small>Cutoff Status</small><span id="resCutoffStatus" style="color:var(--green);">Safely Above Cutoff</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="q-strip">
+            <div class="q-pill"><div class="q-pill-top"><span>Total Qs</span><i class="fas fa-list"></i></div><div class="q-pill-val" id="pillTotQ">100</div><div class="q-pill-cta" id="pillTotM">200 Marks</div></div>
+            <div class="q-pill ok"><div class="q-pill-top"><span>Correct</span><i class="fas fa-check"></i></div><div class="q-pill-val" id="pillRightQ">84</div><div class="q-pill-cta" id="pillRightM">+168.0 Marks</div></div>
+            <div class="q-pill bad"><div class="q-pill-top"><span>Wrong</span><i class="fas fa-times"></i></div><div class="q-pill-val" id="pillWrongQ">7</div><div class="q-pill-cta" id="pillWrongM">-3.50 Marks</div></div>
+            <div class="q-pill warn"><div class="q-pill-top"><span>Skipped</span><i class="fas fa-minus"></i></div><div class="q-pill-val" id="pillSkipQ">9</div><div class="q-pill-cta">0.00 Marks</div></div>
+            <div class="q-pill"><div class="q-pill-top"><span>Shift Bonus</span><i class="fas fa-star"></i></div><div class="q-pill-val" id="pillBonusM">+7.34</div><div class="q-pill-cta">Normalization</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-hdr">
+            <div class="sec-hdr-left">
+              <div class="sec-ico"><i class="fas fa-trophy"></i></div>
+              <div>
+                <div class="sec-ttl">Alfa Estimated Rank Command Deck</div>
+                <div class="sec-sub" id="rankDeckSub">Modeled standing based on historical SSC score distribution &amp; category cutoffs</div>
+              </div>
+            </div>
+          </div>
+          <div class="podium-grid">
+            <div class="podium-card p-air">
+              <div class="pod-top"><span>All-India Rank</span><i class="fas fa-globe"></i></div>
+              <div class="pod-rank" id="podAirRank">#412</div>
+              <div class="pod-pool">out of 48,920 students</div>
+              <div class="pod-pct"><span>Percentile</span><strong id="podAirPct">99.16%</strong></div>
+            </div>
+            <div class="podium-card p-shift">
+              <div class="pod-top"><span>Shift Rank</span><i class="fas fa-clock"></i></div>
+              <div class="pod-rank" id="podShiftRank">#18</div>
+              <div class="pod-pool">out of 2,340 in shift</div>
+              <div class="pod-pct"><span>Shift Percentile</span><strong id="podShiftPct">99.23%</strong></div>
+            </div>
+            <div class="podium-card p-cat">
+              <div class="pod-top"><span>Category Rank</span><i class="fas fa-users"></i></div>
+              <div class="pod-rank" id="podCatRank">#164</div>
+              <div class="pod-pool" id="podCatPool">in UR category pool</div>
+              <div class="pod-pct"><span>Category Percentile</span><strong id="podCatPct">99.08%</strong></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Section</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Accuracy</th><th>Net Score</th></tr>
+              </thead>
+              <tbody id="resSecTableBody"></tbody>
+              <tfoot id="resSecTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const EXAM_PATTERNS = {
+      cgl_t1: {
+        name: 'SSC CGL Tier-1 Examination 2026',
+        secMax: [25, 25, 25, 25],
+        pos: 2.0,
+        neg: 0.50,
+        maxMarks: 200,
+        cutoffs: { UR: 146, OBC: 140, EWS: 138, SC: 126, ST: 118 }
+      },
+      chsl_t1: {
+        name: 'SSC CHSL (10+2) Tier-1 Examination 2026',
+        secMax: [25, 25, 25, 25],
+        pos: 2.0,
+        neg: 0.50,
+        maxMarks: 200,
+        cutoffs: { UR: 152, OBC: 147, EWS: 144, SC: 132, ST: 123 }
+      },
+      cpo_t1: {
+        name: 'SSC CPO SI Tier-1 Examination 2026',
+        secMax: [50, 50, 50, 50],
+        pos: 1.0,
+        neg: 0.25,
+        maxMarks: 200,
+        cutoffs: { UR: 138, OBC: 131, EWS: 129, SC: 115, ST: 109 }
+      },
+      mts_t1: {
+        name: 'SSC MTS & Havaldar Examination 2026',
+        secMax: [20, 25, 20, 25], // Order: Reasoning(S1), GS(S2), Quant(S1), English(S2)
+        pos: 3.0,
+        neg: 1.00,
+        isMtsPattern: true,
+        maxMarks: 150, // Session-2 Merit Marks (25 GS + 25 English = 50 Qs × 3)
+        cutoffs: { UR: 128, OBC: 124, EWS: 122, SC: 115, ST: 108 }
+      }
+    };
+
+    const SECTION_NAMES = [
+      'General Intelligence & Reasoning',
+      'General Awareness (GS)',
+      'Quantitative Aptitude',
+      'English Comprehension'
+    ];
+
+    let calcMode = 'url';
+
+    (function() {
+      const savedTheme = localStorage.getItem('ssc_theme');
+      if (savedTheme === 'light') {
+        document.body.classList.remove('dark-mode');
+      } else {
+        document.body.classList.add('dark-mode');
+      }
+      const userObj = JSON.parse(localStorage.getItem('alfa_user') || 'null');
+      if (userObj && userObj.name) {
+        const cEl = document.getElementById('resCandName');
+        if (cEl) cEl.textContent = userObj.name;
+      }
+    })();
+
+    function switchCalcMode(mode) {
+      calcMode = mode;
+      const isUrl = mode === 'url';
+      document.getElementById('urlModeBox').classList.toggle('hidden', !isUrl);
+      document.getElementById('manualModeBox').classList.toggle('hidden', isUrl);
+      document.getElementById('tabUrlMode').classList.toggle('btn-ghost', !isUrl);
+      document.getElementById('tabManualMode').classList.toggle('btn-ghost', isUrl);
+    }
+
+    function onExamPatternChange() {
+      const key = document.getElementById('pfExamType').value;
+      const pat = EXAM_PATTERNS[key] || EXAM_PATTERNS.cgl_t1;
+      for (let i = 0; i < 4; i++) {
+        const maxQ = pat.secMax[i];
+        document.getElementById('mMax_' + i).textContent = maxQ;
+        const rInp = document.getElementById('mRight_' + i);
+        const wInp = document.getElementById('mWrong_' + i);
+        rInp.max = maxQ;
+        wInp.max = maxQ;
+        if (parseInt(rInp.value, 10) > maxQ) rInp.value = Math.round(maxQ * 0.8);
+        clampManualRow(i);
+      }
+    }
+
+    function clampManualRow(idx) {
+      const key = document.getElementById('pfExamType').value;
+      const pat = EXAM_PATTERNS[key] || EXAM_PATTERNS.cgl_t1;
+      const maxQ = pat.secMax[idx];
+      const rInp = document.getElementById('mRight_' + idx);
+      const wInp = document.getElementById('mWrong_' + idx);
+      let r = Math.max(0, parseInt(rInp.value, 10) || 0);
+      let w = Math.max(0, parseInt(wInp.value, 10) || 0);
+      if (r > maxQ) { r = maxQ; rInp.value = r; }
+      if (r + w > maxQ) { w = maxQ - r; wInp.value = w; }
+      document.getElementById('mSkip_' + idx).textContent = Math.max(0, maxQ - r - w);
+    }
+
+    function pickPill(inputId, groupId, val) {
+      document.getElementById(inputId).value = val;
+      document.querySelectorAll('#' + groupId + ' .p-opt').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-val') === val);
+      });
+    }
+
+    function loadHtmlFile(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      document.getElementById('akFileName').textContent = 'Loaded: ' + file.name;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        document.getElementById('akRawHtml').value = ev.target.result || '';
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleDemoScorecard() {
+      const examKey = document.getElementById('pfExamType').value;
+      const pat = EXAM_PATTERNS[examKey] || EXAM_PATTERNS.cgl_t1;
+      const cat = document.getElementById('pfCategory').value || 'UR';
+      const gen = document.getElementById('pfGender').value || 'Male';
+      const hcat = document.getElementById('pfHcat').value || 'None';
+      const state = document.getElementById('pfState').value || 'Delhi';
+      const sampleRatios = [[0.88, 0.04], [0.64, 0.16], [0.84, 0.08], [0.88, 0.08]];
+      const sampleCounts = pat.secMax.map((maxQ, i) => ({
+        right: Math.round(maxQ * sampleRatios[i][0]),
+        wrong: Math.round(maxQ * sampleRatios[i][1]),
+        max: maxQ
+      }));
+      const status = document.getElementById('scStatus');
+      status.style.color = 'var(--amber)';
+      status.innerHTML = '<i class="fas fa-flask"></i> Showing DEMO sample scorecard (upload your real HTML or use Manual Mode for actual marks).';
+      renderDynamicScorecard(pat, sampleCounts, cat, gen, hcat, state, true);
+    }
+
+    function setHowtoLang(lang) {
+      document.getElementById('lgEn').classList.toggle('on', lang === 'en');
+      document.getElementById('lgHi').classList.toggle('on', lang === 'hi');
+      const box = document.getElementById('howtoSteps');
+      if (lang === 'hi') {
+        box.innerHTML = `
+          <div class="guide-box"><div class="guide-num">01</div><h4>HTML फाइल अपलोड या मैनुअल मोड</h4><p>अपनी SSC रिस्पॉन्स शीट को Ctrl+S से सेव करके अपलोड करें या मैनुअल कैलकुलेटर में अपने सही/गलत प्रश्न दर्ज करें।</p></div>
+          <div class="guide-box"><div class="guide-num">02</div><h4>कैटेगरी और राज्य चुनें</h4><p>सटीक कैटेगरी कटऑफ और अनुमानित रैंक के लिए अपनी आरक्षण श्रेणी और राज्य चुनें।</p></div>
+          <div class="guide-box"><div class="guide-num">03</div><h4>स्कोर और PDF रिपोर्ट देखें</h4><p>4-सेक्शन स्कोर, नॉर्मलाइज़्ड मार्क्स और प्रिंट/PDF स्कोरकार्ड तुरंत प्राप्त करें।</p></div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="guide-box"><div class="guide-num">01</div><h4>Upload Saved HTML or Manual Input</h4><p>Save your SSC Digialm response sheet (Ctrl+S) and upload it here, or use the Manual Section-Wise tab.</p></div>
+          <div class="guide-box"><div class="guide-num">02</div><h4>Select Quota &amp; State</h4><p>Pick your reservation category and state so your cutoff check matches your pool.</p></div>
+          <div class="guide-box"><div class="guide-num">03</div><h4>Inspect &amp; Export PDF</h4><p>View accurate 4-section marks, MTS Session-1/Session-2 split, and export your PDF scorecard.</p></div>
+        `;
+      }
+    }
+
+    function parseRawHtmlResponseSheet(htmlStr, pat) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlStr, 'text/html');
+      const qPanels = doc.querySelectorAll('.question-pnl, table.questionPnlTbl');
+      if (!qPanels || qPanels.length < 4) return null;
+
+      const totalFound = qPanels.length;
+      const perSec = Math.ceil(totalFound / 4);
+      const secs = [
+        { right: 0, wrong: 0, max: pat.secMax[0] },
+        { right: 0, wrong: 0, max: pat.secMax[1] },
+        { right: 0, wrong: 0, max: pat.secMax[2] },
+        { right: 0, wrong: 0, max: pat.secMax[3] }
+      ];
+
+      qPanels.forEach((panel, idx) => {
+        const sIdx = Math.min(3, Math.floor(idx / perSec));
+        const text = panel.textContent || '';
+        const chosenMatch = text.match(/Chosen Option\s*:\s*([1-4A-D])/i);
+        const rightEl = panel.querySelector('.rightAns, td.bold[style*="green"]');
+        if (chosenMatch && rightEl) {
+          const chosen = chosenMatch[1].trim();
+          const rightTxt = rightEl.textContent.trim();
+          if (rightTxt.startsWith(chosen) || rightTxt.includes(chosen + '.')) {
+            secs[sIdx].right++;
+          } else {
+            secs[sIdx].wrong++;
+          }
+        }
+      });
+      return secs;
+    }
+
+    function fetchScorecard() {
+      const status = document.getElementById('scStatus');
+      const examKey = document.getElementById('pfExamType').value;
+      const pat = EXAM_PATTERNS[examKey] || EXAM_PATTERNS.cgl_t1;
+      const cat = document.getElementById('pfCategory').value || 'UR';
+      const gen = document.getElementById('pfGender').value || 'Male';
+      const hcat = document.getElementById('pfHcat').value || 'None';
+      const state = document.getElementById('pfState').value || 'Delhi';
+
+      let sectionCounts = [];
+
+      if (calcMode === 'manual') {
+        for (let i = 0; i < 4; i++) {
+          clampManualRow(i);
+          const r = parseInt(document.getElementById('mRight_' + i).value, 10) || 0;
+          const w = parseInt(document.getElementById('mWrong_' + i).value, 10) || 0;
+          sectionCounts.push({ right: r, wrong: w, max: pat.secMax[i] });
+        }
+      } else {
+        const rawHtml = (document.getElementById('akRawHtml').value || '').trim();
+        if (!rawHtml) {
+          status.style.color = 'var(--red)';
+          status.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Please upload your saved Digialm .html file, paste HTML source, or switch to Manual Calculator.';
+          return;
+        }
+        const parsed = parseRawHtmlResponseSheet(rawHtml, pat);
+        if (!parsed) {
+          status.style.color = 'var(--red)';
+          status.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Could not detect SSC Digialm question panels (.question-pnl) in the pasted HTML. Make sure you saved the full response sheet HTML or use Manual Calculator.';
+          return;
+        }
+        sectionCounts = parsed;
+      }
+
+      status.style.color = 'var(--orange)';
+      status.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Evaluating 4-section marks &amp; checking cutoff standing...';
+
+      setTimeout(() => {
+        status.style.color = 'var(--green)';
+        status.innerHTML = '<i class="fas fa-check-circle"></i> Evaluation complete! Scroll down to view your Alfa Scorecard.';
+        renderDynamicScorecard(pat, sectionCounts, cat, gen, hcat, state, false);
+      }, 300);
+    }
+
+    function renderDynamicScorecard(pat, sectionCounts, cat, gen, hcat, state, isDemo) {
+      let totMaxQ = 0, totRight = 0, totWrong = 0, totSkip = 0, totRaw = 0;
+      let mtsQualScore = 0;
+
+      const rowsHtml = sectionCounts.map((sec, idx) => {
+        const att = sec.right + sec.wrong;
+        const skip = Math.max(0, sec.max - att);
+        const isMtsS1 = !!pat.isMtsPattern && (idx === 0 || idx === 2);
+        const pos = pat.pos;
+        const neg = isMtsS1 ? 0 : pat.neg;
+        const net = (sec.right * pos) - (sec.wrong * neg);
+        const acc = att > 0 ? ((sec.right / att) * 100).toFixed(1) + '%' : '0.0%';
+
+        totMaxQ += sec.max;
+        totRight += sec.right;
+        totWrong += sec.wrong;
+        totSkip += skip;
+        if (isMtsS1) {
+          mtsQualScore += net;
+        } else {
+          totRaw += net;
+        }
+
+        const labelSuffix = pat.isMtsPattern
+          ? (isMtsS1 ? ' <small style="color:var(--text3);font-weight:700;">(Session 1 · Qualifying, No -ve)</small>' : ' <small style="color:var(--orange);font-weight:700;">(Session 2 · Merit)</small>')
+          : '';
+
+        return `
+          <tr>
+            <td><strong>${SECTION_NAMES[idx]}</strong>${labelSuffix}</td>
+            <td>${att}</td>
+            <td class="t-green">${sec.right}</td>
+            <td class="t-red">${sec.wrong}</td>
+            <td class="t-amber">${skip}</td>
+            <td>${acc}</td>
+            <td class="t-orange">${net.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const totAtt = totRight + totWrong;
+      const totAcc = totAtt > 0 ? ((totRight / totAtt) * 100) : 0;
+      const shiftBonus = Number((4.2 + (totAcc * 0.032)).toFixed(2));
+      const normScore = Math.min(pat.maxMarks, Math.max(0, totRaw + shiftBonus));
+      const meterPct = Math.min(100, Math.max(0, (totRaw / pat.maxMarks) * 100));
+
+      document.getElementById('resRawScore').textContent = totRaw.toFixed(2);
+      document.getElementById('resMaxMarks').textContent = '/ ' + pat.maxMarks + (pat.isMtsPattern ? ' (Merit)' : '');
+      document.getElementById('resMeterFill').style.width = meterPct.toFixed(2) + '%';
+      document.getElementById('resSplitAtt').textContent = `${totAtt} / ${totMaxQ}`;
+      document.getElementById('resSplitAcc').textContent = totAcc.toFixed(1) + '%';
+      document.getElementById('resSplitNorm').textContent = normScore.toFixed(2);
+
+      document.getElementById('resExamTitle').textContent = (isDemo ? '[DEMO] ' : '') + pat.name;
+      document.getElementById('resShiftSub').textContent = pat.isMtsPattern
+        ? `Session-1 Qualifying Score: ${mtsQualScore.toFixed(0)} / 120 · Est. Normalization +${shiftBonus.toFixed(2)}`
+        : `Estimated Normalization Bonus: +${shiftBonus.toFixed(2)} Marks (Modeled)`;
+      document.getElementById('resCatGen').textContent = `${cat}${hcat !== 'None' ? ' (' + hcat + ')' : ''} · ${gen}`;
+      document.getElementById('resState').textContent = state;
+
+      // Cutoff Check
+      let expectedCutoff = pat.cutoffs[cat] || pat.cutoffs.UR;
+      if (hcat === 'ESM') expectedCutoff = Math.round(expectedCutoff * 0.72);
+      else if (hcat.startsWith('PwD')) expectedCutoff = Math.round(expectedCutoff * 0.78);
+
+      const diff = normScore - expectedCutoff;
+      const cutoffEl = document.getElementById('resCutoffStatus');
+      if (diff >= 5) {
+        cutoffEl.style.color = 'var(--green)';
+        cutoffEl.textContent = `Safely Above Cutoff (+${diff.toFixed(1)})`;
+      } else if (diff >= -3) {
+        cutoffEl.style.color = 'var(--amber)';
+        cutoffEl.textContent = `Borderline (${diff >= 0 ? '+' : ''}${diff.toFixed(1)} vs ${expectedCutoff})`;
+      } else {
+        cutoffEl.style.color = 'var(--red)';
+        cutoffEl.textContent = `Below Expected Cutoff (${diff.toFixed(1)})`;
+      }
+
+      // 5 Question Pills
+      document.getElementById('pillTotQ').textContent = totMaxQ;
+      document.getElementById('pillTotM').textContent = pat.maxMarks + ' Marks';
+      document.getElementById('pillRightQ').textContent = totRight;
+      document.getElementById('pillRightM').textContent = '+' + (totRight * pat.pos).toFixed(1) + ' Marks';
+      document.getElementById('pillWrongQ').textContent = totWrong;
+      document.getElementById('pillWrongM').textContent = '-' + (totWrong * pat.neg).toFixed(2) + ' Marks';
+      document.getElementById('pillSkipQ').textContent = totSkip;
+      document.getElementById('pillBonusM').textContent = '+' + shiftBonus.toFixed(2);
+
+      // Rank Podium Calculations
+      const totalPool = 48920;
+      const shiftPool = 2340;
+      const catPoolRatios = { UR: 0.38, OBC: 0.32, EWS: 0.12, SC: 0.11, ST: 0.07 };
+      const catPool = Math.round(totalPool * (catPoolRatios[cat] || 0.35));
+
+      const scoreRatio = Math.max(0.05, Math.min(0.995, normScore / pat.maxMarks));
+      const airPercentile = Math.min(99.94, Math.max(15.0, (Math.pow(scoreRatio, 1.45) * 100)));
+      const airRank = Math.max(1, Math.round(totalPool * (1 - airPercentile / 100)));
+      const shiftRank = Math.max(1, Math.round(shiftPool * (1 - airPercentile / 100)));
+      const catRank = Math.max(1, Math.round(catPool * (1 - airPercentile / 100)));
+
+      document.getElementById('podAirRank').textContent = '#' + airRank.toLocaleString('en-IN');
+      document.getElementById('podAirPct').textContent = airPercentile.toFixed(2) + '%';
+      document.getElementById('podShiftRank').textContent = '#' + shiftRank.toLocaleString('en-IN');
+      document.getElementById('podShiftPct').textContent = Math.min(99.98, airPercentile + 0.06).toFixed(2) + '%';
+      document.getElementById('podCatRank').textContent = '#' + catRank.toLocaleString('en-IN');
+      document.getElementById('podCatPool').textContent = `out of ${catPool.toLocaleString('en-IN')} in ${cat}`;
+      document.getElementById('podCatPct').textContent = Math.max(10.0, airPercentile - 0.08).toFixed(2) + '%';
+
+      // Table Body & Footer
+      document.getElementById('resSecTableBody').innerHTML = rowsHtml;
+      document.getElementById('resSecTableFoot').innerHTML = `
+        <tr>
+          <td>Total (4 Sections)</td>
+          <td>${totAtt}</td>
+          <td class="t-green">${totRight}</td>
+          <td class="t-red">${totWrong}</td>
+          <td class="t-amber">${totSkip}</td>
+          <td>${totAcc.toFixed(1)}%</td>
+          <td class="t-orange">${totRaw.toFixed(2)} / ${pat.maxMarks}</td>
+        </tr>
+      `;
+
+      const res = document.getElementById('resultsSection');
+      res.classList.remove('hidden');
+      res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>

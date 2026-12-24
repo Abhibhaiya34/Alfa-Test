@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-mode">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Test Library - Alfa SSC</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ══════════════════════════════════════════════
+           DESIGN TOKENS — Alfa SSC Test Library
+        ══════════════════════════════════════════════ */
+        :root {
+            --orange:#FF6B2C; --orange-l:#FF8A50; --orange-pale:#FFF3EE; --orange-dark:#E5561E;
+            --navy:#07101E; --blue:#2563EB; --blue-pale:#EFF6FF;
+            --purple:#7C3AED; --purple-pale:#F5F3FF;
+            --green:#16A34A; --green-pale:#F0FDF4;
+            --red:#DC2626; --red-pale:#FEF2F2;
+            --bg:#F8FAFC; --text:#0F172A; --text2:#64748B; --text3:#94A3B8; --border:#E2E8F0;
+            --r:20px; --r-lg:24px; --r-sm:14px;
+            --sh:0 4px 16px rgba(0,0,0,.07),0 1px 4px rgba(0,0,0,.04);
+            --sh-lg:0 12px 40px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+            --sh-orange:0 8px 24px rgba(255,107,44,.32);
+            --hdr-h:64px; --nav-h:72px;
+            --primary: var(--orange); --secondary: var(--blue); --success: var(--green);
+            --text-dark: var(--text); --text-grey: var(--text2);
+            --bg-light: var(--bg); --white: #ffffff;
+        }
+
+        body { font-family: 'DM Sans', 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-dark); margin: 0; }
+
+        /* HEADER */
+        .page-header { background: var(--white); position: sticky; top: 0; z-index: 300; border-bottom: 1px solid var(--border); }
+        .hdr-inner { max-width: 1400px; margin: 0 auto; height: var(--hdr-h); display: flex; align-items: center; gap: 14px; padding: 0 20px; }
+        @media (min-width: 768px) { .hdr-inner { padding: 0 32px; } }
+        @media (min-width: 1200px) { .hdr-inner { padding: 0 48px; } }
+        .back-btn { display: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: transparent; cursor: pointer; color: var(--text); font-size: 15px; line-height: 36px; text-align: center; padding: 0; flex-shrink: 0; transition: background 0.15s; }
+        .back-btn:hover { background: var(--bg); }
+        .header-title { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.15rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+
+        /* VIEW SCREENS */
+        .wizard-view { display: none; padding: 20px 20px 100px; max-width: 1400px; margin: 0 auto; width: 100%; animation: fadeUp 0.3s ease-out both; }
+        .wizard-view.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+        @media (min-width: 768px) { .wizard-view { padding: 24px 32px 100px; } }
+        @media (min-width: 1200px) { .wizard-view { padding: 32px 48px 100px; } }
+
+        .exam-icon { width: 44px; height: 44px; background: var(--blue-pale); color: var(--blue); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-size: 1.15rem; flex-shrink: 0; }
+
+        /* LEVEL 1 — TEST LIBRARY (home folders) */
+        .lib-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        @media (min-width: 768px) { .lib-grid { grid-template-columns: 1fr 1fr; gap: 16px; } }
+        @media (min-width: 1200px) { .lib-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+        .lib-card { border-radius: var(--r-lg); padding: 24px 22px; display: flex; align-items: center; gap: 16px; cursor: pointer; position: relative; overflow: hidden; box-shadow: var(--sh-lg); transition: transform 0.2s, box-shadow 0.2s; min-height: 120px; text-decoration: none; }
+        @media (min-width: 1200px) { .lib-card { flex-direction: column; align-items: flex-start; padding: 32px 28px; min-height: 200px; } .lib-card-arrow { display: none; } }
+        .lib-card:active { transform: scale(0.97); }
+        .lib-card:hover { transform: translateY(-3px); box-shadow: 0 20px 60px rgba(0,0,0,.18); }
+        .lib-card-exams { background: linear-gradient(135deg,#FF6B2C 0%,#FF8A50 55%,#FFB347 100%); }
+        .lib-card-special { background: linear-gradient(135deg,#7C3AED 0%,#9D5FFF 55%,#C084FC 100%); }
+        .lib-card-books { background: linear-gradient(135deg,#16A34A 0%,#22C55E 55%,#4ADE80 100%); }
+        .lib-card-pdf { background: linear-gradient(135deg,#DC2626 0%,#EF4444 55%,#F87171 100%); }
+        .lib-card-body { flex: 1; min-width: 0; }
+        .lib-card-title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+        .lib-card-sub { font-size: 12.5px; color: rgba(255,255,255,.82); }
+        @media (min-width: 1200px) { .lib-card-title { font-size: 20px; } .lib-card-sub { font-size: 14px; } }
+        .lib-card-arrow { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; flex-shrink: 0; }
+        .lib-shimmer { position: absolute; inset: 0; background: linear-gradient(105deg,transparent 40%,rgba(255,255,255,.12) 50%,transparent 60%); transform: translateX(-100%); transition: transform .6s ease; pointer-events: none; }
+        .lib-card:hover .lib-shimmer { transform: translateX(200%); }
+        .lib-card-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.2); backdrop-filter: blur(4px); color: #fff; font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; margin-top: 10px; }
+
+        /* LEVEL 2 & 3 — LIST CARDS */
+        .list-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 768px) { .list-grid { grid-template-columns: 1fr 1fr; gap: 12px; } }
+        .list-card { background: var(--white); border-radius: var(--r); border: 1px solid var(--border); padding: 16px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: var(--sh); transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s; text-decoration: none; color: inherit; }
+        .list-card:hover { transform: translateY(-2px); box-shadow: var(--sh-lg); border-color: var(--orange); }
+        .list-card.selected-cat { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(255,107,44,.25), var(--sh); }
+        .list-card:active { transform: scale(0.97); }
+        .lib-search-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+        .lib-search-inp { flex: 1; min-width: 200px; padding: 11px 15px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--white); color: var(--text); font-size: 13.5px; outline: none; font-family: 'DM Sans', sans-serif; }
+        .lib-search-inp:focus { border-color: var(--orange); }
+        .filter-reset-btn { padding: 9px 14px; border-radius: 99px; border: 1px solid var(--orange); background: var(--orange-pale); color: var(--orange); font-size: 12px; font-weight: 700; cursor: pointer; display: none; }
+        .chapter-pills-wrap { display: none; gap: 8px; flex-wrap: wrap; margin: 12px 0 6px; padding: 12px 14px; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-sm); }
+        .chapter-pills-wrap.show { display: flex; }
+        .chapter-pills-label { width: 100%; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .chap-pill { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); color: var(--text2); font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s; white-space: nowrap; }
+        .chap-pill:hover { border-color: var(--orange); color: var(--text); }
+        .chap-pill.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+        .status-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
+        .status-chip.done { background: var(--green-pale); color: var(--green); }
+        .status-chip.paused { background: var(--orange-pale); color: var(--orange); }
+        .list-icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .list-icon.orange { background: var(--orange-pale); color: var(--orange); }
+        .list-icon.blue { background: var(--blue-pale); color: var(--blue); }
+        .list-icon.purple { background: var(--purple-pale); color: var(--purple); }
+        .list-icon.green { background: var(--green-pale); color: var(--green); }
+        .list-icon.red { background: var(--red-pale); color: var(--red); }
+        .list-body { flex: 1; min-width: 0; }
+        .list-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+        .list-sub { font-size: 12px; color: var(--text2); }
+        .list-pill { background: var(--bg); color: var(--text2); font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 14px; flex-shrink: 0; white-space: nowrap; margin-left: 6px; }
+        .list-arrow { color: var(--text3); font-size: 12px; margin-left: 4px; flex-shrink: 0; }
+
+        /* FINAL TEST CARDS */
+        .test-card-row { background: var(--white); border-radius: var(--r); border: 1px solid var(--border); padding: 16px 18px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--sh); text-decoration: none; color: inherit; border-left: 4px solid var(--orange); transition: transform 0.15s, box-shadow 0.15s; }
+        .test-card-row:hover { transform: translateY(-1px); box-shadow: var(--sh-lg); }
+        .t-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 5px; display: block; color: var(--text); }
+        .t-meta { font-size: 0.74rem; color: var(--text2); }
+        .t-meta i { color: var(--orange); }
+        .btn-start-sm { padding: 8px 16px; background: linear-gradient(135deg,var(--orange),var(--orange-l)); border: 1px solid var(--orange); color: #fff; border-radius: var(--r-sm); font-family: 'Sora', sans-serif; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 2px 8px rgba(0,0,0,.08); text-decoration: none; white-space: nowrap; }
+        .btn-start-sm:hover { transform: translateY(-1px); color: #fff; }
+        .test-card-row.pdf-row { border-left-color: var(--red); gap: 12px; flex-wrap: wrap; }
+        .pdf-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .btn-pdf-view { padding: 8px 14px; background: linear-gradient(135deg,#DC2626,#EF4444); border: 1px solid #DC2626; color: #fff; border-radius: var(--r-sm); font-family: 'Sora', sans-serif; font-size: 0.78rem; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 0.15s; }
+        .btn-pdf-view:hover { transform: translateY(-1px); color: #fff; }
+        .btn-pdf-dl { padding: 8px 12px; background: var(--red-pale); border: 1px solid rgba(220,38,38,.35); color: var(--red); border-radius: var(--r-sm); font-family: 'Sora', sans-serif; font-size: 0.78rem; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 0.15s; }
+        .btn-pdf-dl:hover { transform: translateY(-1px); color: var(--red); }
+        .pdf-empty-box { background: var(--white); border-radius: var(--r); border: 1.5px dashed var(--border); padding: 36px 20px; text-align: center; color: var(--text2); }
+        .pdf-empty-box i { font-size: 32px; color: var(--red); margin-bottom: 10px; opacity: .85; }
+        .pdf-empty-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.96rem; color: var(--text); margin-bottom: 4px; }
+        .pdf-empty-sub { font-size: 0.82rem; color: var(--text2); }
+
+        /* PAGE HERO */
+        .crumb-nav { font-size: 12.5px; color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .crumb-nav .crumb-sep { color: var(--text3); font-size: 10px; }
+        .crumb-nav .crumb-current { color: var(--orange); font-weight: 700; }
+        .pg-hero { margin-bottom: 22px; }
+        .pg-eyebrow { font-family:'Sora',sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .pg-eyebrow::before { content:''; width: 18px; height: 3px; background: var(--orange); border-radius: 2px; flex-shrink: 0; }
+        .pg-heading { font-family:'Sora',sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--text); margin-bottom: 6px; line-height: 1.2; }
+        .pg-desc { font-size: 0.92rem; color: var(--text2); max-width: 560px; }
+        @media (min-width: 768px) { .pg-heading { font-size: 1.95rem; } }
+
+        /* BOTTOM NAV */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 72px; background: var(--white); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; z-index: 1000; padding: 0 8px; }
+        .bnav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1; padding: 6px 4px; border: none; background: transparent; text-decoration: none; color: var(--text3); }
+        .bnav-icon { font-size: 20px; color: var(--text3); }
+        .bnav-label { font-size: 10px; font-weight: 600; color: var(--text3); }
+        .bnav-item.active .bnav-icon, .bnav-item.active .bnav-label { color: var(--orange); }
+        .bnav-fab { width: 56px; height: 56px; border-radius: 50%; background: var(--orange); border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--sh-orange); gap: 1px; margin-top: -16px; text-decoration: none; }
+        .bnav-fab-icon { font-size: 20px; color: white; }
+        .bnav-fab-label { font-size: 9px; font-weight: 700; color: white; }
+
+        /* 🌙 DARK MODE OVERRIDE ENGINE */
+        body.dark-mode {
+            --bg:#0F172A; --white:#1E293B;
+            --text:#F1F5F9; --text2:#94A3B8; --text3:#64748B; --border:#334155;
+            --orange-pale:rgba(255,107,44,.12); --blue-pale:rgba(37,99,235,.12);
+            --purple-pale:rgba(124,58,237,.12); --green-pale:rgba(22,163,74,.1);
+            --red-pale:rgba(220,38,38,.14);
+            --sh:0 4px 20px rgba(0,0,0,.35),0 1px 6px rgba(0,0,0,.2);
+            --sh-lg:0 16px 48px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.25);
+            --text-dark: var(--text); --text-grey: var(--text2);
+            --bg-light: var(--bg);
+            background-color: var(--bg-light) !important;
+            color: var(--text-dark) !important;
+        }
+        body.dark-mode .test-card-row, body.dark-mode .list-card,
+        body.dark-mode .page-header, body.dark-mode .bottom-nav {
+            background-color: var(--white) !important;
+            border-color: var(--border) !important;
+        }
+        body.dark-mode .bnav-fab { background: var(--orange) !important; }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div class="page-header">
+        <div class="hdr-inner">
+            <button class="back-btn" id="backBtn" onclick="handleBackClick()"><i class="fas fa-arrow-left"></i></button>
+            <h1 class="header-title" id="headerTitle">Test Library</h1>
+        </div>
+    </div>
+
+    <!-- LEVEL 1: HOME FOLDERS -->
+    <div id="view-home" class="wizard-view active">
+        <div class="pg-hero">
+            <div class="pg-eyebrow">START HERE</div>
+            <div class="pg-heading">Test Library</div>
+            <div class="pg-desc">Choose your test category to begin your preparation</div>
+        </div>
+        <div class="lib-grid">
+            <a href="?folder=exams" class="lib-card lib-card-exams" onclick="event.preventDefault(); openFolder('exams')">
+                <div class="lib-shimmer"></div>
+                <div class="exam-icon" style="background:rgba(255,255,255,.22); color:#fff; width:52px;height:52px;border-radius:16px;font-size:22px;margin-right:0;backdrop-filter:blur(4px);flex-shrink:0;"><i class="fas fa-landmark"></i></div>
+                <div class="lib-card-body">
+                    <div class="lib-card-title">Exams</div>
+                    <div class="lib-card-sub">SSC CGL, CHSL, CPO &amp; MTS</div>
+                    <div class="lib-card-pill"><i class="fas fa-layer-group"></i> 4 Exams · 8 Mocks</div>
+                </div>
+                <div class="lib-card-arrow"><i class="fas fa-arrow-right"></i></div>
+            </a>
+            <a href="?folder=special" class="lib-card lib-card-special" onclick="event.preventDefault(); openFolder('special')">
+                <div class="lib-shimmer"></div>
+                <div class="exam-icon" style="background:rgba(255,255,255,.22); color:#fff; width:52px;height:52px;border-radius:16px;font-size:22px;margin-right:0;backdrop-filter:blur(4px);flex-shrink:0;"><i class="fas fa-star"></i></div>
+                <div class="lib-card-body">
+                    <div class="lib-card-title">Special Series</div>
+                    <div class="lib-card-sub">Mission Merit &amp; Super 30 Series</div>
+                    <div class="lib-card-pill"><i class="fas fa-star"></i> 2 Series · 4 Mocks</div>
+                </div>
+                <div class="lib-card-arrow"><i class="fas fa-arrow-right"></i></div>
+            </a>
+            <a href="?folder=books" class="lib-card lib-card-books" onclick="event.preventDefault(); openFolder('books')">
+                <div class="lib-shimmer"></div>
+                <div class="exam-icon" style="background:rgba(255,255,255,.22); color:#fff; width:52px;height:52px;border-radius:16px;font-size:22px;margin-right:0;backdrop-filter:blur(4px);flex-shrink:0;"><i class="fas fa-book"></i></div>
+                <div class="lib-card-body">
+                    <div class="lib-card-title">Tests Related to Books</div>
+                    <div class="lib-card-sub">Last Mile (English), The War Book (GS) &amp; Brahmastra (Maths)</div>
+                    <div class="lib-card-pill" id="booksHomePill"><i class="fas fa-book"></i> 3 Books · 176 Sets</div>
+                </div>
+                <div class="lib-card-arrow"><i class="fas fa-arrow-right"></i></div>
+            </a>
+            <a href="?folder=pdf" class="lib-card lib-card-pdf" onclick="event.preventDefault(); openFolder('pdf')">
+                <div class="lib-shimmer"></div>
+                <div class="exam-icon" style="background:rgba(255,255,255,.22); color:#fff; width:52px;height:52px;border-radius:16px;font-size:22px;margin-right:0;backdrop-filter:blur(4px);flex-shrink:0;"><i class="fas fa-file-pdf"></i></div>
+                <div class="lib-card-body">
+                    <div class="lib-card-title">SSC PDF</div>
+                    <div class="lib-card-sub">PYQ Books, Notes &amp; Study PDFs</div>
+                    <div class="lib-card-pill" id="pdfHomePill"><i class="fas fa-file-pdf"></i> 4 Subjects · 0 PDFs</div>
+                </div>
+                <div class="lib-card-arrow"><i class="fas fa-arrow-right"></i></div>
+            </a>
+        </div>
+    </div>
+
+    <!-- LEVEL 2: FOLDER DETAIL VIEW -->
+    <div id="view-folder" class="wizard-view">
+        <div class="crumb-nav" id="crumbNav">
+            <span style="cursor:pointer;" onclick="goHomeFolder()">Test Library</span>
+            <span class="crumb-sep">›</span>
+            <span class="crumb-current" id="crumbCurrent">Exams</span>
+        </div>
+        <div class="pg-hero">
+            <div class="pg-eyebrow" id="folderEyebrow">EXAMS</div>
+            <div class="pg-heading" id="folderHeading">Select Exam &amp; Mock Test</div>
+            <div class="pg-desc" id="folderDesc">Practice full-length TCS pattern mocks and PYQ series</div>
+        </div>
+        <div id="folderDynamicContent"></div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="index.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-icon">🏠</span>
+            <span class="bnav-label">Home</span>
+        </a>
+        <a href="tests.html" class="bnav-item active" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-icon">📖</span>
+            <span class="bnav-label">Tests</span>
+        </a>
+        <a href="generator.html" class="bnav-fab" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-fab-icon"><i class="fas fa-flask"></i></span>
+            <span class="bnav-fab-label">Rank Up</span>
+        </a>
+        <a href="analysis.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-icon">📊</span>
+            <span class="bnav-label">Analysis</span>
+        </a>
+        <a href="profile.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-icon">👤</span>
+            <span class="bnav-label">Profile</span>
+        </a>
+    </nav>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="firebase-cloud.js"></script>
+    <script src="brahmastra-index.js"></script>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('ssc_theme');
+            if (savedTheme === 'light') {
+                document.body.classList.remove('dark-mode');
+                document.documentElement.classList.remove('dark-mode');
+            } else {
+                document.body.classList.add('dark-mode');
+                document.documentElement.classList.add('dark-mode');
+            }
+            setTimeout(() => {
+                hydrateBrahmastraBooks();
+                updatePdfCounts();
+                const params = new URLSearchParams(window.location.search);
+                const f = params.get('folder');
+                const c = params.get('cat');
+                const s = params.get('sub');
+                if (f) {
+                    openFolder(f);
+                    if (c) {
+                        const catObj = (FOLDER_DATA[activeFolderKey]?.categories || []).find(x => x.key === c);
+                        if (FOLDER_DATA[activeFolderKey]?.type === 'pdf' && catObj && Array.isArray(catObj.subfolders)) {
+                            openPdfSubfolders(c);
+                            if (s) selectSubfolderFilter(s);
+                        } else {
+                            selectCategoryFilter(c);
+                        }
+                    }
+                }
+                syncCloudTestsToLibrary();
+            }, 0);
+        })();
+
+        function getBrahmastraTestsList() {
+            const idx = window.BRAHMASTRA_MATHS_INDEX;
+            if (!idx || !Array.isArray(idx.tests)) return [];
+            return idx.tests.map(t => ({
+                id: t.id,
+                cat: 'brahmastra',
+                chapter: t.chapter,
+                chapterNum: t.chapterNum,
+                title: t.title,
+                qs: t.qs,
+                time: t.time,
+                marks: t.marks
+            }));
+        }
+
+        function hydrateBrahmastraBooks() {
+            const bTests = getBrahmastraTestsList();
+            if (bTests.length === 0 || !FOLDER_DATA.books) return;
+            const existingIds = new Set(FOLDER_DATA.books.tests.map(t => t.id));
+            bTests.forEach(t => {
+                if (!existingIds.has(t.id)) {
+                    FOLDER_DATA.books.tests.push(t);
+                    existingIds.add(t.id);
+                }
+            });
+            const bCat = FOLDER_DATA.books.categories.find(c => c.key === 'brahmastra');
+            if (bCat) bCat.count = bTests.length + ' Sets';
+            const pill = document.getElementById('booksHomePill');
+            if (pill) {
+                pill.innerHTML = `<i class="fas fa-book"></i> ${FOLDER_DATA.books.categories.length} Books · ${FOLDER_DATA.books.tests.length} Sets`;
+            }
+        }
+
+        async function syncCloudTestsToLibrary() {
+            if (!window.ALFA_CLOUD) return;
+            try {
+                const res = await window.ALFA_CLOUD.fetchMockTests({ includeDrafts: false });
+                const list = (res && Array.isArray(res.items)) ? res.items : [];
+                if (list.length === 0) return;
+
+                ['exams', 'special', 'books'].forEach(fk => {
+                    const folderTests = list.filter(t => t.folder === fk).map(t => ({
+                        id: t.id,
+                        cat: t.cat,
+                        chapter: t.chapter,
+                        title: t.title,
+                        qs: t.qsLabel || ((t.fixedQuestionIds && t.fixedQuestionIds.length ? t.fixedQuestionIds.length : (t.perSectionCount * (t.sections || []).length)) + ' Qs'),
+                        time: (t.timeMinutes || 30) + ' Min',
+                        marks: t.marksLabel || (Math.round(((t.fixedQuestionIds && t.fixedQuestionIds.length ? t.fixedQuestionIds.length : (t.perSectionCount * (t.sections || []).length)) * (t.posMarks || 2))) + ' Marks')
+                    }));
+                    if (folderTests.length > 0 && FOLDER_DATA[fk]) {
+                        if (fk === 'books') {
+                            const seen = new Set(folderTests.map(x => x.id));
+                            getBrahmastraTestsList().forEach(bt => {
+                                if (!seen.has(bt.id)) {
+                                    folderTests.push(bt);
+                                    seen.add(bt.id);
+                                }
+                            });
+                        }
+                        FOLDER_DATA[fk].tests = folderTests;
+                        FOLDER_DATA[fk].categories.forEach(c => {
+                            const cnt = folderTests.filter(x => x.cat === c.key).length;
+                            c.count = cnt + (fk === 'books' ? (cnt === 1 ? ' Set' : ' Sets') : (cnt === 1 ? ' Mock' : ' Mocks'));
+                        });
+                    }
+                });
+
+                const pill = document.getElementById('booksHomePill');
+                if (pill && FOLDER_DATA.books) {
+                    pill.innerHTML = `<i class="fas fa-book"></i> ${FOLDER_DATA.books.categories.length} Books · ${FOLDER_DATA.books.tests.length} Sets`;
+                }
+
+                if (document.getElementById('view-folder').classList.contains('active')) {
+                    const prevCat = activeCatFilter;
+                    const prevChap = activeChapterFilter;
+                    openFolder(activeFolderKey);
+                    if (prevCat && prevCat !== 'all') selectCategoryFilter(prevCat);
+                    if (prevChap && prevChap !== 'all') selectChapterFilter(prevChap);
+                }
+            } catch (e) {}
+        }
+
+        let activeFolderKey = 'exams';
+        let activeCatFilter = 'all';
+        let activeChapterFilter = 'all';
+        let activePdfParentCat = null;
+        let activePdfSubFilter = 'all';
+
+        const FOLDER_DATA = {
+            exams: {
+                eyebrow: 'EXAM CATEGORIES',
+                heading: 'SSC Exams',
+                desc: 'Official TCS-pattern mock tests with bilingual EN/HI toggle & detailed solutions',
+                categories: [
+                    { key: 'cgl', icon: '🏛️', color: 'orange', title: 'SSC CGL (Tier-1)', sub: '4 Sections · +2.0 / -0.50 Marking', count: '2 Mocks' },
+                    { key: 'chsl', icon: '📝', color: 'blue', title: 'SSC CHSL (10+2)', sub: '4 Sections · +2.0 / -0.50 Marking', count: '2 Mocks' },
+                    { key: 'cpo', icon: '🛡️', color: 'purple', title: 'SSC CPO (SI Delhi Police)', sub: '4 Sections · +1.0 / -0.25 Marking', count: '2 Mocks' },
+                    { key: 'mts', icon: '⚡', color: 'green', title: 'SSC MTS & Havaldar', sub: 'Session 1 Qualifying + Session 2 Merit', count: '2 Mocks' }
+                ],
+                tests: [
+                    { id: 'ssc_cgl_t1_fresh_full_1', cat: 'cgl', title: 'SSC CGL Tier-1 Full Mock Test 1', qs: '40 Qs', time: '30 Min', marks: '80 Marks' },
+                    { id: 'ssc_cgl_t1_fresh_full_2', cat: 'cgl', title: 'SSC CGL Tier-1 Fresh Test 2 (Full Mock)', qs: '40 Qs', time: '30 Min', marks: '80 Marks' },
+                    { id: 'ssc_chsl_t1_fresh_full_1', cat: 'chsl', title: 'SSC CHSL Tier-1 Full Mock Test 1', qs: '40 Qs', time: '30 Min', marks: '80 Marks' },
+                    { id: 'ssc_chsl_t1_fresh_full_2', cat: 'chsl', title: 'SSC CHSL Tier-1 Fresh Test 2 (Full Mock)', qs: '40 Qs', time: '30 Min', marks: '80 Marks' },
+                    { id: 'ssc_cpo_t1_fresh_full_1', cat: 'cpo', title: 'SSC CPO Tier-1 Full Mock Test 1', qs: '60 Qs', time: '45 Min', marks: '60 Marks' },
+                    { id: 'ssc_cpo_t1_fresh_full_2', cat: 'cpo', title: 'SSC CPO Tier-1 Full Mock Test 2', qs: '60 Qs', time: '45 Min', marks: '60 Marks' },
+                    { id: 'ssc_mts_t1_fresh_full_1', cat: 'mts', title: 'SSC MTS Full Mock Test 1', qs: '40 Qs', time: '40 Min', marks: '120 Marks' },
+                    { id: 'ssc_mts_t1_fresh_full_2', cat: 'mts', title: 'SSC MTS Full Mock Test 2', qs: '40 Qs', time: '40 Min', marks: '120 Marks' }
+                ]
+            },
+            special: {
+                eyebrow: 'EXCLUSIVE SERIES',
+                heading: 'Special Series & Mission Merit',
+                desc: 'High-yield moderate-to-hard rank-booster mocks curated for top 1% selection',
+                categories: [
+                    { key: 'merit', icon: '🎯', color: 'purple', title: 'Mission Merit — Live Mocks', sub: 'Moderate-to-Hard TCS trend questions', count: '2 Mocks' },
+                    { key: 'super30', icon: '🔥', color: 'orange', title: 'Alfa Rankers Super Series', sub: 'High-difficulty conceptual drills', count: '2 Mocks' }
+                ],
+                tests: [
+                    { id: 'mission_merit_t1_full', cat: 'merit', title: 'Mission Merit: Full Mock - Test 01', qs: '48 Qs', time: '35 Min', marks: '96 Marks' },
+                    { id: 'mission_merit_t2_full', cat: 'merit', title: 'Mission Merit: Full Mock - Test 02', qs: '48 Qs', time: '35 Min', marks: '96 Marks' },
+                    { id: 'mission_merit_super30_1', cat: 'super30', title: 'Alfa Rankers Super Set 01 (Hard)', qs: '48 Qs', time: '35 Min', marks: '96 Marks' },
+                    { id: 'mission_merit_super30_2', cat: 'super30', title: 'Alfa Rankers Super Set 02 (Hard)', qs: '48 Qs', time: '35 Min', marks: '96 Marks' }
+                ]
+            },
+            books: {
+                eyebrow: 'ALFA CREATIONS',
+                heading: 'Tests Related to Books',
+                desc: 'Focused practice sets paired with Last Mile (English), The War Book (GS) & Brahmastra (SSC Maths PYQ Book)',
+                categories: [
+                    { key: 'lastmile', icon: '📘', color: 'orange', title: 'LAST MILE — English PYQ Tests', sub: 'Vocab, Grammar, Voice & Comprehension', count: '2 Sets' },
+                    { key: 'warbook', icon: '📙', color: 'green', title: 'THE WAR BOOK — GS PYQ Tests', sub: 'Polity, History, Geography, Science & Static GK', count: '2 Sets' },
+                    { key: 'brahmastra', icon: '📐', color: 'blue', title: 'BRAHMASTRA — SSC Maths PYQ Book', sub: '15 Chapters · 4,205 Official SSC Maths PYQs (Mock Format)', count: '172 Sets' }
+                ],
+                tests: [
+                    { id: 'lastmile_eng_set_1', cat: 'lastmile', title: 'Last Mile English: High-Frequency Vocab & Error Spotting Set 1', qs: '20 Qs', time: '15 Min', marks: '40 Marks' },
+                    { id: 'lastmile_eng_set_2', cat: 'lastmile', title: 'Last Mile English: Voice, Narration & Idioms Set 2', qs: '20 Qs', time: '15 Min', marks: '40 Marks' },
+                    { id: 'warbook_gs_set_1', cat: 'warbook', title: 'The War Book GS: Polity, Modern History & Static GK Set 1', qs: '20 Qs', time: '12 Min', marks: '40 Marks' },
+                    { id: 'warbook_gs_set_2', cat: 'warbook', title: 'The War Book GS: Science, Economy & Geography Set 2', qs: '20 Qs', time: '12 Min', marks: '40 Marks' }
+                ]
+            },
+            pdf: {
+                type: 'pdf',
+                eyebrow: 'STUDY MATERIAL',
+                heading: 'SSC PDF',
+                desc: 'View and download SSC PYQ PDFs, formula sheets, notes & practice books',
+                categories: [
+                    { key: 'maths', icon: '📐', color: 'blue', title: 'Maths PDFs', sub: 'PYQ Books, Formulas & Short Tricks', count: '0 PDFs' },
+                    { key: 'english', icon: '📘', color: 'orange', title: 'English PDFs', sub: 'Vocab, Grammar Rules & Idioms', count: '0 PDFs' },
+                    { key: 'reasoning', icon: '🧠', color: 'purple', title: 'Reasoning PDFs', sub: 'Chapter-wise Practice & Tricks', count: '0 PDFs' },
+                    {
+                        key: 'gs',
+                        icon: '🌍',
+                        color: 'green',
+                        title: 'GS & GK PDFs',
+                        sub: 'Polity, Economic, Geography, History, Current Affairs & Static GK',
+                        count: '6 Folders · 0 PDFs',
+                        subfolders: [
+                            { key: 'polity', icon: '⚖️', color: 'blue', title: 'Polity', sub: 'Constitution, Articles, Parliament & Amendments', count: '0 PDFs' },
+                            { key: 'economic', icon: '📊', color: 'green', title: 'Economic', sub: 'Indian Economy, Budget, RBI & Five-Year Plans', count: '0 PDFs' },
+                            { key: 'geography', icon: '🗺️', color: 'orange', title: 'Geography', sub: 'Indian & World Geography, Rivers, Soil & Maps', count: '0 PDFs' },
+                            { key: 'history', icon: '🏛️', color: 'purple', title: 'History', sub: 'Ancient, Medieval & Modern Indian History', count: '0 PDFs' },
+                            { key: 'current_affairs', icon: '📰', color: 'red', title: 'Current Affairs', sub: 'Monthly, Yearly & Exam-focused Current Affairs', count: '0 PDFs' },
+                            { key: 'static_gk', icon: '📚', color: 'blue', title: 'Static GK', sub: 'Awards, Books, Dance, Culture, Sports & Days', count: '0 PDFs' }
+                        ]
+                    }
+                ],
+                pdfs: [
+                    {
+                        id: 'sports_ca_final_series_goal_chasers',
+                        cat: 'gs',
+                        subfolder: 'current_affairs',
+                        title: 'The Final Series: Sports Notes & Current Affairs (2024–26) — Goal Chasers',
+                        size: '6.1 MB',
+                        pages: '31 Pages',
+                        url: 'SSC PDF/GS/Current Affairs/The_Final_Series_Sports_Notes_Goal_Chasers.pdf'
+                    }
+                    // Example entry:
+                    // { id: 'sample_pdf', cat: 'gs', subfolder: 'polity', title: 'Sample Polity PDF', size: '5 MB', pages: '120 Pages', url: 'SSC PDF/GS/Polity/sample.pdf' }
+                ]
+            }
+        };
+
+        function updatePdfCounts() {
+            const pdfData = FOLDER_DATA.pdf;
+            if (!pdfData) return;
+            const list = Array.isArray(pdfData.pdfs) ? pdfData.pdfs : [];
+            pdfData.categories.forEach(c => {
+                const cnt = list.filter(p => p.cat === c.key).length;
+                if (Array.isArray(c.subfolders)) {
+                    c.subfolders.forEach(sf => {
+                        const sfCnt = list.filter(p => p.cat === c.key && p.subfolder === sf.key).length;
+                        sf.count = sfCnt + (sfCnt === 1 ? ' PDF' : ' PDFs');
+                    });
+                    c.count = `${c.subfolders.length} Folders · ${cnt} ${cnt === 1 ? 'PDF' : 'PDFs'}`;
+                } else {
+                    c.count = cnt + (cnt === 1 ? ' PDF' : ' PDFs');
+                }
+            });
+            const pill = document.getElementById('pdfHomePill');
+            if (pill) {
+                const subCount = pdfData.categories.length;
+                pill.innerHTML = `<i class="fas fa-file-pdf"></i> ${subCount} ${subCount === 1 ? 'Subject' : 'Subjects'} · ${list.length} ${list.length === 1 ? 'PDF' : 'PDFs'}`;
+            }
+        }
+
+        function setCrumbNav(parts) {
+            const nav = document.getElementById('crumbNav');
+            if (!nav) return;
+            nav.innerHTML = parts.map((p, idx) => {
+                const isLast = idx === parts.length - 1;
+                if (isLast) {
+                    return `<span class="crumb-current">${escapeHtml(p.label)}</span>`;
+                }
+                return `<span style="cursor:pointer;" onclick="${p.onClick}">${escapeHtml(p.label)}</span><span class="crumb-sep">›</span>`;
+            }).join('');
+        }
+
+        function handleBackClick() {
+            if (activeFolderKey === 'pdf' && activePdfParentCat) {
+                openFolder('pdf');
+                return;
+            }
+            goHomeFolder();
+        }
+
+        function openFolder(key) {
+            activeFolderKey = FOLDER_DATA[key] ? key : 'exams';
+            activeCatFilter = 'all';
+            activeChapterFilter = 'all';
+            activePdfParentCat = null;
+            activePdfSubFilter = 'all';
+            const data = FOLDER_DATA[activeFolderKey];
+            const isPdf = data.type === 'pdf';
+            if (isPdf) updatePdfCounts();
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('folder', activeFolderKey);
+                url.searchParams.delete('cat');
+                url.searchParams.delete('sub');
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+
+            document.getElementById('view-home').classList.remove('active');
+            document.getElementById('view-folder').classList.add('active');
+            document.getElementById('backBtn').style.display = 'inline-block';
+            document.getElementById('headerTitle').textContent = data.heading;
+            setCrumbNav([
+                { label: 'Test Library', onClick: 'goHomeFolder()' },
+                { label: data.heading }
+            ]);
+            document.getElementById('folderEyebrow').textContent = data.eyebrow;
+            document.getElementById('folderHeading').textContent = data.heading;
+            document.getElementById('folderDesc').textContent = data.desc;
+
+            let html = '<div class="list-grid mb-3" id="catCardsGrid">';
+            data.categories.forEach(c => {
+                const hasSubs = isPdf && Array.isArray(c.subfolders) && c.subfolders.length > 0;
+                const clickHandler = hasSubs ? `openPdfSubfolders('${c.key}')` : `selectCategoryFilter('${c.key}')`;
+                html += `
+                    <div class="list-card" data-cat-key="${c.key}" onclick="${clickHandler}">
+                        <div class="list-icon ${c.color}">${c.icon}</div>
+                        <div class="list-body">
+                            <div class="list-title">${c.title}</div>
+                            <div class="list-sub">${c.sub}</div>
+                        </div>
+                        <span class="list-pill">${c.count}</span>
+                        <i class="fas fa-chevron-right list-arrow"></i>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            if (activeFolderKey === 'books' && window.BRAHMASTRA_MATHS_INDEX && Array.isArray(window.BRAHMASTRA_MATHS_INDEX.chapters)) {
+                const chaps = window.BRAHMASTRA_MATHS_INDEX.chapters;
+                html += `
+                    <div class="chapter-pills-wrap" id="chapterFilterBar">
+                        <div class="chapter-pills-label">
+                            <span>📐 Brahmastra SSC Maths — Select Chapter (15 Chapters · ${window.BRAHMASTRA_MATHS_INDEX.totalQuestions} PYQs)</span>
+                        </div>
+                        <button class="chap-pill active" data-chap-key="all" onclick="selectChapterFilter('all')">All Chapters (${window.BRAHMASTRA_MATHS_INDEX.totalSets})</button>
+                        ${chaps.map(ch => {
+                            const lbl = ch.num === 0
+                                ? `🔥 ${ch.en} (${ch.setCount})`
+                                : `Ch ${ch.num}: ${ch.en} (${ch.setCount})`;
+                            return `<button class="chap-pill" data-chap-key="${ch.key}" onclick="selectChapterFilter('${ch.key}')">${lbl}</button>`;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            const searchPlaceholder = isPdf
+                ? `Search PDFs in ${data.heading}...`
+                : `Search tests or chapters in ${data.heading}...`;
+            const availLabel = isPdf ? 'AVAILABLE PDFS' : 'AVAILABLE MOCK TESTS';
+
+            html += `
+                <div class="lib-search-row" id="availTestsAnchor">
+                    <input type="text" id="testSearchInp" class="lib-search-inp" placeholder="${searchPlaceholder}" oninput="renderFolderTests()">
+                    <button id="catResetBtn" class="filter-reset-btn" onclick="selectCategoryFilter('all')"><i class="fas fa-times"></i> Show All</button>
+                </div>
+                <div class="pg-eyebrow mt-2 mb-3" id="availTestsHeading">${availLabel}</div>
+                <div id="testsListBox"></div>
+            `;
+
+            document.getElementById('folderDynamicContent').innerHTML = html;
+            renderFolderTests();
+        }
+
+        function openPdfSubfolders(parentCatKey) {
+            const pdfData = FOLDER_DATA.pdf;
+            if (!pdfData) return;
+            const parentCat = pdfData.categories.find(c => c.key === parentCatKey);
+            if (!parentCat || !Array.isArray(parentCat.subfolders)) {
+                selectCategoryFilter(parentCatKey);
+                return;
+            }
+            updatePdfCounts();
+            activeFolderKey = 'pdf';
+            activeCatFilter = parentCatKey;
+            activePdfParentCat = parentCatKey;
+            activePdfSubFilter = 'all';
+
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('folder', 'pdf');
+                url.searchParams.set('cat', parentCatKey);
+                url.searchParams.delete('sub');
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+
+            document.getElementById('view-home').classList.remove('active');
+            document.getElementById('view-folder').classList.add('active');
+            document.getElementById('backBtn').style.display = 'inline-block';
+            document.getElementById('headerTitle').textContent = parentCat.title;
+            setCrumbNav([
+                { label: 'Test Library', onClick: 'goHomeFolder()' },
+                { label: pdfData.heading, onClick: "openFolder('pdf')" },
+                { label: parentCat.title }
+            ]);
+            document.getElementById('folderEyebrow').textContent = 'SSC PDF · ' + parentCat.title.toUpperCase();
+            document.getElementById('folderHeading').textContent = parentCat.title;
+            document.getElementById('folderDesc').textContent = 'Select a topic folder to view and download PDFs';
+
+            let html = '<div class="list-grid mb-3" id="catCardsGrid">';
+            parentCat.subfolders.forEach(sf => {
+                html += `
+                    <div class="list-card" data-sub-key="${sf.key}" onclick="selectSubfolderFilter('${sf.key}')">
+                        <div class="list-icon ${sf.color}">${sf.icon}</div>
+                        <div class="list-body">
+                            <div class="list-title">${escapeHtml(sf.title)}</div>
+                            <div class="list-sub">${escapeHtml(sf.sub)}</div>
+                        </div>
+                        <span class="list-pill">${escapeHtml(sf.count)}</span>
+                        <i class="fas fa-chevron-right list-arrow"></i>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            html += `
+                <div class="lib-search-row" id="availTestsAnchor">
+                    <input type="text" id="testSearchInp" class="lib-search-inp" placeholder="Search PDFs in ${escapeHtml(parentCat.title)}..." oninput="renderFolderTests()">
+                    <button id="catResetBtn" class="filter-reset-btn" onclick="selectSubfolderFilter('all')"><i class="fas fa-times"></i> Show All</button>
+                </div>
+                <div class="pg-eyebrow mt-2 mb-3" id="availTestsHeading">AVAILABLE PDFS</div>
+                <div id="testsListBox"></div>
+            `;
+
+            document.getElementById('folderDynamicContent').innerHTML = html;
+            renderFolderTests();
+        }
+
+        function selectSubfolderFilter(subKey) {
+            activePdfSubFilter = (activePdfSubFilter === subKey && subKey !== 'all') ? 'all' : (subKey || 'all');
+            try {
+                const url = new URL(window.location.href);
+                if (activePdfSubFilter === 'all') {
+                    url.searchParams.delete('sub');
+                } else {
+                    url.searchParams.set('sub', activePdfSubFilter);
+                }
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+            document.querySelectorAll('#catCardsGrid .list-card').forEach(el => {
+                el.classList.toggle('selected-cat', el.getAttribute('data-sub-key') === activePdfSubFilter);
+            });
+            const resetBtn = document.getElementById('catResetBtn');
+            if (resetBtn) resetBtn.style.display = activePdfSubFilter === 'all' ? 'none' : 'inline-block';
+            renderFolderTests();
+            const anchor = document.getElementById('availTestsAnchor');
+            if (anchor && activePdfSubFilter !== 'all') anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function selectCategoryFilter(catKey) {
+            activeCatFilter = (activeCatFilter === catKey && catKey !== 'all') ? 'all' : catKey;
+            activeChapterFilter = 'all';
+            document.querySelectorAll('#catCardsGrid .list-card').forEach(el => {
+                el.classList.toggle('selected-cat', el.getAttribute('data-cat-key') === activeCatFilter);
+            });
+            const chapBar = document.getElementById('chapterFilterBar');
+            if (chapBar) {
+                chapBar.classList.toggle('show', activeCatFilter === 'brahmastra');
+                chapBar.querySelectorAll('.chap-pill').forEach(el => {
+                    el.classList.toggle('active', el.getAttribute('data-chap-key') === 'all');
+                });
+            }
+            const resetBtn = document.getElementById('catResetBtn');
+            if (resetBtn) resetBtn.style.display = activeCatFilter === 'all' ? 'none' : 'inline-block';
+            renderFolderTests();
+            const anchor = document.getElementById(activeCatFilter === 'brahmastra' ? 'chapterFilterBar' : 'availTestsAnchor');
+            if (anchor && catKey !== 'all') anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function selectChapterFilter(chapKey) {
+            activeChapterFilter = chapKey || 'all';
+            document.querySelectorAll('#chapterFilterBar .chap-pill').forEach(el => {
+                el.classList.toggle('active', el.getAttribute('data-chap-key') === activeChapterFilter);
+            });
+            renderFolderTests();
+        }
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderFolderTests() {
+            const data = FOLDER_DATA[activeFolderKey] || FOLDER_DATA.exams;
+            const q = (document.getElementById('testSearchInp')?.value || '').trim().toLowerCase();
+            const box = document.getElementById('testsListBox');
+            const heading = document.getElementById('availTestsHeading');
+            if (!box) return;
+
+            if (data.type === 'pdf') {
+                const allPdfs = Array.isArray(data.pdfs) ? data.pdfs : [];
+                const parentCat = activePdfParentCat
+                    ? (data.categories || []).find(c => c.key === activePdfParentCat)
+                    : null;
+                const activeSubObj = (parentCat && activePdfSubFilter !== 'all')
+                    ? (parentCat.subfolders || []).find(sf => sf.key === activePdfSubFilter)
+                    : null;
+                const filteredPdfs = allPdfs.filter(p => {
+                    const okCat = activeCatFilter === 'all' || p.cat === activeCatFilter;
+                    const okSub = !activePdfParentCat || activePdfSubFilter === 'all' || p.subfolder === activePdfSubFilter;
+                    const okSearch = !q || (p.title || '').toLowerCase().includes(q) || (p.cat || '').toLowerCase().includes(q) || (p.subfolder || '').toLowerCase().includes(q);
+                    return okCat && okSub && okSearch;
+                });
+                const headingSuffix = activeSubObj
+                    ? ` — ${activeSubObj.title.toUpperCase()}`
+                    : (parentCat ? ` — ${parentCat.title.toUpperCase()}` : '');
+                if (heading) heading.textContent = `AVAILABLE PDFS${headingSuffix} (${filteredPdfs.length})`;
+                if (filteredPdfs.length === 0) {
+                    const folderLabel = activeSubObj
+                        ? activeSubObj.title
+                        : (parentCat ? parentCat.title : 'SSC PDF');
+                    if (allPdfs.length === 0 || (activeCatFilter !== 'all' && !q && allPdfs.filter(p => p.cat === activeCatFilter && (!activePdfParentCat || activePdfSubFilter === 'all' || p.subfolder === activePdfSubFilter)).length === 0)) {
+                        box.innerHTML = `
+                            <div class="pdf-empty-box">
+                                <i class="fas fa-file-pdf"></i>
+                                <div class="pdf-empty-title">No PDFs added in ${escapeHtml(folderLabel)} yet</div>
+                                <div class="pdf-empty-sub">This ${escapeHtml(folderLabel)} folder is ready. Once PDFs are added, you can view and download them here.</div>
+                            </div>
+                        `;
+                    } else {
+                        box.innerHTML = `<div class="test-card-row pdf-row" style="justify-content:center;color:var(--text2);">No PDFs match your filter. Try clearing the search or clicking Show All.</div>`;
+                    }
+                    return;
+                }
+                box.innerHTML = filteredPdfs.map(p => {
+                    const safeUrl = encodeURI(p.url || '#').replace(/"/g, '&quot;');
+                    const metaParts = [];
+                    if (p.subfolder) {
+                        const subLabel = p.subfolder.replace(/_/g, ' ').toUpperCase();
+                        metaParts.push(`<i class="fas fa-folder me-1" style="color:var(--red);"></i> ${escapeHtml(subLabel)}`);
+                    } else if (p.cat) {
+                        metaParts.push(`<i class="fas fa-folder me-1" style="color:var(--red);"></i> ${escapeHtml(p.cat.toUpperCase())}`);
+                    }
+                    if (p.pages) metaParts.push(`<i class="fas fa-file-alt me-1" style="color:var(--red);"></i> ${escapeHtml(p.pages)}`);
+                    if (p.size) metaParts.push(`<i class="fas fa-hdd me-1" style="color:var(--red);"></i> ${escapeHtml(p.size)}`);
+                    return `
+                        <div class="test-card-row pdf-row">
+                            <div style="min-width:0;flex:1;">
+                                <span class="t-title"><i class="fas fa-file-pdf me-2" style="color:var(--red);"></i>${escapeHtml(p.title)}</span>
+                                ${metaParts.length ? `<div class="t-meta">${metaParts.join(' &nbsp;·&nbsp; ')}</div>` : ''}
+                            </div>
+                            <div class="pdf-actions">
+                                <a href="${safeUrl}" target="_blank" rel="noopener" class="btn-pdf-view">Open PDF →</a>
+                                <a href="${safeUrl}" download class="btn-pdf-dl"><i class="fas fa-download"></i> Download</a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                return;
+            }
+
+            const pausedMap = JSON.parse(localStorage.getItem('alfa_paused_tests') || '{}');
+            const hist = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
+            const attemptedIds = new Set(hist.map(h => h.id));
+
+            const filtered = data.tests.filter(t => {
+                const okCat = activeCatFilter === 'all' || t.cat === activeCatFilter;
+                const okChap = activeCatFilter !== 'brahmastra' || activeChapterFilter === 'all' || t.chapter === activeChapterFilter;
+                const okSearch = !q || t.title.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || (t.chapter && t.chapter.toLowerCase().includes(q));
+                return okCat && okChap && okSearch;
+            });
+
+            if (heading) heading.textContent = `AVAILABLE MOCK TESTS (${filtered.length})`;
+
+            if (filtered.length === 0) {
+                box.innerHTML = `<div class="test-card-row" style="justify-content:center;color:var(--text2);">No tests match your filter. Try clearing the search or clicking Show All.</div>`;
+                return;
+            }
+
+            box.innerHTML = filtered.map(t => {
+                const isPaused = !!pausedMap[t.id];
+                const isDone = attemptedIds.has(t.id);
+                const badge = isPaused
+                    ? '<span class="status-chip paused">⏸ Paused</span>'
+                    : (isDone ? '<span class="status-chip done">✓ Attempted</span>' : '');
+                const ctaLabel = isPaused ? 'Resume →' : (isDone ? 'Re-Attempt →' : 'Start Test →');
+                return `
+                    <div class="test-card-row">
+                        <div>
+                            <span class="t-title">${t.title}${badge}</span>
+                            <div class="t-meta">
+                                <i class="fas fa-question-circle me-1"></i> ${t.qs} &nbsp;·&nbsp;
+                                <i class="fas fa-clock me-1"></i> ${t.time} &nbsp;·&nbsp;
+                                <i class="fas fa-award me-1"></i> ${t.marks}
+                            </div>
+                        </div>
+                        <a href="test1.html?id=${t.id}&title=${encodeURIComponent(t.title)}" class="btn-start-sm">${ctaLabel}</a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function goHomeFolder() {
+            activePdfParentCat = null;
+            activePdfSubFilter = 'all';
+            document.getElementById('view-folder').classList.remove('active');
+            document.getElementById('view-home').classList.add('active');
+            document.getElementById('backBtn').style.display = 'none';
+            document.getElementById('headerTitle').textContent = 'Test Library';
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('folder');
+                url.searchParams.delete('cat');
+                url.searchParams.delete('sub');
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>

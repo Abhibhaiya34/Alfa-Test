@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Attempt History — Alfa SSC</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        :root{
+            --orange:#FF5722;--orange-l:#FF7043;--orange-pale:#FFF3EE;
+            --green:#16A34A;--green-pale:#F0FDF4;--blue:#2563EB;--blue-pale:#EFF6FF;
+            --text:#0F172A;--text2:#64748B;--text3:#94A3B8;
+            --border:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF;
+            --sh:0 4px 16px rgba(0,0,0,.08);--sh-orange:0 8px 24px rgba(255,87,34,.28);
+            --r:20px;
+        }
+        body.dark-mode{
+            --bg:#0F172A;--white:#1E293B;--border:#334155;
+            --text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;
+            --orange-pale:rgba(255,87,34,.14);--green-pale:rgba(22,163,74,.14);--blue-pale:rgba(37,99,235,.15);
+        }
+        body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);padding-bottom:92px;}
+        .app-header{position:sticky;top:0;height:64px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;z-index:150;}
+        .hdr-left{display:flex;align-items:center;gap:12px;}
+        .back-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+        .hdr-title{font-family:'Sora',sans-serif;font-weight:800;font-size:18px;}
+        .count-pill{background:var(--orange-pale);color:var(--orange);font-size:12px;font-weight:800;padding:4px 11px;border-radius:99px;}
+        .wrap{max-width:780px;margin:20px auto;padding:0 16px;}
+        .hist-card{background:var(--white);border:1px solid var(--border);border-left:4px solid var(--orange);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+        .hist-title{font-family:'Sora',sans-serif;font-size:15px;font-weight:800;margin-bottom:4px;}
+        .hist-meta{font-size:12.5px;color:var(--text2);}
+        .hist-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+        .score-pill{background:var(--green-pale);color:var(--green);font-family:'Sora',sans-serif;font-weight:800;font-size:13.5px;padding:6px 13px;border-radius:99px;}
+        .btn-sol{background:var(--blue-pale);color:var(--blue);border:none;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;}
+        .btn-re{background:var(--orange-pale);color:var(--orange);border:none;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;}
+        .empty-box{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:44px 20px;text-align:center;box-shadow:var(--sh);}
+        .empty-cta{display:inline-flex;align-items:center;gap:6px;margin-top:16px;background:var(--orange);color:white;padding:11px 22px;border-radius:99px;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:var(--sh-orange);}
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:72px;background:var(--white);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:150;padding:0 8px;}
+        .bnav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex:1;padding:6px 4px;text-decoration:none;color:var(--text3);}
+        .bnav-icon{font-size:20px;color:var(--text3)}
+        .bnav-label{font-size:10px;font-weight:600;color:var(--text3)}
+        .bnav-fab{width:56px;height:56px;border-radius:50%;background:var(--orange);border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--sh-orange);gap:1px;margin-top:-16px;text-decoration:none;}
+        .bnav-fab-icon{font-size:20px;color:white}
+        .bnav-fab-label{font-size:9px;font-weight:700;color:white}
+    </style>
+</head>
+<body class="dark-mode">
+    <header class="app-header">
+        <div class="hdr-left">
+            <button class="back-btn" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left"></i></button>
+            <div class="hdr-title">Attempt History</div>
+        </div>
+        <span class="count-pill" id="histCountPill">0 Attempts</span>
+    </header>
+    <div class="wrap" id="histList"></div>
+
+    <nav class="bottom-nav">
+        <a href="index.html" class="bnav-item"><span class="bnav-icon">🏠</span><span class="bnav-label">Home</span></a>
+        <a href="tests.html" class="bnav-item"><span class="bnav-icon">📖</span><span class="bnav-label">Tests</span></a>
+        <a href="generator.html" class="bnav-fab"><span class="bnav-fab-icon"><i class="fas fa-flask"></i></span><span class="bnav-fab-label">Rank Up</span></a>
+        <a href="analysis.html" class="bnav-item"><span class="bnav-icon">📊</span><span class="bnav-label">Analysis</span></a>
+        <a href="profile.html" class="bnav-item"><span class="bnav-icon">👤</span><span class="bnav-label">Profile</span></a>
+    </nav>
+
+    <script>
+        function escHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        (function() {
+            const savedTheme = localStorage.getItem('ssc_theme');
+            document.body.classList.toggle('dark-mode', savedTheme !== 'light');
+            const hist = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
+            document.getElementById('histCountPill').textContent = hist.length + (hist.length === 1 ? ' Attempt' : ' Attempts');
+
+            const container = document.getElementById('histList');
+            if (hist.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-box">
+                        <div style="font-size:40px;margin-bottom:10px;">📜</div>
+                        <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:17px;margin-bottom:6px;">No Completed Tests Yet</div>
+                        <div style="font-size:13.5px;color:var(--text2);max-width:360px;margin:0 auto;line-height:1.5;">
+                            Your submitted mock tests and custom generator attempts will appear here with full scorecards &amp; solution reviews.
+                        </div>
+                        <a href="tests.html" class="empty-cta"><i class="fas fa-play"></i> Attempt Your First Mock</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = hist.map(h => {
+                const solBtn = (h.attemptId && Array.isArray(h.questions) && h.questions.length > 0)
+                    ? `<a href="test1.html?reviewAttempt=${encodeURIComponent(h.attemptId)}" class="btn-sol"><i class="fas fa-lightbulb"></i> Solutions</a>`
+                    : '';
+                return `
+                    <div class="hist-card">
+                        <div style="flex:1;min-width:200px;">
+                            <div class="hist-title">${escHtml(h.title || 'Mock Test')}</div>
+                            <div class="hist-meta">${escHtml(h.date || 'Completed')} · ${escHtml(h.acc || '')}</div>
+                        </div>
+                        <div class="hist-actions">
+                            <span class="score-pill">${escHtml(h.score || '0 / 0')}</span>
+                            ${solBtn}
+                            <a href="test1.html?id=${encodeURIComponent(h.id || 'ssc_cgl_t1_fresh_full_1')}&title=${encodeURIComponent(h.title || 'Mock Test')}" class="btn-re">Re-Attempt →</a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        })();
+    </script>
+</body>
+</html>

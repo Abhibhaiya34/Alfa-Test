@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Profile — Alfa SSC</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        :root{
+            --orange:#FF5722;--orange-l:#FF7043;--orange-pale:#FFF3EE;
+            --purple:#7C3AED;--green:#16A34A;--green-pale:#F0FDF4;--blue:#2563EB;--dark:#07101E;
+            --red:#DC2626;--red-pale:#FEF2F2;
+            --text:#0F172A;--text2:#64748B;--text3:#94A3B8;
+            --border:#E2E8F0;--bg:#F8FAFC;--white:#FFFFFF;
+            --sh:0 4px 16px rgba(0,0,0,.08);--sh-orange:0 8px 24px rgba(255,87,34,.28);
+            --r:20px;--r-lg:24px;
+        }
+        body.dark-mode{
+            --bg:#0F172A;--white:#1E293B;--border:#334155;
+            --text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;
+            --orange-pale:rgba(255,87,34,.14);--green-pale:rgba(22,163,74,.14);--red-pale:rgba(220,38,38,.14);
+        }
+        body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);padding-bottom:96px;}
+        .app-header{position:sticky;top:0;height:64px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:150;}
+        .hdr-left{display:flex;align-items:center;gap:12px;}
+        .back-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+        .hdr-title{font-family:'Sora',sans-serif;font-weight:800;font-size:18px;}
+        .wrap{max-width:680px;margin:20px auto;padding:0 16px;}
+        .prof-hero{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;box-shadow:var(--sh);display:flex;align-items:center;gap:18px;margin-bottom:16px;flex-wrap:wrap;}
+        .prof-avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#FF5722,#7C3AED);color:white;font-family:'Sora',sans-serif;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .prof-name{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+        .prof-badge{display:inline-flex;align-items:center;gap:5px;background:var(--orange-pale);color:var(--orange);font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:99px;}
+        .role-pill{font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--text2);border:1px solid var(--border);}
+        .role-pill.pro{background:linear-gradient(90deg,#F59E0B,#D97706);color:white;border:none;}
+
+        .quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+        .qs-box{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px 12px;text-align:center;box-shadow:var(--sh);text-decoration:none;color:var(--text);}
+        .qs-val{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--orange);}
+        .qs-lbl{font-size:11px;color:var(--text2);font-weight:700;margin-top:2px;text-transform:uppercase;}
+
+        .card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:22px;box-shadow:var(--sh);margin-bottom:16px;}
+        .card-ttl{font-family:'Sora',sans-serif;font-size:15.5px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+        .card-ttl::before{content:'';width:3px;height:16px;background:var(--orange);border-radius:2px;}
+        .field{margin-bottom:14px;}
+        .field label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+        .field input,.field select{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;}
+        .field input:focus,.field select:focus{border-color:var(--orange);}
+        .btn-save{width:100%;background:var(--orange);color:white;border:none;border-radius:12px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:var(--sh-orange);font-family:'DM Sans',sans-serif;}
+
+        .danger-card{border-color:rgba(220,38,38,.35);}
+        .danger-card .card-ttl::before{background:var(--red);}
+        .btn-danger-outline{width:100%;background:transparent;color:var(--red);border:1.5px solid rgba(220,38,38,.45);border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:10px;transition:.15s;}
+        .btn-danger-outline:hover{background:var(--red-pale);}
+        .btn-danger-solid{width:100%;background:var(--red);color:white;border:none;border-radius:12px;padding:13px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:72px;background:var(--white);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:150;padding:0 8px;}
+        .bnav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex:1;padding:6px 4px;text-decoration:none;color:var(--text3);}
+        .bnav-icon{font-size:20px;color:var(--text3)}
+        .bnav-label{font-size:10px;font-weight:600;color:var(--text3)}
+        .bnav-item.active .bnav-icon,.bnav-item.active .bnav-label{color:var(--orange)}
+        .bnav-fab{width:56px;height:56px;border-radius:50%;background:var(--orange);border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--sh-orange);gap:1px;margin-top:-16px;text-decoration:none;}
+        .bnav-fab-icon{font-size:20px;color:white}
+        .bnav-fab-label{font-size:9px;font-weight:700;color:white}
+        .toast-msg{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#07101E;color:white;padding:10px 20px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9000;white-space:nowrap;}
+        .toast-msg.show{opacity:1}
+        .confirm-overlay{position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;z-index:9500;}
+        .confirm-overlay.show{display:flex;}
+        .confirm-box{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:22px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.4);}
+        .confirm-title{font-family:'Sora',sans-serif;font-weight:800;font-size:17px;margin-bottom:6px;color:var(--red);}
+        .confirm-desc{font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:18px;}
+        .confirm-btns{display:flex;gap:10px;justify-content:flex-end;}
+        .btn-cancel{padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;}
+        .btn-confirm-red{padding:10px 16px;border-radius:10px;border:none;background:var(--red);color:white;font-weight:700;font-size:13px;cursor:pointer;}
+    </style>
+</head>
+<body class="dark-mode">
+    <header class="app-header">
+        <div class="hdr-left">
+            <button class="back-btn" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left"></i></button>
+            <div class="hdr-title">My Profile</div>
+        </div>
+        <button onclick="toggleTheme()" style="background:none;border:1px solid var(--border);color:var(--text);padding:7px 13px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;"><i class="fas fa-moon"></i> Theme</button>
+    </header>
+
+    <div class="wrap">
+        <div class="prof-hero">
+            <div class="prof-avatar" id="profAvatar">A</div>
+            <div style="flex:1;min-width:200px;">
+                <div class="prof-name">
+                    <span id="profNameDisp">Alfa SSC Aspirant</span>
+                    <span class="role-pill" id="profRolePill">👤 Normal User</span>
+                </div>
+                <div style="font-size:13px;color:var(--text2);margin-bottom:8px;" id="profEmailDisp">aspirant@alfassc.in</div>
+                <span class="prof-badge">🎯 Target: <span id="profExamDisp">SSC CGL 2026</span></span>
+            </div>
+        </div>
+
+        <div class="quick-stats">
+            <a href="history.html" class="qs-box">
+                <div class="qs-val" id="qsAttempts">0</div>
+                <div class="qs-lbl">Tests Taken</div>
+            </a>
+            <a href="saved.html" class="qs-box">
+                <div class="qs-val" id="qsSaved">3</div>
+                <div class="qs-lbl">Saved Qs</div>
+            </a>
+            <a href="analysis.html" class="qs-box">
+                <div class="qs-val" id="qsAcc">--</div>
+                <div class="qs-lbl">Avg Accuracy</div>
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-ttl">Edit Aspirant Profile</div>
+            <div class="field">
+                <label>Full Name</label>
+                <input type="text" id="inpName" value="Alfa SSC Aspirant">
+            </div>
+            <div class="field">
+                <label>Email Address</label>
+                <input type="email" id="inpEmail" value="aspirant@alfassc.in">
+            </div>
+            <div class="field">
+                <label>Primary Target Exam</label>
+                <select id="inpExam">
+                    <option value="SSC CGL 2026">SSC CGL (Tier-1 &amp; Tier-2)</option>
+                    <option value="SSC CHSL 2026">SSC CHSL (10+2)</option>
+                    <option value="SSC CPO 2026">SSC CPO (SI in Delhi Police)</option>
+                    <option value="SSC MTS 2026">SSC MTS &amp; Havaldar</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Reservation Category</label>
+                <select id="inpCat">
+                    <option value="UR">UR (Unreserved)</option>
+                    <option value="OBC">OBC</option>
+                    <option value="EWS">EWS</option>
+                    <option value="SC">SC</option>
+                    <option value="ST">ST</option>
+                </select>
+            </div>
+            <button class="btn-save" onclick="saveProfile()"><i class="fas fa-check-circle"></i> Save Changes</button>
+        </div>
+
+        <div class="card danger-card">
+            <div class="card-ttl" style="color:var(--red);">Data Privacy &amp; Account Deletion</div>
+            <p style="font-size:12.5px;color:var(--text2);line-height:1.55;margin-bottom:14px;">
+                Manage your stored test attempts, saved questions vault, or permanently delete your account and all local data in accordance with our <a href="privacy.html" style="color:var(--orange);font-weight:700;">Privacy Policy</a>.
+            </p>
+            <button class="btn-danger-outline" onclick="askDangerConfirm('reset')">
+                <i class="fas fa-history"></i> Clear Test History &amp; Paused Tests
+            </button>
+            <button class="btn-danger-solid" onclick="askDangerConfirm('delete')">
+                <i class="fas fa-trash-alt"></i> Delete Account &amp; Erase All Data
+            </button>
+        </div>
+    </div>
+
+    <div class="confirm-overlay" id="confirmModal" onclick="if(event.target===this)closeConfirmModal()">
+        <div class="confirm-box">
+            <div class="confirm-title" id="confirmTitle">Confirm Action</div>
+            <div class="confirm-desc" id="confirmDesc">Are you sure?</div>
+            <div class="confirm-btns">
+                <button class="btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn-confirm-red" id="confirmProceedBtn" onclick="executePendingDangerAction()">Yes, Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-msg" id="toastMsg">Profile Updated ✓</div>
+
+    <nav class="bottom-nav">
+        <a href="index.html" class="bnav-item"><span class="bnav-icon">🏠</span><span class="bnav-label">Home</span></a>
+        <a href="tests.html" class="bnav-item"><span class="bnav-icon">📖</span><span class="bnav-label">Tests</span></a>
+        <a href="generator.html" class="bnav-fab"><span class="bnav-fab-icon"><i class="fas fa-flask"></i></span><span class="bnav-fab-label">Rank Up</span></a>
+        <a href="analysis.html" class="bnav-item"><span class="bnav-icon">📊</span><span class="bnav-label">Analysis</span></a>
+        <a href="profile.html" class="bnav-item active"><span class="bnav-icon">👤</span><span class="bnav-label">Profile</span></a>
+    </nav>
+
+    <script>
+        function normalizeTargetExam(val) {
+            if (!val) return 'SSC CGL 2026';
+            if (val.includes('CHSL')) return 'SSC CHSL 2026';
+            if (val.includes('CPO')) return 'SSC CPO 2026';
+            if (val.includes('MTS')) return 'SSC MTS 2026';
+            return 'SSC CGL 2026';
+        }
+
+        (function() {
+            const savedTheme = localStorage.getItem('ssc_theme');
+            document.body.classList.toggle('dark-mode', savedTheme !== 'light');
+            const u = JSON.parse(localStorage.getItem('alfa_user') || '{"name":"Alfa SSC Aspirant","email":"aspirant@alfassc.in","targetExam":"SSC CGL 2026","category":"UR","role":"Normal User"}');
+            u.targetExam = normalizeTargetExam(u.targetExam);
+            document.getElementById('inpName').value = u.name || 'Alfa SSC Aspirant';
+            document.getElementById('inpEmail').value = u.email || 'aspirant@alfassc.in';
+            document.getElementById('inpExam').value = u.targetExam;
+            if (u.category) document.getElementById('inpCat').value = u.category;
+            renderHeader(u);
+            loadQuickStats();
+        })();
+
+        function loadQuickStats() {
+            const hist = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
+            const saved = JSON.parse(localStorage.getItem('alfa_saved_questions') || '[{"id":1},{"id":2},{"id":3}]');
+            document.getElementById('qsAttempts').textContent = hist.length;
+            document.getElementById('qsSaved').textContent = saved.length;
+            if (hist.length > 0) {
+                const avg = hist.reduce((s, h) => s + (Number(h.accuracyNum) || 85), 0) / hist.length;
+                document.getElementById('qsAcc').textContent = avg.toFixed(0) + '%';
+            } else {
+                document.getElementById('qsAcc').textContent = '--';
+            }
+        }
+
+        function renderHeader(u) {
+            document.getElementById('profNameDisp').textContent = u.name;
+            document.getElementById('profEmailDisp').textContent = u.email;
+            document.getElementById('profExamDisp').textContent = u.targetExam || 'SSC CGL 2026';
+            document.getElementById('profAvatar').textContent = (u.name || 'A').charAt(0).toUpperCase();
+            const rp = document.getElementById('profRolePill');
+            if (u.role === 'PRO Member') {
+                rp.textContent = '👑 PRO Member';
+                rp.classList.add('pro');
+            } else {
+                rp.textContent = '👤 Normal User';
+                rp.classList.remove('pro');
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toastMsg');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2400);
+        }
+
+        function saveProfile() {
+            const prev = JSON.parse(localStorage.getItem('alfa_user') || '{}');
+            const u = {
+                name: document.getElementById('inpName').value.trim() || 'Alfa SSC Aspirant',
+                email: document.getElementById('inpEmail').value.trim() || 'aspirant@alfassc.in',
+                targetExam: document.getElementById('inpExam').value,
+                category: document.getElementById('inpCat').value,
+                role: prev.role || 'Normal User'
+            };
+            localStorage.setItem('alfa_user', JSON.stringify(u));
+            renderHeader(u);
+            showToast('Profile Updated ✓');
+        }
+
+        let pendingDangerAction = null;
+
+        function askDangerConfirm(actionType) {
+            pendingDangerAction = actionType;
+            const t = document.getElementById('confirmTitle');
+            const d = document.getElementById('confirmDesc');
+            const b = document.getElementById('confirmProceedBtn');
+            if (actionType === 'reset') {
+                t.textContent = 'Clear Test History & Paused Tests?';
+                d.textContent = 'This will permanently erase all your submitted attempt history and paused tests from this browser. Your profile and saved questions will stay intact.';
+                b.textContent = 'Clear History';
+            } else {
+                t.textContent = 'Delete Account & Erase All Data?';
+                d.textContent = 'This will permanently remove your profile, attempt history, paused tests, saved questions vault, and study plan from this device. This cannot be undone.';
+                b.textContent = 'Delete Everything';
+            }
+            document.getElementById('confirmModal').classList.add('show');
+        }
+
+        function closeConfirmModal() {
+            pendingDangerAction = null;
+            document.getElementById('confirmModal').classList.remove('show');
+        }
+
+        function executePendingDangerAction() {
+            const act = pendingDangerAction;
+            closeConfirmModal();
+            if (act === 'reset') resetProgressData();
+            else if (act === 'delete') deleteAccountPermanently();
+        }
+
+        function resetProgressData() {
+            localStorage.removeItem('alfa_attempt_history');
+            localStorage.removeItem('alfa_paused_tests');
+            loadQuickStats();
+            showToast('Test History & Paused Tests Cleared ✓');
+        }
+
+        function deleteAccountPermanently() {
+            localStorage.removeItem('alfa_user');
+            localStorage.removeItem('alfa_attempt_history');
+            localStorage.removeItem('alfa_paused_tests');
+            localStorage.removeItem('alfa_saved_questions');
+            localStorage.removeItem('alfa_custom_test_config');
+            localStorage.removeItem('alfa_study_plan');
+            sessionStorage.removeItem('alfa_guest_skipped');
+            showToast('Account & All Personal Data Deleted');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 900);
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('ssc_theme', isDark ? 'dark' : 'light');
+        }
+    </script>
+</body>
+</html>

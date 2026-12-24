@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Deep Analysis - Alfa SSC</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta name="theme-color" content="#FF5722">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF5722; --primary-light: rgba(255, 87, 34, 0.12);
+            --secondary: #2563EB;
+            --text-dark: #0F172A; --text-grey: #64748B;
+            --bg-light: #F8FAFC; --white: #ffffff;
+            --success: #16A34A; --danger: #DC2626; --warning: #D97706; --purple: #7C3AED;
+            --border: #E2E8F0; --card-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            --orange:#FF5722; --orange-pale:#FFF3EE;
+            --bg:#F8FAFC; --text:#0F172A; --text2:#64748B; --text3:#94A3B8;
+            --sh-orange:0 8px 24px rgba(255,87,34,.32);
+        }
+
+        body.dark-mode {
+            --text-dark: #F1F5F9; --text-grey: #94A3B8;
+            --bg-light: #0F172A; --white: #1E293B;
+            --border: #334155;
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.35);
+            background-color: var(--bg-light) !important;
+            color: var(--text-dark) !important;
+        }
+
+        body { font-family: 'DM Sans', 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-dark); padding-bottom: 92px; margin: 0; }
+
+        .header-simple { background: var(--white); padding: 14px 20px; font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.1rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .back-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: transparent; font-size: 0.95rem; color: var(--text-dark); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .wrap-max { max-width: 920px; margin: 0 auto; }
+
+        /* GRID FOR 4 STAT CARDS */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 18px 16px; }
+        @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+        .stat-card { background: var(--white); padding: 16px; border-radius: 16px; box-shadow: var(--card-shadow); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; }
+        .stat-icon { font-size: 1.25rem; margin-bottom: 6px; }
+        .stat-val { font-family: 'Sora', sans-serif; font-size: 1.35rem; font-weight: 800; color: var(--text-dark); line-height: 1.2; }
+        .stat-lbl { font-size: 0.72rem; color: var(--text-grey); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 3px; }
+
+        /* CHARTS CONTAINER */
+        .chart-container { padding: 0 16px; }
+        .chart-card { background: var(--white); margin-bottom: 16px; padding: 20px; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid var(--border); }
+        .card-title { font-family: 'Sora', sans-serif; font-size: 0.98rem; font-weight: 800; margin-bottom: 16px; color: var(--text-dark); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+        .multi-chart-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 768px) { .multi-chart-grid { grid-template-columns: 1fr 1fr; } }
+
+        /* SUBJECT SKILL BARS */
+        .skill-item { margin-bottom: 16px; }
+        .skill-item:last-child { margin-bottom: 0; }
+        .skill-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; font-weight: 700; color: var(--text-dark); }
+        .progress { height: 10px; border-radius: 99px; background: rgba(148,163,184,0.18); overflow: hidden; display: flex; }
+        .progress-bar { border-radius: 99px; transition: width 0.6s ease-in-out; }
+
+        /* TREND BARS */
+        .trend-bars { display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; height: 170px; padding: 20px 8px 6px; border-bottom: 1px dashed var(--border); }
+        .t-col { flex: 1; max-width: 72px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+        .t-val { font-size: 11px; font-weight: 800; color: var(--text-dark); margin-bottom: 5px; }
+        .t-bar { width: 100%; max-width: 38px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #FF5722, #FF8A50); transition: height 0.5s ease; min-height: 12px; }
+        .t-lbl { font-size: 10.5px; font-weight: 700; color: var(--text-grey); margin-top: 8px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+        .insight-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg-light); border: 1px solid var(--border); margin-bottom: 9px; font-size: 0.84rem; font-weight: 600; }
+        .insight-item:last-child { margin-bottom: 0; }
+        .insight-badge { font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+
+        .empty-state { text-align: center; padding: 54px 20px; color: var(--text-grey); }
+
+        /* BOTTOM NAV */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 72px; background: var(--white); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; z-index: 1000; padding: 0 8px; }
+        .bnav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1; padding: 6px 4px; border: none; background: transparent; text-decoration: none; color: var(--text3); }
+        .bnav-icon { font-size: 20px; color: var(--text3); }
+        .bnav-label { font-size: 10px; font-weight: 600; color: var(--text3); }
+        .bnav-item.active .bnav-icon, .bnav-item.active .bnav-label { color: var(--orange); }
+        .bnav-fab { width: 56px; height: 56px; border-radius: 50%; background: var(--orange); border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--sh-orange); gap: 1px; margin-top: -16px; text-decoration: none; }
+        .bnav-fab-icon { font-size: 20px; color: white; }
+        .bnav-fab-label { font-size: 9px; font-weight: 700; color: white; }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div class="header-simple">
+        <button class="back-btn" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left"></i></button>
+        <span><i class="fas fa-chart-pie me-1"></i> Performance Radar</span>
+        <button onclick="toggleDemoMode()" style="margin-left:auto;background:var(--primary-light);color:var(--primary);border:1px solid rgba(255,87,34,0.3);border-radius:99px;padding:6px 13px;font-size:0.74rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;" id="demoToggleBtn">Load Demo Radar</button>
+    </div>
+
+    <div class="wrap-max" id="mainAnalysisContent">
+        <div class="empty-state" id="emptyStateView" style="display:none;">
+            <i class="fas fa-chart-bar mb-3" style="font-size: 3.8rem; opacity: 0.25; color: var(--primary);"></i>
+            <h4 class="fw-bold" style="color:var(--text-dark);">No Attempt Data Yet</h4>
+            <p class="small" style="max-width:340px;margin:0 auto;">Attempt a mock test or generate a custom test to unlock your real-time subject accuracy &amp; score radar.</p>
+            <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
+                <a href="tests.html" class="btn btn-primary px-4 rounded-pill fw-bold" style="background:var(--primary);border-color:var(--primary);">Take a Mock Test</a>
+                <button onclick="toggleDemoMode(true)" class="btn btn-outline-secondary px-4 rounded-pill fw-bold" style="color:var(--text-dark);border-color:var(--border);">Preview Demo Analytics</button>
+            </div>
+        </div>
+
+        <div id="radarDataView" style="display:none;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--primary);"><i class="fas fa-trophy"></i></div>
+                    <div class="stat-val" id="anTestsCount">0</div>
+                    <div class="stat-lbl">Tests Attempted</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--success);"><i class="fas fa-bullseye"></i></div>
+                    <div class="stat-val" id="anAvgAcc">0%</div>
+                    <div class="stat-lbl">Overall Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--secondary);"><i class="fas fa-bolt"></i></div>
+                    <div class="stat-val" id="anAvgScore">0.0</div>
+                    <div class="stat-lbl">Normalized / 200</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--warning);"><i class="fas fa-crown"></i></div>
+                    <div class="stat-val" id="anPercentile">0%</div>
+                    <div class="stat-lbl">Best Percentile</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <!-- SCORE PROGRESSION GRAPH -->
+                <div class="chart-card">
+                    <div class="card-title">
+                        <span><i class="fas fa-chart-line me-1" style="color:var(--primary);"></i> Score Progression (Last Attempts)</span>
+                        <a href="history.html" style="font-size:0.76rem;color:var(--secondary);text-decoration:none;font-weight:700;">View All History →</a>
+                    </div>
+                    <div class="trend-bars" id="trendBarsBox"></div>
+                </div>
+
+                <!-- SUBJECT MASTERY -->
+                <div class="chart-card">
+                    <div class="card-title">
+                        <span><i class="fas fa-layer-group me-1" style="color:var(--primary);"></i> Subject Mastery Breakdown</span>
+                        <span style="font-size:0.75rem;color:var(--text-grey);font-weight:600;" id="subjTotalSolvedLbl">0 Qs Evaluated</span>
+                    </div>
+                    <div id="subjectBarsContainer"></div>
+                </div>
+
+                <!-- STRONG vs WEAK AREAS -->
+                <div class="multi-chart-grid">
+                    <div class="chart-card">
+                        <div class="card-title"><span><i class="fas fa-fire me-1" style="color:var(--success);"></i> Strong Zones (≥75% Acc)</span></div>
+                        <div id="strongZonesBox"></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="card-title"><span><i class="fas fa-exclamation-triangle me-1" style="color:var(--danger);"></i> Focus Needed (&lt;75% Acc)</span></div>
+                        <div id="weakZonesBox"></div>
+                        <a href="generator.html" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:0.8rem;font-weight:700;color:var(--primary);text-decoration:none;">
+                            <i class="fas fa-flask"></i> Build Weak-Area Custom Test →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="index.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-icon">🏠</span>
+            <span class="bnav-label">Home</span>
+        </a>
+        <a href="tests.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-icon">📖</span>
+            <span class="bnav-label">Tests</span>
+        </a>
+        <a href="generator.html" class="bnav-fab" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-fab-icon"><i class="fas fa-flask"></i></span>
+            <span class="bnav-fab-label">Rank Up</span>
+        </a>
+        <a href="analysis.html" class="bnav-item active" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-icon">📊</span>
+            <span class="bnav-label">Analysis</span>
+        </a>
+        <a href="profile.html" class="bnav-item" onclick="sessionStorage.removeItem('ssc_router_state')">
+            <span class="bnav-icon">👤</span>
+            <span class="bnav-label">Profile</span>
+        </a>
+    </nav>
+
+    <script>
+        const DEMO_ATTEMPTS = [
+            {
+                id: 'ssc_cgl_t1_fresh_full_1',
+                title: 'CGL Mock 1',
+                rawScore: 164.5,
+                maxMarks: 200,
+                right: 85,
+                wrong: 11,
+                skipped: 4,
+                accuracyNum: 88.5,
+                percentileNum: 97.4,
+                sectionBreakdown: {
+                    'Reasoning': { total: 25, attempted: 25, right: 23, wrong: 2, score: 45.0 },
+                    'Quantitative Aptitude': { total: 25, attempted: 24, right: 21, wrong: 3, score: 40.5 },
+                    'English': { total: 25, attempted: 25, right: 23, wrong: 2, score: 45.0 },
+                    'General Awareness': { total: 25, attempted: 22, right: 18, wrong: 4, score: 34.0 }
+                }
+            },
+            {
+                id: 'ssc_chsl_t1_fresh_full_1',
+                title: 'CHSL Mock 1',
+                rawScore: 152.0,
+                maxMarks: 200,
+                right: 79,
+                wrong: 12,
+                skipped: 9,
+                accuracyNum: 86.8,
+                percentileNum: 94.8,
+                sectionBreakdown: {
+                    'Reasoning': { total: 25, attempted: 24, right: 22, wrong: 2, score: 43.0 },
+                    'Quantitative Aptitude': { total: 25, attempted: 23, right: 20, wrong: 3, score: 38.5 },
+                    'English': { total: 25, attempted: 24, right: 21, wrong: 3, score: 40.5 },
+                    'General Awareness': { total: 25, attempted: 20, right: 16, wrong: 4, score: 30.0 }
+                }
+            },
+            {
+                id: 'mission_merit_t1_full',
+                title: 'Mission Merit 1',
+                rawScore: 146.5,
+                maxMarks: 200,
+                right: 76,
+                wrong: 11,
+                skipped: 13,
+                accuracyNum: 87.3,
+                percentileNum: 93.2,
+                sectionBreakdown: {
+                    'Reasoning': { total: 25, attempted: 24, right: 22, wrong: 2, score: 43.0 },
+                    'Quantitative Aptitude': { total: 25, attempted: 22, right: 19, wrong: 3, score: 36.5 },
+                    'English': { total: 25, attempted: 23, right: 21, wrong: 2, score: 41.0 },
+                    'General Awareness': { total: 25, attempted: 18, right: 14, wrong: 4, score: 26.0 }
+                }
+            }
+        ];
+
+        let usingDemo = false;
+
+        (function initAnalysis() {
+            const savedTheme = localStorage.getItem('ssc_theme');
+            if (savedTheme === 'light') {
+                document.body.classList.remove('dark-mode');
+                document.documentElement.classList.remove('dark-mode');
+            } else {
+                document.body.classList.add('dark-mode');
+                document.documentElement.classList.add('dark-mode');
+            }
+
+            const realHistory = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
+            if (realHistory.length > 0) {
+                usingDemo = false;
+                renderRadarFromList(realHistory);
+            } else {
+                showEmptyState();
+            }
+        })();
+
+        function showEmptyState() {
+            document.getElementById('emptyStateView').style.display = 'block';
+            document.getElementById('radarDataView').style.display = 'none';
+            document.getElementById('demoToggleBtn').textContent = 'Load Demo Radar';
+        }
+
+        function toggleDemoMode(forceDemo) {
+            const realHistory = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
+            const radarEl = document.getElementById('radarDataView');
+            if (forceDemo === true || radarEl.style.display === 'none') {
+                usingDemo = true;
+                renderRadarFromList(realHistory.length > 0 ? realHistory : DEMO_ATTEMPTS);
+                document.getElementById('demoToggleBtn').textContent = realHistory.length > 0 ? 'Refresh Real Data' : 'Hide Demo Radar';
+            } else {
+                if (realHistory.length > 0 && usingDemo) {
+                    usingDemo = false;
+                    renderRadarFromList(realHistory);
+                    document.getElementById('demoToggleBtn').textContent = 'Real Data Active ✓';
+                } else {
+                    usingDemo = false;
+                    showEmptyState();
+                }
+            }
+        }
+
+        function parseAttemptEntry(h) {
+            let raw = h.rawScore;
+            let max = h.maxMarks;
+            if (raw === undefined || max === undefined) {
+                const parts = String(h.score || '0 / 200').split('/');
+                raw = parseFloat(parts[0]) || 0;
+                max = parseFloat(parts[1]) || 200;
+            }
+            const norm200 = max > 0 ? (raw / max) * 200 : 0;
+            let right = h.right;
+            let wrong = h.wrong;
+            if (right === undefined || wrong === undefined) {
+                const mR = String(h.acc || '').match(/(\d+)\s*Correct/i);
+                const mW = String(h.acc || '').match(/(\d+)\s*Wrong/i);
+                right = mR ? parseInt(mR[1], 10) : Math.round((raw / max) * 20);
+                wrong = mW ? parseInt(mW[1], 10) : 2;
+            }
+            const att = right + wrong;
+            const acc = h.accuracyNum !== undefined ? h.accuracyNum : (att > 0 ? (right / att) * 100 : 0);
+            const pct = h.percentileNum !== undefined ? h.percentileNum : Math.min(99.5, Math.max(50, 50 + (norm200 / 200) * 49));
+            return {
+                title: h.title || 'Mock Test',
+                norm200: Math.max(0, norm200),
+                right: right,
+                wrong: wrong,
+                acc: acc,
+                pct: pct,
+                sectionBreakdown: h.sectionBreakdown || null
+            };
+        }
+
+        function renderRadarFromList(list) {
+            document.getElementById('emptyStateView').style.display = 'none';
+            document.getElementById('radarDataView').style.display = 'block';
+
+            const parsed = list.map(parseAttemptEntry);
+            const count = parsed.length;
+            const avgAcc = parsed.reduce((s, x) => s + x.acc, 0) / count;
+            const avgNorm = parsed.reduce((s, x) => s + x.norm200, 0) / count;
+            const bestPct = Math.max(...parsed.map(x => x.pct));
+
+            document.getElementById('anTestsCount').textContent = count;
+            document.getElementById('anAvgAcc').textContent = avgAcc.toFixed(1) + '%';
+            document.getElementById('anAvgScore').textContent = avgNorm.toFixed(1);
+            document.getElementById('anPercentile').textContent = bestPct.toFixed(1) + '%';
+
+            const escAn = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+            // 1. Score Progression Bars (up to last 6 attempts, oldest to newest)
+            const recent = parsed.slice(0, 6).reverse();
+            document.getElementById('trendBarsBox').innerHTML = recent.map((item, idx) => {
+                const heightPct = Math.max(12, Math.min(100, Math.round((item.norm200 / 200) * 100)));
+                const shortTitle = item.title.replace(/SSC |Tier-1 |Full |Mock |Test /gi, '').trim() || ('Test ' + (idx + 1));
+                return `
+                    <div class="t-col">
+                        <div class="t-val">${item.norm200.toFixed(0)}</div>
+                        <div class="t-bar" style="height:${heightPct}%;" title="${escAn(item.title)}: ${item.norm200.toFixed(1)} / 200"></div>
+                        <div class="t-lbl">${escAn(shortTitle)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Subject Mastery Aggregation
+            const subjectsMeta = [
+                { key: 'Reasoning', label: 'General Intelligence & Reasoning', color: 'var(--success)' },
+                { key: 'Quantitative Aptitude', label: 'Quantitative Aptitude', color: 'var(--secondary)' },
+                { key: 'English', label: 'English Comprehension', color: 'var(--primary)' },
+                { key: 'General Awareness', label: 'General Awareness (GS)', color: 'var(--warning)' }
+            ];
+
+            const agg = {};
+            subjectsMeta.forEach(s => { agg[s.key] = { right: 0, attempted: 0, total: 0 }; });
+
+            let hasRealSectionData = false;
+            parsed.forEach(p => {
+                if (p.sectionBreakdown) {
+                    Object.keys(p.sectionBreakdown).forEach(k => {
+                        if (agg[k]) {
+                            hasRealSectionData = true;
+                            agg[k].right += Number(p.sectionBreakdown[k].right) || 0;
+                            agg[k].attempted += Number(p.sectionBreakdown[k].attempted) || 0;
+                            agg[k].total += Number(p.sectionBreakdown[k].total) || 0;
+                        }
+                    });
+                }
+            });
+
+            // Fallback distribution if only legacy attempt entries exist
+            if (!hasRealSectionData) {
+                const totR = parsed.reduce((s, x) => s + x.right, 0);
+                const totA = parsed.reduce((s, x) => s + x.right + x.wrong, 0) || 10;
+                agg['Reasoning'] = { right: Math.round(totR * 0.3), attempted: Math.max(1, Math.round(totA * 0.28)) };
+                agg['Quantitative Aptitude'] = { right: Math.round(totR * 0.26), attempted: Math.max(1, Math.round(totA * 0.26)) };
+                agg['English'] = { right: Math.round(totR * 0.26), attempted: Math.max(1, Math.round(totA * 0.25)) };
+                agg['General Awareness'] = { right: Math.round(totR * 0.18), attempted: Math.max(1, Math.round(totA * 0.21)) };
+            }
+
+            let totalEvaluated = 0;
+            const strongList = [];
+            const weakList = [];
+
+            document.getElementById('subjectBarsContainer').innerHTML = subjectsMeta.map(s => {
+                const d = agg[s.key];
+                totalEvaluated += d.attempted;
+                const acc = d.attempted > 0 ? Math.min(100, Math.round((d.right / d.attempted) * 100)) : 0;
+                if (d.attempted > 0 && acc >= 75) {
+                    strongList.push({ label: s.label, acc: acc, detail: `${d.right}/${d.attempted} Correct` });
+                } else {
+                    weakList.push({ label: s.label, acc: acc, detail: d.attempted > 0 ? `${d.right}/${d.attempted} Correct` : 'Not Attempted Yet' });
+                }
+                return `
+                    <div class="skill-item">
+                        <div class="skill-head">
+                            <span>${s.label}</span>
+                            <span style="color:${s.color};">${acc}% (${d.right}/${d.attempted} Correct)</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width:${acc}%;background:${s.color};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('subjTotalSolvedLbl').textContent = totalEvaluated + ' Qs Evaluated';
+
+            document.getElementById('strongZonesBox').innerHTML = strongList.length > 0
+                ? strongList.map(z => `
+                    <div class="insight-item">
+                        <span>✓ ${z.label}</span>
+                        <span class="insight-badge" style="background:rgba(22,163,74,0.14);color:var(--success);">${z.acc}% · ${z.detail}</span>
+                    </div>
+                `).join('')
+                : `<div class="small text-muted">Complete more questions with ≥75% accuracy to unlock strong zones.</div>`;
+
+            document.getElementById('weakZonesBox').innerHTML = weakList.length > 0
+                ? weakList.map(z => `
+                    <div class="insight-item">
+                        <span>⚡ ${z.label}</span>
+                        <span class="insight-badge" style="background:rgba(220,38,38,0.14);color:var(--danger);">${z.acc}% · ${z.detail}</span>
+                    </div>
+                `).join('')
+                : `<div class="insight-item"><span>🏆 All 4 sections are above 75% accuracy! Keep pushing speed.</span></div>`;
+        }
+    </script>
+</body>
+</html>

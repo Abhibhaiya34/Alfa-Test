@@ -1,0 +1,2164 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Alfa SSC - Exam Portal</title><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><meta name="theme-color" content="#FF5722"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&amp;family=DM+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"><style>
+/* ═══════════════════════════════════════
+   DESIGN SYSTEM — Alfa SSC
+═══════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --orange:#FF5722;--orange-l:#FF7043;--orange-pale:#FFF3EE;
+  --purple:#7C3AED;--purple-pale:#F5F3FF;
+  --green:#16A34A;--green-pale:#F0FDF4;
+  --blue:#2563EB;--blue-pale:#EFF6FF;
+  --dark:#07101E;
+  --text:#0F172A;--text2:#64748B;--text3:#94A3B8;
+  --border:#E2E8F0;--bg:#F8FAFC;--white:#fff;
+  --sh:0 4px 16px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.04);
+  --sh-lg:0 16px 48px rgba(0,0,0,.16),0 4px 16px rgba(0,0,0,.08);
+  --sh-orange:0 8px 24px rgba(255,87,34,.28);
+  --sh-purple:0 8px 32px rgba(124,58,237,.36);
+  --r:20px;--r-lg:24px;
+  /* Dark mode vars (toggled via body class) */
+  --dm-bg:#0F172A;--dm-card:#1E293B;--dm-border:#334155;
+}
+
+html,body{
+  height:100%;
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+/* ═══════════════════════════════════════
+   DARK MODE
+═══════════════════════════════════════ */
+body.dark-mode{
+  --bg:#0F172A;--white:#1E293B;--border:#334155;
+  --text:#F1F5F9;--text2:#94A3B8;--text3:#64748B;
+  --sh:0 4px 16px rgba(0,0,0,.3),0 1px 4px rgba(0,0,0,.2);
+  background:var(--bg)!important;color:var(--text)!important;
+}
+body.dark-mode .auth-overlay{background:#0F172A!important}
+body.dark-mode .auth-card{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode .btn-google-white{background:#2a3a50!important;color:#f1f5f9!important;border-color:#334155!important}
+body.dark-mode .search-overlay,body.dark-mode .notif-drawer,body.dark-mode #faqOverlay,body.dark-mode #impLinksDrawer{background:#0F172A!important}
+body.dark-mode .search-hdr,body.dark-mode .notif-drawer .sticky-top{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode .sr-card{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode .notif-card{background:#1E293B!important}
+body.dark-mode .imp-link-item{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode .faq-item{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode .support-modal{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode .test-card{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode .comm-card{background:#1E293B!important}
+body.dark-mode .stat-card-inner{background:#1E293B!important}
+body.dark-mode .notif-permission-banner{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode .cat-block{background:#1E293B!important;border-color:#334155!important}
+body.dark-mode input,body.dark-mode select{background:#1E293B!important;color:#F1F5F9!important;border-color:#334155!important}
+body.dark-mode input::placeholder{color:#64748B!important}
+body.dark-mode .toggle-track{background:#334155}
+/* ═══════════════════════════════════════
+   AUTH OVERLAY
+═══════════════════════════════════════ */
+.auth-overlay{
+  position:fixed;inset:0;
+  background: linear-gradient(to bottom, rgba(15,23,42,0.2) 0%, rgba(15,23,42,0.8) 70%, var(--bg) 100%), url('background.jpg') center/cover no-repeat;
+  z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:0;
+  transition:opacity .3s,transform .3s;
+}
+body.dark-mode .auth-overlay {
+  background: linear-gradient(to bottom, rgba(15,23,42,0.4) 0%, rgba(15,23,42,0.9) 70%, #0F172A 100%), url('background.jpg') center/cover no-repeat !important;
+}
+.auth-overlay.hidden{opacity:0;pointer-events:none;transform:translateY(20px)}
+
+.auth-card{
+  background:var(--white);
+  width:100%;max-width:440px;
+  padding:32px 24px;
+  border-radius:32px 32px 0 0;
+  box-shadow:var(--sh-lg);
+  border:1px solid var(--border);
+  border-bottom:none;
+  text-align:center;position:relative;
+  max-height:85vh;overflow-y:auto;
+}
+
+.auth-input-group { position: relative; margin-bottom: 12px; width: 100%; }
+.auth-input-group i.fa-user, .auth-input-group i.fa-envelope, .auth-input-group i.fa-lock, .auth-input-group i.fa-phone-alt, .auth-input-group i.fa-birthday-cake, .auth-input-group i.fa-bullseye, .auth-input-group i.fa-shield-alt {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px;
+}
+.auth-input-group .auth-input { padding-left: 42px; margin-bottom: 0; width: 100%; }
+
+/* Login screen brand header */
+.auth-brand{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-bottom:28px;
+}
+.auth-brand-icon{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--dark);
+  display:flex;align-items:center;justify-content:center;
+}
+.auth-brand-icon svg{width:26px;height:26px}
+.auth-brand-name{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.auth-brand-name span{color:var(--orange)}
+
+.auth-hero{
+  margin-bottom:24px;
+}
+.auth-hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--orange-pale);color:var(--orange);
+  font-size:11px;font-weight:700;letter-spacing:.5px;
+  padding:5px 12px;border-radius:20px;margin-bottom:14px;
+}
+.auth-title{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--text);margin-bottom:6px;line-height:1.2}
+.auth-subtitle{font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:24px}
+
+.btn-skip{
+  position:absolute;top:16px;right:18px;
+  background:transparent;border:none;
+  font-weight:700;color:var(--text2);font-size:13px;cursor:pointer;
+  padding:4px 8px;border-radius:8px;
+  transition:background .15s;
+}
+.btn-skip:hover{background:var(--bg)}
+
+/* Google button */
+.btn-google-white{
+  background:var(--white);color:var(--text);
+  border:1.5px solid var(--border);
+  width:100%;padding:13px;border-radius:12px;
+  font-weight:700;font-size:14px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:var(--sh);cursor:pointer;transition:.2s;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-google-white:hover{border-color:var(--orange);box-shadow:var(--sh-orange)}
+
+/* Orange CTA button */
+.btn-auth-cta{
+  background:var(--orange);color:white;border:none;
+  width:100%;padding:14px;border-radius:12px;
+  font-size:14px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:var(--sh-orange);transition:opacity .15s;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-auth-cta:hover{opacity:.9}
+
+.auth-divider{
+  display:flex;align-items:center;gap:10px;
+  font-size:12px;font-weight:700;color:var(--text3);
+  margin:18px 0;
+}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.auth-input{
+  width:100%;padding:13px 16px;
+  border:1.5px solid var(--border);border-radius:12px;
+  font-size:14px;font-weight:600;color:var(--text);
+  font-family:'DM Sans',sans-serif;outline:none;
+  transition:border .15s;background:var(--bg);
+  margin-bottom:12px;
+}
+.auth-input:focus{border-color:var(--orange);background:var(--white)}
+.auth-input::placeholder{color:var(--text3);font-weight:500}
+
+.pass-wrapper{position:relative;width:100%}
+.pass-eye{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  cursor:pointer;color:var(--text3);
+}
+.auth-step{display:none;animation:fadeIn .3s}
+.auth-step.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.auth-link{font-size:13px;font-weight:600;color:var(--orange);text-decoration:none;cursor:pointer}
+.auth-back{font-size:13px;color:var(--text2);font-weight:600;cursor:pointer;text-decoration:none}
+
+/* Password rules box */
+.pw-rules{
+  background:var(--orange-pale);border:1px dashed rgba(255,87,34,.4);
+  border-radius:10px;padding:12px 14px;text-align:left;
+  font-size:12px;font-weight:600;margin-bottom:14px;
+}
+.pw-rule{margin-bottom:4px;color:var(--text2)}
+.pw-rule:last-child{margin-bottom:0}
+.pw-rule.pass{color:var(--green)}
+.pw-rule.fail{color:#EF4444}
+
+/* Profile completion card */
+.profile-field{margin-bottom:16px;text-align:left}
+.profile-label{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;display:block}
+
+/* Danger card */
+.danger-card{
+  background:var(--white);
+  width:100%;max-width:400px;
+  padding:32px 24px;
+  border-radius:var(--r-lg);
+  box-shadow:var(--sh-lg);
+  border:2px solid #EF4444;
+  text-align:center;
+}
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════ */
+.sb-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.42);
+  backdrop-filter:blur(3px);
+  z-index:400;opacity:0;pointer-events:none;
+  transition:opacity .28s;
+}
+.sb-overlay.open{opacity:1;pointer-events:all}
+
+.sidebar{
+  position:fixed;top:0;left:0;
+  width:min(88vw,320px);
+  background:var(--white);
+  border-radius:0 24px 24px 0;
+  z-index:401;
+  transform:translateX(-100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:var(--sh-lg);
+  display:flex;flex-direction:column;overflow:hidden;
+  height:100vh;height:100dvh;
+}
+.sidebar.open{transform:translateX(0)}
+
+.sb-close{
+  position:absolute;top:14px;right:14px;
+  width:30px;height:30px;border-radius:50%;
+  background:#F1F5F9;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:var(--text2);z-index:2;
+  transition:background .15s;flex-shrink:0;
+}
+.sb-close:hover{background:var(--border)}
+body.dark-mode .sb-close{background:var(--border)}
+
+.sb-body{
+  flex:1;min-height:0;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.sb-body::-webkit-scrollbar{width:3px}
+.sb-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+.sb-profile{
+  padding:24px 20px 16px;
+  background:linear-gradient(180deg,var(--bg),var(--white));
+  border-bottom:1px solid var(--border);
+}
+body.dark-mode .sb-profile{background:linear-gradient(180deg,#0F172A,#1E293B)}
+.sb-profile-row{display:flex;align-items:center;gap:12px}
+.sb-avatar-wrap{position:relative;flex-shrink:0}
+.sb-avatar{
+  width:49px;height:49px;border-radius:50%;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:white;font-weight:700;
+  font-family:'Sora',sans-serif;overflow:hidden;
+}
+.sb-avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.sb-avatar-edit{
+  position:absolute;bottom:0;right:0;
+  width:18px;height:18px;
+  background:var(--orange);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:white;
+}
+.sb-name{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--text)}
+.sb-sub{font-size:12px;color:var(--text2);margin-top:2px}
+
+.sb-section-label{
+  font-size:10px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--text3);
+  padding:14px 20px 6px;
+}
+.sb-nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 20px;cursor:pointer;
+  transition:background .12s;
+  border-left:3px solid transparent;
+  text-decoration:none;color:var(--text);
+}
+.sb-nav-item:hover{background:var(--bg)}
+.sb-nav-item.active{background:var(--orange-pale);border-left-color:var(--orange)}
+.sb-nav-item.active .ni-icon,.sb-nav-item.active .ni-label{color:var(--orange)}
+.ni-icon{font-size:16px;color:var(--text2);width:22px;text-align:center;flex-shrink:0}
+.ni-label{font-size:14px;font-weight:500;color:var(--text);flex:1;font-family:'DM Sans',sans-serif}
+.ni-chev{font-size:14px;color:var(--text3)}
+.sb-divider{height:1px;background:var(--border);margin:6px 20px}
+
+.dark-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 20px;cursor:pointer;
+}
+.toggle-track{
+  width:42px;height:23px;background:#E2E8F0;
+  border-radius:99px;position:relative;
+  transition:background .25s;cursor:pointer;flex-shrink:0;margin-left:auto;
+}
+.toggle-track.on{background:var(--orange)}
+.toggle-track::after{
+  content:'';position:absolute;top:2.5px;left:2.5px;
+  width:18px;height:18px;background:white;border-radius:50%;
+  transition:left .25s;box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+.toggle-track.on::after{left:calc(100% - 20.5px)}
+
+.sb-footer{
+  flex-shrink:0;position:relative;z-index:2;
+  padding:14px 16px;border-top:1px solid var(--border);
+  background:var(--white);
+}
+.signout-btn{
+  width:100%;background:transparent;
+  border:1.5px solid #FCA5A5;color:#EF4444;
+  border-radius:12px;padding:13px;
+  font-size:14px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .15s;font-family:'DM Sans',sans-serif;
+}
+.signout-btn:hover{background:#FEF2F2}
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+.app-header{
+  position:fixed;top:0;left:0;right:0;height:64px;
+  background:var(--white);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;z-index:150;
+}
+.header-left{display:flex;align-items:center;gap:14px}
+.hamburger{
+  display:flex;flex-direction:column;gap:5px;
+  cursor:pointer;padding:6px;border:none;background:transparent;
+}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px}
+.header-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--dark);
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-icon svg{width:22px;height:22px}
+.logo-text{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--text)}
+.logo-text span{color:var(--orange)}
+.header-actions{display:flex;align-items:center;gap:2px}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;border:none;
+  background:transparent;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;position:relative;color:var(--text);
+}
+.notif-badge{
+  position:absolute;top:6px;right:5px;
+  width:16px;height:16px;background:var(--orange);
+  border-radius:50%;border:2px solid var(--white);
+  font-size:9px;font-weight:700;color:white;
+  display:none;align-items:center;justify-content:center;
+}
+.notif-badge.show{display:flex}
+
+/* ═══════════════════════════════════════
+   MAIN
+═══════════════════════════════════════ */
+.main{padding-top:64px;padding-bottom:84px;min-height:100vh}
+
+/* ═══════════════════════════════════════
+   SECTION HEADER
+═══════════════════════════════════════ */
+.section{padding:0 16px;margin-top:24px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-title{
+  font-family:'Sora',sans-serif;font-size:17px;font-weight:700;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+}
+.sec-title::before{content:'';display:block;width:3px;height:18px;background:var(--orange);border-radius:2px}
+.sec-link{font-size:13px;font-weight:600;color:var(--blue);text-decoration:none}
+
+/* ═══════════════════════════════════════
+   WELCOME CARD
+═══════════════════════════════════════ */
+.welcome-wrap{padding:16px 16px 0}
+.welcome-card{
+  background:var(--white);border-radius:var(--r-lg);
+  padding:24px 22px 22px;box-shadow:var(--sh);
+  position:relative;overflow:hidden;
+}
+.welcome-card::before{
+  content:'';position:absolute;top:-50px;right:-50px;
+  width:180px;height:180px;
+  background:radial-gradient(circle,rgba(255,87,34,.07) 0%,transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+.greeting-line{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:8px}
+.welcome-body{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.welcome-left{flex:1;min-width:0}
+.headline{font-family:'Sora',sans-serif;font-size:24px;font-weight:800;line-height:1.2;color:var(--text)}
+.headline em{color:var(--orange);font-style:normal}
+.welcome-meta{display:flex;align-items:center;gap:10px;margin-top:14px;margin-bottom:14px;flex-wrap:wrap}
+.day-badge{background:var(--orange-pale);color:var(--orange);font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.exam-tag{font-size:13px;font-weight:600;color:var(--text2)}
+.welcome-cta{
+  background:var(--orange);color:white;border:none;
+  border-radius:99px;padding:11px 20px;
+  font-size:13px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  box-shadow:var(--sh-orange);text-decoration:none;
+  font-family:'DM Sans',sans-serif;transition:opacity .15s;
+}
+.welcome-cta:hover{opacity:.9;color:white}
+.target-illo{width:88px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+/* ═══════════════════════════════════════
+   COMMUNITY / SOCIAL CARDS
+═══════════════════════════════════════ */
+.community-scroll{
+  display:flex;gap:12px;overflow-x:auto;
+  padding:2px 16px 8px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.community-scroll::-webkit-scrollbar{display:none}
+.comm-card{
+  flex-shrink:0;width:158px;
+  background:var(--white);border-radius:var(--r);
+  padding:16px 16px 14px;box-shadow:var(--sh);
+  display:flex;flex-direction:column;
+  transition:transform .18s,box-shadow .18s;
+  text-decoration:none;color:var(--text);
+}
+.comm-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.comm-icon-wrap{
+  width:52px;height:52px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:10px;flex-shrink:0;font-size:24px;
+}
+.comm-card h4{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;line-height:1.3}
+.comm-card p{font-size:11px;color:var(--text2);margin-bottom:12px;flex:1;line-height:1.45}
+.comm-btn{
+  width:100%;border:none;border-radius:9px;padding:9px;
+  font-size:11.5px;font-weight:700;cursor:pointer;color:white;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:opacity .15s;font-family:'DM Sans',sans-serif;
+}
+.comm-btn:hover{opacity:.88}
+.comm-tg .comm-icon-wrap{background:linear-gradient(135deg,#d6eeff,#b8dbf7)}
+.comm-tg .comm-btn{background:linear-gradient(135deg,#0088CC,#0099E6)}
+.comm-yt .comm-icon-wrap{background:linear-gradient(135deg,#ffe5e5,#ffd0d0)}
+.comm-yt .comm-btn{background:linear-gradient(135deg,#FF0000,#CC0000)}
+.comm-ig .comm-icon-wrap{background:linear-gradient(135deg,#FFF0E0,#FFD6EE)}
+.comm-ig .comm-btn{background:linear-gradient(90deg,#F58529,#DD2A7B,#8134AF)}
+.comm-wa .comm-icon-wrap{background:linear-gradient(135deg,#d8f5e5,#b8f0d4)}
+.comm-wa .comm-btn{background:linear-gradient(135deg,#25D366,#128C7E)}
+.comm-grp .comm-icon-wrap{background:linear-gradient(135deg,#d6eeff,#b8dbf7)}
+.comm-grp .comm-btn{background:linear-gradient(135deg,#0088CC,#0099E6)}
+/* ═══════════════════════════════════════
+   CATEGORY BLOCK
+═══════════════════════════════════════ */
+.cat-block{
+  background:var(--white);border-radius:var(--r);
+  padding:20px;box-shadow:var(--sh);
+  display:flex;align-items:center;gap:16px;
+  text-decoration:none;color:var(--text);
+  transition:transform .15s;border:1px solid var(--border);
+}
+.cat-block:hover{transform:translateY(-1px)}
+.cat-block-icon{
+  width:60px;height:60px;
+  background:var(--blue-pale);color:var(--blue);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:26px;flex-shrink:0;
+}
+.cat-block-name{font-family:'Sora',sans-serif;font-size:16px;font-weight:800;color:var(--text);margin-bottom:3px}
+.cat-block-sub{font-size:12px;color:var(--text2)}
+
+/* ═══════════════════════════════════════
+   RECOMMENDED TEST CARDS
+═══════════════════════════════════════ */
+.test-card{
+  background:var(--white);
+  margin:0 0 14px 0;
+  border-radius:var(--r);
+  padding:20px;box-shadow:var(--sh);
+  position:relative;border:1px solid var(--border);
+  transition:transform .15s;
+  text-decoration:none;display:block;color:inherit;
+}
+.test-card:hover{transform:translateY(-2px)}
+.test-header{display:flex;gap:14px;margin-bottom:14px}
+.test-logo{
+  width:48px;height:48px;border-radius:12px;
+  background:var(--orange-pale);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--orange);font-size:20px;flex-shrink:0;
+}
+.test-info h4{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;margin:0 0 5px;color:var(--text)}
+.test-meta{font-size:12px;color:var(--text2);display:flex;gap:12px;flex-wrap:wrap}
+.test-meta span i{margin-right:4px;color:var(--blue)}
+.tag-free{
+  background:var(--green-pale);color:var(--green);
+  padding:3px 9px;border-radius:4px;
+  font-size:10px;font-weight:700;
+  display:inline-block;margin-top:6px;letter-spacing:.3px;
+}
+.card-footer-custom{
+  border-top:1px dashed var(--border);
+  padding-top:14px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.users-count{font-size:12px;color:var(--text2)}
+.btn-attempt{
+  background:var(--orange-pale);color:var(--orange);
+  border:none;padding:8px 18px;border-radius:20px;
+  font-size:13px;font-weight:700;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+}
+
+/* ═══════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════ */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;height:72px;
+  background:var(--white);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  z-index:150;padding:0 8px;
+}
+.bnav-item{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;flex:1;padding:6px 4px;border:none;background:transparent;
+  text-decoration:none;color:var(--text3);
+}
+.bnav-icon{font-size:20px;color:var(--text3)}
+.bnav-label{font-size:10px;font-weight:600;color:var(--text3)}
+.bnav-item.active .bnav-icon,.bnav-item.active .bnav-label{color:var(--orange)}
+
+/* Center FAB */
+.bnav-fab{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--orange);border:none;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;cursor:pointer;
+  box-shadow:var(--sh-orange);gap:1px;margin-top:-16px;
+  text-decoration:none;
+}
+.bnav-fab-icon{font-size:20px;color:white}
+.bnav-fab-label{font-size:9px;font-weight:700;color:white}
+
+/* ═══════════════════════════════════════
+   SEARCH OVERLAY
+═══════════════════════════════════════ */
+.search-overlay{
+  position:fixed;inset:0;
+  background:var(--bg);z-index:4000;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s;
+}
+.search-overlay.show{opacity:1;pointer-events:auto}
+.search-hdr{
+  padding:14px 20px;display:flex;align-items:center;gap:14px;
+  background:var(--white);border-bottom:1px solid var(--border);
+}
+.search-input-field{
+  flex:1;border:none;font-size:16px;font-weight:600;color:var(--text);
+  outline:none;background:transparent;font-family:'DM Sans',sans-serif;
+}
+.search-input-field::placeholder{color:var(--text3);font-weight:500}
+.search-back-btn{background:none;border:none;cursor:pointer;color:var(--text);font-size:18px}
+.search-results{flex:1;overflow-y:auto;padding:16px}
+.sr-card{
+  background:var(--white);border-radius:12px;padding:15px;
+  margin-bottom:12px;box-shadow:var(--sh);
+  display:flex;align-items:center;gap:14px;
+  text-decoration:none;border:1px solid var(--border);cursor:pointer;
+}
+.sr-card:active{transform:scale(.98)}
+.sr-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sr-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px}
+.sr-meta{font-size:12px;color:var(--text2)}
+.sr-series{border-left:4px solid var(--blue)}
+.sr-series .sr-icon{background:var(--blue);color:white}
+.sr-test .sr-icon{background:var(--orange-pale);color:var(--orange)}
+.search-empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.search-empty i{font-size:40px;margin-bottom:14px;display:block;opacity:.3}
+.search-empty h5{font-size:16px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.search-empty p{font-size:13px}
+
+/* ═══════════════════════════════════════
+   NOTIFICATION DRAWER
+═══════════════════════════════════════ */
+.notif-drawer{
+  position:fixed;top:0;right:0;width:100%;max-width:400px;height:100vh;
+  background:var(--bg);z-index:3000;overflow-y:auto;
+  box-shadow:-4px 0 20px rgba(0,0,0,.12);
+  transform-origin:top right;
+  transform:scale(0);opacity:0;
+  transition:transform .35s cubic-bezier(.175,.885,.32,1.2),opacity .3s;
+}
+.notif-drawer.show{transform:scale(1);opacity:1}
+.notif-card{
+  background:var(--white);border-radius:12px;padding:16px;
+  margin-bottom:14px;box-shadow:var(--sh);
+  border-left:4px solid var(--orange);
+}
+.notif-date{font-size:11px;color:var(--text3);font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.notif-title{font-size:15px;font-weight:800;color:var(--text);margin-bottom:5px}
+.notif-desc{font-size:13px;color:var(--text2);line-height:1.5;margin:0}
+.notif-empty{text-align:center;padding:60px 20px;color:var(--text3)}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast-msg{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  background:var(--dark);color:white;padding:10px 20px;
+  border-radius:30px;font-size:13px;font-weight:600;
+  opacity:0;transition:opacity .3s;pointer-events:none;z-index:9000;white-space:nowrap;
+}
+.toast-msg.show{opacity:1}
+
+/* ═══════════════════════════════════════
+   SUPPORT MODAL
+═══════════════════════════════════════ */
+.support-modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);
+  z-index:5000;display:none;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .3s;padding:20px;
+}
+.support-modal-overlay.show{display:flex;opacity:1}
+.support-modal{
+  background:var(--white);width:100%;max-width:360px;
+  border-radius:var(--r-lg);padding:28px 20px;text-align:center;
+  box-shadow:var(--sh-lg);border:1px solid var(--border);
+  transform:translateY(20px);transition:transform .3s;
+}
+.support-modal.show{transform:translateY(0)}
+
+/* ═══════════════════════════════════════
+   IMPORTANT LINKS DRAWER
+═══════════════════════════════════════ */
+.imp-link-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 16px;margin-bottom:12px;
+  cursor:pointer;transition:transform .15s;
+}
+.imp-link-item:active{transform:scale(.97)}
+.imp-link-left{display:flex;align-items:center;gap:12px}
+.imp-link-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.imp-link-name{font-weight:700;font-size:14px;color:var(--text)}
+.imp-link-url{font-size:11px;color:var(--text2);margin-top:2px}
+.imp-copy-btn{
+  background:var(--orange-pale);color:var(--orange);border:none;
+  border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;
+}
+
+/* ═══════════════════════════════════════
+   FAQ DRAWER
+═══════════════════════════════════════ */
+.faq-item{
+  background:var(--white);border-radius:12px;
+  padding:16px;margin-bottom:12px;border:1px solid var(--border);
+}
+.faq-item h6{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px}
+.faq-item p{font-size:13px;color:var(--text2);line-height:1.5;margin:0}
+
+/* ═══════════════════════════════════════
+   COMING SOON SCREEN
+═══════════════════════════════════════ */
+.coming-soon-screen{
+  position:fixed;inset:0;background:var(--bg);
+  z-index:3500;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:32px 24px;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.coming-soon-screen.show{opacity:1;pointer-events:all}
+.cs-icon{
+  width:88px;height:88px;
+  background:linear-gradient(135deg,var(--orange-pale),#FFE0D6);
+  border-radius:28px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;margin-bottom:24px;
+}
+.cs-title{font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--text);margin-bottom:8px}
+.cs-sub{font-size:14px;color:var(--text2);line-height:1.6;max-width:280px;margin-bottom:28px}
+.cs-back{
+  background:var(--orange);color:white;border:none;
+  border-radius:99px;padding:13px 28px;
+  font-size:14px;font-weight:700;cursor:pointer;
+  box-shadow:var(--sh-orange);font-family:'DM Sans',sans-serif;
+}
+
+/* ═══════════════════════════════════════
+   ROLE BADGE & ROLE CARD
+═══════════════════════════════════════ */
+.role-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:20px;
+  font-size:11px;font-weight:700;margin-top:4px;
+}
+.rb-normal{background:#F1F5F9;color:#64748B}
+.rb-premium{background:linear-gradient(90deg,#F59E0B,#D97706);color:white}
+body.dark-mode .rb-normal{background:#334155;color:#94A3B8}
+.role-card{margin:12px 16px 0;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;min-height:80px;cursor:pointer}
+.rc-upgrade,.rc-premium{background:linear-gradient(135deg,#1a1a2e,#16213e)}
+.rc-icon{font-size:24px;flex-shrink:0}
+.rc-body{flex:1;min-width:0}
+.rc-title{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;color:#F59E0B}
+.rc-desc{font-size:11px;line-height:1.5;color:rgba(255,255,255,.55)}
+.rc-chev-light{font-size:18px;color:rgba(255,255,255,.25);margin-left:auto;flex-shrink:0}
+
+/* ═══════════════════════════════════════
+   CONTINUE LEARNING CARD
+═══════════════════════════════════════ */
+.cont-empty{
+  background:var(--white);border-radius:var(--r-lg);
+  padding:24px 20px;text-align:center;
+  border:1.5px dashed var(--border);
+}
+.cont-empty-icon{font-size:36px;margin-bottom:10px}
+.cont-empty h5{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px}
+.cont-empty p{font-size:13px;color:var(--text2)}
+
+/* ═══════════════════════════════════════
+   OUR CREATIONS
+═══════════════════════════════════════ */
+.creations-section{
+  background:var(--dark);border-radius:var(--r-lg);
+  margin:20px 16px;overflow:hidden;position:relative;
+}
+.creations-section::after{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:260px;height:260px;
+  background:radial-gradient(circle,rgba(255,87,34,.12) 0%,transparent 65%);
+  border-radius:50%;pointer-events:none;
+}
+.creations-inner{display:flex;flex-direction:column;position:relative;z-index:1}
+.creations-left{padding:24px 22px 20px;display:flex;flex-direction:column}
+.eyebrow{
+  font-size:10px;font-weight:700;letter-spacing:2px;
+  color:var(--orange);text-transform:uppercase;
+  margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+.eyebrow::after{content:'';width:16px;height:1px;background:rgba(255,87,34,.4)}
+.cre-headline{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:white;line-height:1.2;margin-bottom:8px}
+.cre-headline em{color:var(--orange);font-style:normal}
+.cre-desc{font-size:11.5px;color:rgba(255,255,255,.45);line-height:1.65;margin-bottom:18px}
+.explore-btn{
+  background:var(--orange);color:white;border:none;
+  border-radius:99px;padding:12px 20px;
+  font-size:13px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  box-shadow:var(--sh-orange);align-self:flex-start;
+  font-family:'DM Sans',sans-serif;transition:opacity .15s;text-decoration:none;
+}
+.explore-btn:hover{opacity:.9;color:white}
+/* Netflix-style book carousel */
+.books-scroll{
+  display:flex;overflow-x:auto;
+  scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  padding:0 16px 20px;gap:12px;
+}
+.books-scroll::-webkit-scrollbar{display:none}
+.book-card{
+  flex-shrink:0;width:calc(100vw - 80px);max-width:200px;
+  display:flex;flex-direction:column;gap:8px;
+  scroll-snap-align:center;scroll-snap-stop:always;
+}
+.book-badge{
+  font-size:8px;font-weight:700;letter-spacing:.7px;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px;align-self:flex-start;
+}
+.bb-best{background:var(--orange);color:white}
+.bb-latest{background:var(--purple);color:white}
+.bb-coming{background:rgba(255,255,255,.12);color:rgba(255,255,255,.55)}
+.book-cover{
+  width:100%;
+  aspect-ratio:210/297;
+  border-radius:10px;overflow:hidden;
+  box-shadow:0 14px 36px rgba(0,0,0,.55);
+}
+.book-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.bk-next{
+  width:100%;height:100%;
+  background:linear-gradient(165deg,#090f1a,#111827);
+  border:1px dashed rgba(255,255,255,.08);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:14px;text-align:center;gap:8px;
+}
+.bk-next-icon{font-size:22px;opacity:.4}
+.bk-next-title{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:rgba(255,255,255,.3);line-height:1.2}
+.bk-next-sub{font-size:9px;color:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:1px}
+.book-name{font-size:12px;font-weight:700;color:white}
+.book-sub{font-size:10px;color:rgba(255,255,255,.45)}
+.book-btn{
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+  color:rgba(255,255,255,.82);border-radius:8px;padding:9px;
+  font-size:11px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  width:100%;transition:background .15s;font-family:'DM Sans',sans-serif;
+  text-decoration:none;
+}
+.book-btn:hover{background:rgba(255,255,255,.15)}
+.cdots{display:flex;justify-content:center;gap:6px;padding-bottom:20px;margin-top:4px}
+.cdot{
+  width:6px;height:6px;border-radius:99px;
+  background:rgba(255,255,255,.22);cursor:pointer;
+  transition:width .25s,background .25s;border:none;padding:0;
+}
+.cdot.on{background:var(--orange);width:18px}
+
+/* ═══════════════════════════════════════
+   BOOK DETAIL MODAL
+═══════════════════════════════════════ */
+.book-detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:6000;display:none;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s}
+.book-detail-overlay.show{opacity:1}
+.bd-inner{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);-webkit-overflow-scrolling:touch}
+.bd-inner.show{transform:translateY(0)}
+.bd-header{background:#07101E;padding:20px 20px 0;position:sticky;top:0;z-index:2}
+.bd-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bd-close{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.bd-badge{font-size:11px;font-weight:700;color:#FF5722;letter-spacing:.3px}
+.bd-title{font-family:'Sora',sans-serif;font-size:24px;font-weight:800;color:white;margin-bottom:6px}
+.bd-tagline{font-size:13px;color:rgba(255,255,255,.5);line-height:1.5;padding-bottom:20px}
+.bd-cover-row{display:flex;gap:16px;padding:20px;background:#07101E;align-items:flex-start}
+.bd-cover-wrap{width:110px;flex-shrink:0;aspect-ratio:210/297;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.bd-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.bd-body{padding:20px}
+.bd-section-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.bd-section-title::before{content:'';width:3px;height:16px;background:#FF5722;border-radius:2px;display:block}
+.bd-desc{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:20px}
+.bd-desc p{margin-bottom:10px}
+.bd-desc p:last-child{margin-bottom:0}
+.bd-cta{width:100%;background:#FF5722;color:white;border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(255,87,34,.28);font-family:'DM Sans',sans-serif;margin-top:4px}
+body.dark-mode .bd-inner{background:#0F172A}
+body.dark-mode .bd-body .bd-desc{color:#94A3B8}
+
+/* ═══════════════════════════════════════
+   RECOMMENDED CARDS (rec-card style)
+═══════════════════════════════════════ */
+.rec-scroll{
+  display:flex;gap:12px;overflow-x:auto;
+  padding:2px 16px 4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.rec-scroll::-webkit-scrollbar{display:none}
+.rec-card{
+  flex-shrink:0;width:210px;
+  background:var(--white);border-radius:var(--r);
+  padding:18px;box-shadow:var(--sh);
+  cursor:pointer;transition:transform .15s;
+}
+.rec-card:hover{transform:translateY(-2px)}
+body.dark-mode .rec-card{background:#1E293B!important}
+.rec-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.rc-or .rec-icon{background:var(--orange-pale)}
+.rc-bl .rec-icon{background:var(--blue-pale)}
+.rc-pu .rec-icon{background:var(--purple-pale)}
+.rec-tag{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.rec-card h4{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:12px}
+.rec-pills{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.rpill{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;background:#F1F5F9;color:var(--text2)}
+body.dark-mode .rpill{background:#334155!important}
+.rec-cta{
+  width:100%;border:none;border-radius:10px;padding:11px;
+  font-size:13px;font-weight:700;cursor:pointer;color:white;
+  transition:opacity .15s;font-family:'DM Sans',sans-serif;
+}
+.rec-cta:hover{opacity:.88}
+.rc-or .rec-cta{background:var(--orange)}
+.rc-bl .rec-cta{background:var(--blue)}
+.rc-pu .rec-cta{background:var(--purple)}
+
+/* ═══════════════════════════════════════
+   SUPPORT FAB — Agent Avatar
+═══════════════════════════════════════ */
+.support-fab{
+  position:fixed;bottom:90px;right:16px;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(145deg,#FF6D3F,#FF5722 60%,#E64A19);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  z-index:140;overflow:hidden;padding:0;
+  box-shadow:0 4px 12px rgba(255,87,34,.28),0 1px 4px rgba(0,0,0,.1);
+  animation:agentFloat 3s ease-in-out infinite;
+  transition:transform .18s,box-shadow .18s;
+  will-change:transform;
+  text-decoration:none;
+}
+.support-fab:hover{animation:none;transform:scale(1.08);box-shadow:0 6px 18px rgba(255,87,34,.36)}
+.support-fab:active{transform:scale(.97)}
+@keyframes agentFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.help-bubble{
+  position:fixed;bottom:152px;right:16px;
+  background:#1E293B;color:#F8FAFC;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;
+  line-height:1;padding:7px 12px;border-radius:99px;
+  white-space:nowrap;z-index:141;pointer-events:all;cursor:pointer;
+  opacity:0;transform:translateY(4px);
+  transition:opacity .25s,transform .25s;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
+.help-bubble.visible{opacity:1;transform:translateY(0)}
+.help-bubble::after{
+  content:'';position:absolute;bottom:-5px;right:19px;
+  width:10px;height:10px;background:#1E293B;
+  transform:rotate(45deg);border-radius:1px;
+}
+@media(min-width:768px){
+  .support-fab{width:48px;height:48px;bottom:24px;right:24px}
+  .help-bubble{bottom:80px;right:24px}
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media(min-width:600px){
+  .welcome-wrap,.section{padding-left:20px;padding-right:20px}
+  .community-scroll{padding-left:20px;padding-right:20px}
+}
+@media(min-width:900px){
+  .welcome-wrap{padding:24px 32px 0;max-width:960px;margin:0 auto}
+  .section{padding:0 32px;max-width:960px;margin-left:auto;margin-right:auto}
+  .community-scroll{display:grid;grid-template-columns:repeat(5,1fr);overflow:visible;padding:0 32px;gap:16px;max-width:960px;margin-left:auto;margin-right:auto}
+  .comm-card{width:auto}
+  .rec-scroll{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;padding:0 32px;gap:16px;max-width:960px;margin-left:auto;margin-right:auto}
+  .rec-card{width:auto;flex-shrink:unset}
+  .creations-section{margin:20px 32px;max-width:960px;margin-left:auto;margin-right:auto}
+  .creations-inner{flex-direction:row;align-items:stretch}
+  .creations-left{width:200px;padding:32px 0 32px 28px;justify-content:center}
+  .books-scroll{overflow:visible;display:grid;grid-template-columns:repeat(3,1fr);padding:28px 28px 28px 16px;gap:14px;scroll-snap-type:none;flex:1}
+  .book-card{width:auto;scroll-snap-align:unset;max-width:none}
+  .cdots{display:none}
+}
+
+/* animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.welcome-wrap,.section{animation:fadeUp .35s ease both}
+</style></head><body class="dark-mode">
+<div id="premiumAuthScreen" class="auth-overlay">
+    <div style="text-align:left; color:white; margin-bottom:20px; width:100%; max-width:440px; padding:0 24px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:28px;">
+            <div style="width:44px; height:44px; border-radius:50%; background:var(--dark); display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                <img src="logo.png" alt="Alfa SSC" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'">
+            </div>
+            <span style="font-family:'Sora',sans-serif; font-size:22px; font-weight:700;">Alfa<span style="color:#FF5722;">SSC</span></span>
+        </div>
+
+        <div id="authHeadLogin">
+            <h1 style="font-family:'Sora',sans-serif; font-size:32px; font-weight:800; line-height:1.2; margin-bottom:6px;">Welcome <span style="color:#FF5722;">Back!</span></h1>
+            <p style="font-size:14px; color:rgba(255,255,255,0.8);">Continue your preparation</p>
+        </div>
+    </div>
+
+    <div class="auth-card">
+        <button class="btn-skip" onclick="skipLogin()" style="top:16px; right:16px; z-index: 10;">Skip</button>
+
+        <div id="viewLogin">
+            <div class="auth-input-group">
+                <i class="far fa-envelope"></i>
+                <input type="email" id="loginEmail" class="auth-input" placeholder="Email Address">
+            </div>
+            <div class="auth-input-group pass-wrapper" style="margin-bottom:8px;">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="loginPass" class="auth-input" placeholder="Password">
+                <i class="fas fa-eye pass-eye" onclick="togglePassword('loginPass', this)" style="left:auto; right:14px;"></i>
+            </div>
+            <div style="text-align:right; margin-bottom:24px;">
+                <a onclick="triggerForgotPasswordFromLogin()" style="color:#FF5722; font-size:12px; font-weight:700; cursor:pointer;">Forgot Password?</a>
+            </div>
+            
+            <button class="btn-auth-cta" onclick="processDirectLogin()">Login</button>
+            
+            <div class="auth-divider">OR</div>
+            <button class="btn-google-white" onclick="loginWithGoogle()" style="margin-bottom:24px;">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:20px;">
+                Continue with Google
+            </button>
+            
+            <div id="authSwitchLine" style="font-size:13px; color:var(--text2); font-weight:600;">
+                Don't have an account? <a onclick="toggleAuthView('signup')" style="color:#FF5722; cursor:pointer;">Sign Up</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<header class="app-header">
+    <div class="header-left">
+        <button class="hamburger" onclick="openSidebar()">
+            <span></span><span></span><span></span>
+        </button>
+        <a class="header-logo" href="#">
+            <div class="logo-icon"><img src="logo.png" alt="Alfa SSC" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" onerror="this.style.display='none';this.parentElement.innerHTML='&lt;svg viewBox=\'0 0 24 24\' fill=\'none\'&gt;&lt;path d=\'M12 2L3 7l9 5 9-5-9-5z\' fill=\'#FF5722\'/&gt;&lt;path d=\'M3 12l9 5 9-5\' stroke=\'#fff\' stroke-width=\'1.5\' stroke-linecap=\'round\'/&gt;&lt;/svg&gt;'"></div>
+            <span class="logo-text">Alfa<span>SSC</span></span>
+        </a>
+    </div>
+    <div class="header-actions">
+        <button class="icon-btn" onclick="openSearch()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+        </button>
+        <button class="icon-btn" onclick="openNotifications()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span class="notif-badge show" id="headerNotifBadge">3</span>
+        </button>
+    </div>
+</header>
+
+<main class="main">
+
+    <div class="welcome-wrap">
+        <div class="welcome-card">
+            <div class="greeting-line" id="greetingLine">Good Evening, Aspirant 👋</div>
+            <div class="welcome-body">
+                <div class="welcome-left">
+                    <div class="headline" id="headlineMotivation">Every Question Solved is a Step Closer to <em>Your Dream.</em></div>
+                    <div class="welcome-meta">
+                        <span class="day-badge">🎯 SSC Aspirant</span>
+                        <span class="exam-tag" id="examTagLine">CGL · CHSL · MTS</span>
+                    </div>
+                    <a href="tests.html" class="welcome-cta">Get Started <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="target-illo">
+                    <svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" width="88" height="106">
+                        <rect x="0" y="92" width="28" height="28" rx="4" fill="#F1F5F9"></rect>
+                        <rect x="30" y="72" width="28" height="48" rx="4" fill="#E2E8F0"></rect>
+                        <rect x="62" y="52" width="28" height="68" rx="4" fill="#CBD5E1"></rect>
+                        <circle cx="50" cy="36" r="30" fill="#1E3A5F"></circle>
+                        <circle cx="50" cy="36" r="22" fill="#2D5A8E"></circle>
+                        <circle cx="50" cy="36" r="14" fill="#1E3A5F"></circle>
+                        <circle cx="50" cy="36" r="6" fill="#FF5722"></circle>
+                        <line x1="72" y1="14" x2="51" y2="35" stroke="#FF5722" stroke-width="2.5" stroke-linecap="round"></line>
+                        <polygon points="75,7 82,20 69,16" fill="#FF5722"></polygon>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" style="margin-top:20px;">
+        <div class="sec-hdr">
+            <div class="sec-title">Join The Alfa Community</div>
+        </div>
+        <p style="font-size:13px;color:var(--text2);margin-top:-8px;margin-bottom:14px;">Stay connected across all our platforms.</p>
+    </div>
+    <div class="community-scroll">
+        <a href="https://t.me/borderland_official" target="_blank" class="comm-card comm-tg" style="text-decoration:none;">
+            <div class="comm-icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" fill="#0088CC"></path>
+                    <path d="M17.707 7.293l-2.12 10.007c-.16.707-.577.882-1.168.548l-3.237-2.385-1.563 1.503c-.172.172-.316.316-.648.316l.232-3.294 5.994-5.415c.26-.232-.057-.36-.403-.128L7.49 13.59l-3.17-.99c-.688-.215-.703-.688.144-.99l12.374-4.773c.574-.208 1.074.128.869.446z" fill="white"></path>
+                </svg>
+            </div>
+            <h4>Telegram Channel</h4>
+            <p>Daily updates &amp; exam alerts</p>
+            <button class="comm-btn">Join Now →</button>
+        </a>
+        
+        <a href="https://youtube.com/@borderlandssc" target="_blank" class="comm-card comm-yt" style="text-decoration:none;">
+            <div class="comm-icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="#FF0000"></path>
+                    <polygon points="9.75,15.02 15.5,12 9.75,8.98 9.75,15.02" fill="white"></polygon>
+                </svg>
+            </div>
+            <h4>YouTube</h4>
+            <p>Free classes &amp; strategy sessions</p>
+            <button class="comm-btn">▶ Watch Now</button>
+        </a>
+        
+        <a href="https://www.instagram.com/borderlandssc" target="_blank" class="comm-card comm-ig" style="text-decoration:none;">
+            <div class="comm-icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                    <defs><linearGradient id="ig2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F58529"></stop><stop offset="50%" stop-color="#DD2A7B"></stop><stop offset="100%" stop-color="#8134AF"></stop></linearGradient></defs>
+                    <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ig2)"></rect>
+                    <rect x="6.5" y="6.5" width="11" height="11" rx="3" stroke="white" stroke-width="1.6" fill="none"></rect>
+                    <circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.6" fill="none"></circle>
+                    <circle cx="17.2" cy="6.8" r="1.1" fill="white"></circle>
+                </svg>
+            </div>
+            <h4>Instagram</h4>
+            <p>Motivation &amp; strategy reels</p>
+            <button class="comm-btn">✦ Follow</button>
+        </a>
+        
+        <a href="https://whatsapp.com/channel/0029Vb7MxR79MF91DUTRWx0w" target="_blank" class="comm-card comm-wa" style="text-decoration:none;">
+            <div class="comm-icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.979-1.402A9.955 9.955 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2z" fill="#25D366"></path>
+                    <path d="M16.5 13.5c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.51.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.19-.24-.57-.49-.49-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.09 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"></path>
+                </svg>
+            </div>
+            <h4>WhatsApp Community</h4>
+            <p>Important notifications &amp; updates</p>
+            <button class="comm-btn">💬 Join Group</button>
+        </a>
+        
+        <a href="https://t.me/BorderlandSSC_discussion" target="_blank" class="comm-card comm-tg" style="text-decoration:none;">
+            <div class="comm-icon-wrap" style="position:relative;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z" fill="#0088CC"></path>
+                    <path d="M17.707 7.293l-2.12 10.007c-.16.707-.577.882-1.168.548l-3.237-2.385-1.563 1.503c-.172.172-.316.316-.648.316l.232-3.294 5.994-5.415c.26-.232-.057-.36-.403-.128L7.49 13.59l-3.17-.99c-.688-.215-.703-.688.144-.99l12.374-4.773c.574-.208 1.074.128.869.446z" fill="white"></path>
+                </svg>
+                <span style="position:absolute;bottom:-4px;right:-4px;width:16px;height:16px;background:#25D366;border-radius:50%;border:2px solid var(--white);display:flex;align-items:center;justify-content:center;font-size:8px;">💬</span>
+            </div>
+            <h4>Discussion Group</h4>
+            <p>Chat with fellow aspirants</p>
+            <button class="comm-btn">Join Group →</button>
+        </a>
+    </div>
+
+    <div class="section">
+        <div class="sec-hdr">
+            <div class="sec-title">Continue Learning</div>
+            <a href="history.html" class="sec-link">View All</a>
+        </div>
+        <div id="continueLearningContainer"><div style="padding:0 16px;"><div class="cont-empty"><div class="cont-empty-icon">📖</div><h5>No tests in progress</h5><p>Start a mock test — it will appear here when you pause midway.</p></div></div></div>
+    </div>
+
+    <div class="creations-section">
+        <div class="creations-inner">
+            <div class="creations-left">
+                <div class="eyebrow">Our Creations</div>
+                <div class="cre-headline">Knowledge We Create, Selections You <em>Achieve.</em></div>
+                <div class="cre-desc">Books crafted with latest patterns, exam trends &amp; 100% exam-oriented content.</div>
+                <a href="tests.html?folder=books" class="explore-btn">Explore All Books →</a>
+            </div>
+            <div class="books-scroll" id="booksCarousel">
+                <div class="book-card">
+                    <span class="book-badge bb-best">Bestseller</span>
+                    <div class="book-cover">
+                        <img src="lastmile.jpg" alt="Last Mile">
+                    </div>
+                    <div class="book-name">LAST MILE</div>
+                    <div class="book-sub">English | 5500+ PYQs</div>
+                    <a href="javascript:void(0)" onclick="openBookDetail('lastmile')" class="book-btn">🔗 View Details</a>
+                </div>
+                
+                <div class="book-card">
+                    <span class="book-badge bb-latest">Latest Launch</span>
+                    <div class="book-cover">
+                        <img src="Warbook.jpg" alt="The War Book">
+                    </div>
+                    <div class="book-name">THE WAR BOOK</div>
+                    <div class="book-sub">GS | 5500+ PYQs</div>
+                    <a href="javascript:void(0)" onclick="openBookDetail('warbook')" class="book-btn">🔗 View Details</a>
+                </div>
+                
+                <div class="book-card">
+                    <span class="book-badge bb-coming">Coming Soon</span>
+                    <div class="book-cover">
+                        <div class="bk-next">
+                            <div class="bk-next-icon">🛡️</div>
+                            <div class="bk-next-title">NEXT<br>CREATION</div>
+                            <div class="bk-next-sub">Stay Tuned!</div>
+                        </div>
+                    </div>
+                    <div class="book-name" style="color:rgba(255,255,255,.4)">NEXT CREATION</div>
+                    <div class="book-sub">Coming Soon</div>
+                    <a href="javascript:void(0)" onclick="showToast('You will be notified when Next Creation launches! 🔔')" class="book-btn">🔔 Notify Me</a>
+                </div>
+            </div>
+        </div>
+        <div class="cdots" id="bookDots"><button class="cdot on"></button><button class="cdot"></button><button class="cdot"></button></div>
+    </div>
+
+    <div class="section" id="test-series">
+        <div class="sec-hdr">
+            <div class="sec-title">Recommended for You</div>
+            <a href="tests.html" class="sec-link">View All</a>
+        </div>
+    </div>
+    <div class="rec-scroll" id="recommendedContainer">
+        <div class="rec-card rc-or" onclick="routeToCategory('test1.html?id=ssc_chsl_t1_fresh_full_1')">
+            <div class="rec-icon">📝</div>
+            <div class="rec-tag">MOCK TEST</div>
+            <h4>SSC CHSL Tier-1 Full Mock Test 1</h4>
+            <div class="rec-pills"><span class="rpill">40 Qs</span><span class="rpill">30 Min</span></div>
+            <button class="rec-cta">Start Test</button>
+        </div>
+        <div class="rec-card rc-bl" onclick="routeToCategory('test1.html?id=ssc_cgl_t1_fresh_full_1')">
+            <div class="rec-icon">📚</div>
+            <div class="rec-tag">PYQ SERIES</div>
+            <h4>SSC CGL Tier-1 Full Mock Test 1</h4>
+            <div class="rec-pills"><span class="rpill">40 Qs</span><span class="rpill">30 Min</span></div>
+            <button class="rec-cta">Attempt Now</button>
+        </div>
+        <div class="rec-card rc-pu" onclick="routeToCategory('test1.html?id=ssc_cpo_t1_fresh_full_1')">
+            <div class="rec-icon">🏛️</div>
+            <div class="rec-tag">FULL MOCK</div>
+            <h4>SSC CPO Tier-1 Full Mock Test 1</h4>
+            <div class="rec-pills"><span class="rpill">60 Qs</span><span class="rpill">45 Min</span></div>
+            <button class="rec-cta">Start Now</button>
+        </div>
+        <div class="rec-card rc-or" onclick="routeToCategory('test1.html?id=mission_merit_t2_full')">
+            <div class="rec-icon">🎯</div>
+            <div class="rec-tag">FULL MOCK</div>
+            <h4>Mission Merit: Full Mock - Test 02</h4>
+            <div class="rec-pills"><span class="rpill">48 Qs</span><span class="rpill">35 Min</span></div>
+            <button class="rec-cta">Begin Now</button>
+        </div>
+        <div class="rec-card rc-bl" onclick="routeToCategory('test1.html?id=ssc_mts_t1_fresh_full_1')">
+            <div class="rec-icon">⚡</div>
+            <div class="rec-tag">FULL MOCK</div>
+            <h4>SSC MTS Full Mock Test 1</h4>
+            <div class="rec-pills"><span class="rpill">40 Qs</span><span class="rpill">40 Min</span></div>
+            <button class="rec-cta">Try Now</button>
+        </div>
+        <div class="rec-card rc-pu" onclick="routeToCategory('test1.html?id=mission_merit_t1_full')">
+            <div class="rec-icon">📋</div>
+            <div class="rec-tag">FULL MOCK</div>
+            <h4>Mission Merit: Full Mock - Test 01</h4>
+            <div class="rec-pills"><span class="rpill">48 Qs</span><span class="rpill">35 Min</span></div>
+            <button class="rec-cta">Start Test</button>
+        </div>
+        <div class="rec-card rc-or" onclick="routeToCategory('test1.html?id=ssc_chsl_t1_fresh_full_2')">
+            <div class="rec-icon">🔥</div>
+            <div class="rec-tag">FULL MOCK</div>
+            <h4>SSC CHSL Tier-1 Fresh Test 2 (Full Mock)</h4>
+            <div class="rec-pills"><span class="rpill">40 Qs</span><span class="rpill">30 Min</span></div>
+            <button class="rec-cta">Attempt Now</button>
+        </div>
+        <div class="rec-card rc-bl" onclick="routeToCategory('test1.html?id=ssc_cgl_t1_fresh_full_2')">
+            <div class="rec-icon">✨</div>
+            <div class="rec-tag">FULL MOCK</div>
+            <h4>SSC CGL Tier-1 Fresh Test 2 (Full Mock)</h4>
+            <div class="rec-pills"><span class="rpill">40 Qs</span><span class="rpill">30 Min</span></div>
+            <button class="rec-cta">Start Now</button>
+        </div>
+    </div>
+
+    <div style="text-align:center;padding:32px 20px 104px;font-size:13px;">
+        <a href="terms.html" style="color:var(--text2);text-decoration:none;margin:0 8px;font-weight:600;">Terms</a> •
+        <a href="privacy.html" style="color:var(--text2);text-decoration:none;margin:0 8px;font-weight:600;">Privacy</a> •
+        <a href="refund.html" style="color:var(--text2);text-decoration:none;margin:0 8px;font-weight:600;">Refund</a> •
+        <a href="mailto:alfassc.official@gmail.com" style="color:var(--text2);text-decoration:none;margin:0 8px;font-weight:600;">Contact</a>
+    </div>
+
+</main>
+
+<nav class="bottom-nav">
+    <a href="index.html" class="bnav-item active">
+        <span class="bnav-icon">🏠</span>
+        <span class="bnav-label">Home</span>
+    </a>
+    <a href="tests.html" class="bnav-item">
+        <span class="bnav-icon">📖</span>
+        <span class="bnav-label">Tests</span>
+    </a>
+    <a href="generator.html" class="bnav-fab" onclick="sessionStorage.removeItem('ssc_router_state')">
+        <span class="bnav-fab-icon"><i class="fas fa-flask"></i></span>
+        <span class="bnav-fab-label">Rank Up</span>
+    </a>
+    <a href="analysis.html" class="bnav-item">
+        <span class="bnav-icon">📊</span>
+        <span class="bnav-label">Analysis</span>
+    </a>
+    <a href="profile.html" class="bnav-item">
+        <span class="bnav-icon">👤</span>
+        <span class="bnav-label">Profile</span>
+    </a>
+</nav>
+
+<a href="https://t.me/Borderland_ssc_helpdesk_bot" target="_blank" class="support-fab" id="supportFab" aria-label="Talk to support">
+  <svg viewBox="0 0 52 52" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="26" cy="50" rx="19" ry="10" fill="#2563EB"></ellipse>
+    <path d="M20 38 L26 44 L32 38" stroke="#1D4ED8" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M22 39.5 L26 43.5 L30 39.5 Q26 37.5 22 39.5Z" fill="white" opacity=".88"></path>
+    <rect x="22.5" y="33" width="7" height="7" rx="3.5" fill="#FDBA8C"></rect>
+    <ellipse cx="26" cy="23.5" rx="11.5" ry="12.5" fill="#FDBA8C"></ellipse>
+    <ellipse cx="26" cy="13.5" rx="11.5" ry="6.5" fill="#1C1208"></ellipse>
+    <ellipse cx="15" cy="20.5" rx="2.8" ry="5.5" fill="#1C1208"></ellipse>
+    <ellipse cx="37" cy="20.5" rx="2.8" ry="5.5" fill="#1C1208"></ellipse>
+    <ellipse cx="26" cy="17.5" rx="10" ry="5" fill="#FDBA8C"></ellipse>
+    <path d="M18.8 20.5 Q21 19.4 23.2 20.5" stroke="#1C1208" stroke-width="1.1" stroke-linecap="round" fill="none"></path>
+    <path d="M28.8 20.5 Q31 19.4 33.2 20.5" stroke="#1C1208" stroke-width="1.1" stroke-linecap="round" fill="none"></path>
+    <ellipse cx="21" cy="23" rx="2" ry="2.1" fill="#1E293B"></ellipse>
+    <ellipse cx="31" cy="23" rx="2" ry="2.1" fill="#1E293B"></ellipse>
+    <circle cx="21.7" cy="22.3" r=".65" fill="white"></circle>
+    <circle cx="31.7" cy="22.3" r=".65" fill="white"></circle>
+    <path d="M25 26.2 Q26 27.5 27 26.2" stroke="#D4845A" stroke-width=".9" stroke-linecap="round" fill="none"></path>
+    <path d="M22 29.5 Q26 32.5 30 29.5" stroke="#C0724A" stroke-width="1.2" stroke-linecap="round" fill="none"></path>
+    <ellipse cx="18.5" cy="27" rx="2.2" ry="1.3" fill="#F4907A" opacity=".28"></ellipse>
+    <ellipse cx="33.5" cy="27" rx="2.2" ry="1.3" fill="#F4907A" opacity=".28"></ellipse>
+    <path d="M13.5 21.5 Q13.5 9.5 26 9.5 Q38.5 9.5 38.5 21.5" stroke="#374151" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
+    <rect x="10" y="19" width="5.5" height="8" rx="2.5" fill="#374151"></rect>
+    <rect x="10.9" y="20" width="3.5" height="6" rx="1.7" fill="#4B5563"></rect>
+    <rect x="36.5" y="19" width="5.5" height="8" rx="2.5" fill="#374151"></rect>
+    <rect x="37.4" y="20" width="3.5" height="6" rx="1.7" fill="#4B5563"></rect>
+    <path d="M40 25.5 Q44 25.5 44 30.5" stroke="#374151" stroke-width="1.7" stroke-linecap="round" fill="none"></path>
+    <rect x="41.8" y="29.8" width="4.2" height="2.8" rx="1.4" fill="#374151"></rect>
+    <circle cx="43.9" cy="31.2" r=".85" fill="#22C55E"></circle>
+  </svg>
+</a>
+
+<!-- SIDEBAR OVERLAY & DRAWER -->
+<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+    <button class="sb-close" onclick="closeSidebar()">✕</button>
+    <div class="sb-body" id="sbBody">
+        <div class="sb-profile">
+            <div class="sb-profile-row">
+                <div class="sb-avatar-wrap">
+                    <div class="sb-avatar" id="sidebarAvatar">G</div>
+                    <div class="sb-avatar-edit"><i class="fas fa-pen"></i></div>
+                </div>
+                <div>
+                    <div class="sb-name" id="sidebarName">Guest Student</div>
+                    <div class="role-badge rb-normal" id="sidebarRoleBadge">👤 Normal User</div>
+                </div>
+            </div>
+            <div class="role-card rc-upgrade" onclick="goToPremium()">
+                <div class="rc-icon">👑</div>
+                <div class="rc-body">
+                    <div class="rc-title">Premium User</div>
+                    <div class="rc-desc">Unlock all premium features &amp; accelerate your preparation.</div>
+                </div>
+                <div class="rc-chev-light">›</div>
+            </div>
+        </div>
+
+        <a href="index.html" class="sb-nav-item active" style="text-decoration:none;"><span class="ni-icon">🏠</span><span class="ni-label">Home</span><span class="ni-chev">›</span></a>
+        <a href="calculator.html" class="sb-nav-item" style="text-decoration:none;background:linear-gradient(90deg,rgba(16,185,129,0.12),transparent);border-left:3px solid #10B981;"><span class="ni-icon">🧮</span><span class="ni-label" style="font-weight:700;color:#10B981;">Answer Key &amp; Marks Calculator</span><span style="font-size:9px;font-weight:800;background:#10B981;color:#fff;padding:2px 6px;border-radius:99px;margin-right:4px;">NEW</span><span class="ni-chev">›</span></a>
+        <a href="saved.html" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">🔖</span><span class="ni-label">Saved Questions</span><span class="ni-chev">›</span></a>
+        <a href="history.html" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">📜</span><span class="ni-label">Attempt History</span><span class="ni-chev">›</span></a>
+        <a href="analysis.html" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">📈</span><span class="ni-label">Mock Analysis</span><span class="ni-chev">›</span></a>
+        <a href="javascript:void(0)" onclick="openMyReports();closeSidebar();" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">📊</span><span class="ni-label">My Reports</span><span class="ni-chev">›</span></a>
+
+        <div class="sb-section-label">Manage</div>
+        <a href="javascript:void(0)" onclick="openStudyPlanDrawer();closeSidebar();" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">📅</span><span class="ni-label">Study Plan</span><span class="ni-chev">›</span></a>
+
+        <div class="sb-section-label">Account</div>
+        <a href="profile.html" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">👤</span><span class="ni-label">Profile</span><span class="ni-chev">›</span></a>
+        <a href="javascript:void(0)" onclick="openSupportModal();closeSidebar();" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">❤️</span><span class="ni-label" style="color:var(--orange);">Support Us</span><span class="ni-chev">›</span></a>
+        <a href="javascript:void(0)" onclick="openImportantLinks();closeSidebar();" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">🔗</span><span class="ni-label">Important Links</span><span class="ni-chev">›</span></a>
+        <a href="partner.html" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">🤝</span><span class="ni-label">Become a Partner</span><span class="ni-chev">›</span></a>
+        <a href="javascript:void(0)" onclick="openFAQ();closeSidebar();" class="sb-nav-item" style="text-decoration:none;"><span class="ni-icon">❓</span><span class="ni-label">Help &amp; FAQs</span><span class="ni-chev">›</span></a>
+
+        <div class="sb-divider"></div>
+        <div class="dark-row" onclick="toggleTheme()">
+            <span class="ni-icon">🌙</span>
+            <span class="ni-label">Dark Mode</span>
+            <div class="toggle-track on" id="darkToggle"></div>
+        </div>
+        <div style="height:8px;"></div>
+    </div>
+    <div class="sb-footer">
+        <button class="signout-btn" id="sidebarAuthBtn" onclick="handleSidebarAuthAction()">
+            <i class="fas fa-sign-in-alt" id="sidebarAuthIcon"></i>
+            <span id="sidebarAuthLabel">Sign In / Register</span>
+        </button>
+    </div>
+</aside>
+
+<!-- SEARCH OVERLAY -->
+<div id="searchOverlay" class="search-overlay">
+    <div class="search-hdr">
+        <button class="search-back-btn" onclick="closeSearch()"><i class="fas fa-arrow-left"></i></button>
+        <input type="text" id="searchInput" class="search-input-field" placeholder="Search exams, subjects, mocks..." autocomplete="off" oninput="runSearch()">
+        <i class="fas fa-times" style="cursor:pointer;color:var(--text2);" onclick="document.getElementById('searchInput').value='';runSearch();"></i>
+    </div>
+    <div id="searchResults" class="search-results">
+        <div class="search-empty">
+            <i class="fas fa-search"></i>
+            <h5>What do you want to practice?</h5>
+            <p>Try "Maths", "CHSL", or "CGL"</p>
+        </div>
+    </div>
+</div>
+
+<!-- NOTIFICATIONS DRAWER -->
+<div id="notifDrawer" class="notif-drawer">
+    <div class="search-hdr sticky-top" style="position:sticky;top:0;z-index:10;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <button class="search-back-btn" onclick="closeNotifications()"><i class="fas fa-arrow-left"></i></button>
+            <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px;">Updates &amp; Alerts</span>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:var(--orange);cursor:pointer;" onclick="closeNotifications()">Mark All Read</span>
+    </div>
+    <div style="padding:16px;" id="notifListContainer">
+        <div class="notif-card">
+            <div class="notif-date">08 MAR 2026</div>
+            <div class="notif-title">5 New CHSL Tests Unlocked! 🔥</div>
+            <div class="notif-desc">Fresh Tier-1 Full Mocks based on the latest TCS shift patterns are now live in the Test Library.</div>
+        </div>
+        <div class="notif-card">
+            <div class="notif-date">21 FEB 2026</div>
+            <div class="notif-title">Answer Key &amp; Rank Studio Live ⚡</div>
+            <div class="notif-desc">Check your official SSC response sheet score, 4-section accuracy, and normalized All-India Rank instantly.</div>
+        </div>
+        <div class="notif-card">
+            <div class="notif-date">19 FEB 2026</div>
+            <div class="notif-title">The War Book (GS 5500+ PYQs) Launched 📚</div>
+            <div class="notif-desc">Explore our latest GS creation with chapter-wise tests in the Books section.</div>
+        </div>
+    </div>
+</div>
+
+<!-- IMPORTANT LINKS DRAWER -->
+<div id="impLinksDrawer" class="notif-drawer">
+    <div class="search-hdr sticky-top" style="position:sticky;top:0;z-index:10;">
+        <button class="search-back-btn" onclick="closeImportantLinks()"><i class="fas fa-arrow-left"></i></button>
+        <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px;">Important Links</span>
+    </div>
+    <div style="padding:16px;">
+        <div class="imp-link-item" onclick="window.open('https://ssc.gov.in','_blank')">
+            <div class="imp-link-left">
+                <div class="imp-link-icon" style="background:var(--orange-pale);color:var(--orange);">🏛️</div>
+                <div>
+                    <div class="imp-link-name">SSC Official Portal (New)</div>
+                    <div class="imp-link-url">https://ssc.gov.in</div>
+                </div>
+            </div>
+            <button class="imp-copy-btn">Visit ↗</button>
+        </div>
+        <div class="imp-link-item" onclick="window.location.href='calculator.html'">
+            <div class="imp-link-left">
+                <div class="imp-link-icon" style="background:var(--green-pale);color:var(--green);">🧮</div>
+                <div>
+                    <div class="imp-link-name">SSC Marks &amp; Rank Calculator</div>
+                    <div class="imp-link-url">Instant Answer Key Evaluation</div>
+                </div>
+            </div>
+            <button class="imp-copy-btn">Open →</button>
+        </div>
+        <div class="imp-link-item" onclick="window.open('https://t.me/borderland_official','_blank')">
+            <div class="imp-link-left">
+                <div class="imp-link-icon" style="background:var(--blue-pale);color:var(--blue);">✈️</div>
+                <div>
+                    <div class="imp-link-name">Official Telegram Channel</div>
+                    <div class="imp-link-url">Daily PDFs, Exam Alerts &amp; Notices</div>
+                </div>
+            </div>
+            <button class="imp-copy-btn">Join ↗</button>
+        </div>
+    </div>
+</div>
+
+<!-- FAQ OVERLAY -->
+<div id="faqOverlay" class="notif-drawer">
+    <div class="search-hdr sticky-top" style="position:sticky;top:0;z-index:10;">
+        <button class="search-back-btn" onclick="closeFAQ()"><i class="fas fa-arrow-left"></i></button>
+        <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px;">Help &amp; FAQs</span>
+    </div>
+    <div style="padding:16px;">
+        <div class="faq-item">
+            <h6>How do I attempt a Full Mock Test?</h6>
+            <p>Go to the Tests tab from the bottom navigation bar or click any card under "Recommended for You" to launch the live TCS-pattern mock test engine.</p>
+        </div>
+        <div class="faq-item">
+            <h6>How does the Custom Test Generator (Rank Up) work?</h6>
+            <p>Tap the orange "Rank Up" flask icon in the bottom dock to pick your own subjects, chapters, question count, and timer from our 37,000+ question vault.</p>
+        </div>
+        <div class="faq-item">
+            <h6>How can I check my SSC Official Answer Key marks?</h6>
+            <p>Open the sidebar and click "Answer Key &amp; Marks Calculator", paste your SSC response sheet URL, select your category, and get instant normalized rank predictions.</p>
+        </div>
+    </div>
+</div>
+
+<!-- SUPPORT US MODAL -->
+<div id="supportModalOverlay" class="support-modal-overlay" onclick="if(event.target===this)closeSupportModal()">
+    <div class="support-modal show">
+        <div style="font-size:36px;margin-bottom:8px;">🧡</div>
+        <h4 style="font-family:'Sora',sans-serif;font-weight:800;font-size:18px;margin-bottom:6px;color:var(--text);">Support Alfa SSC</h4>
+        <p style="font-size:12.5px;color:var(--text2);line-height:1.5;margin-bottom:16px;">Help us keep high-quality mock tests, PYQ vaults, and rank predictors accessible for every SSC aspirant.</p>
+        <img src="qr.jpg" alt="Support QR" style="width:160px;height:160px;border-radius:12px;border:1px solid var(--border);margin-bottom:16px;object-fit:cover;">
+        <button class="btn-auth-cta" onclick="closeSupportModal()">Thank You! 🙏</button>
+    </div>
+</div>
+
+<!-- BOOK DETAIL MODAL -->
+<div id="bookDetailOverlay" class="book-detail-overlay" onclick="if(event.target===this)closeBookDetail()">
+    <div class="bd-inner" id="bdInner">
+        <div class="bd-header">
+            <div class="bd-header-top">
+                <span class="bd-badge" id="bdBadge">BESTSELLER · ALFA CREATIONS</span>
+                <button class="bd-close" onclick="closeBookDetail()">✕</button>
+            </div>
+            <div class="bd-title" id="bdTitle">LAST MILE</div>
+            <div class="bd-tagline" id="bdTagline">Complete SSC English 5500+ TCS PYQ Vault with Smart Chapter-Wise Segregation</div>
+        </div>
+        <div class="bd-cover-row">
+            <div class="bd-cover-wrap"><img id="bdImg" src="lastmile.jpg" alt="Book Cover" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="bd-stats">
+                <div style="background:rgba(255,255,255,.06);padding:12px;border-radius:10px;color:white;">
+                    <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:#FF5722;">5,500+</div>
+                    <div style="font-size:11px;color:rgba(255,255,255,.6);">TCS PYQs</div>
+                </div>
+                <div style="background:rgba(255,255,255,.06);padding:12px;border-radius:10px;color:white;">
+                    <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:#4ADE80;">100%</div>
+                    <div style="font-size:11px;color:rgba(255,255,255,.6);">Exam Oriented</div>
+                </div>
+                <div style="background:rgba(255,255,255,.06);padding:12px;border-radius:10px;color:white;">
+                    <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:#60A5FA;">2018–26</div>
+                    <div style="font-size:11px;color:rgba(255,255,255,.6);">All Shifts</div>
+                </div>
+                <div style="background:rgba(255,255,255,.06);padding:12px;border-radius:10px;color:white;">
+                    <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:#FBBF24;">4.9 ★</div>
+                    <div style="font-size:11px;color:rgba(255,255,255,.6);">Student Rating</div>
+                </div>
+            </div>
+        </div>
+        <div class="bd-body">
+            <div class="bd-section-title">Why Aspirants Love This Book</div>
+            <div class="bd-desc" id="bdDesc">
+                <p>• Crafted specifically for SSC CGL, CHSL, CPO, MTS &amp; Selection Post exams with 100% error-free solutions.</p>
+                <p>• Includes direct companion chapter-wise mock tests inside the Alfa SSC Test Library.</p>
+            </div>
+            <button class="bd-cta" onclick="window.location.href='tests.html?folder=books'">Practice Companion Tests Now →</button>
+        </div>
+    </div>
+</div>
+
+<!-- STUDY PLAN DRAWER -->
+<div id="studyPlanDrawer" class="notif-drawer">
+    <div class="search-hdr sticky-top" style="position:sticky;top:0;z-index:10;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <button class="search-back-btn" onclick="closeStudyPlanDrawer()"><i class="fas fa-arrow-left"></i></button>
+            <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px;">Daily SSC Study Planner 📅</span>
+        </div>
+        <span style="font-size:11px;font-weight:800;color:var(--orange);" id="spProgressText">0% Done</span>
+    </div>
+    <div style="padding:16px;">
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;">Today's Target Completion</div>
+            <div style="height:8px;background:var(--border);border-radius:99px;overflow:hidden;">
+                <div id="spProgressBar" style="height:100%;width:0%;background:var(--orange);transition:width .3s;"></div>
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <input type="text" id="spNewTaskInput" class="auth-input" placeholder="Add a daily target (e.g. 50 Idioms)" style="margin:0;flex:1;padding:10px 14px;">
+            <button onclick="addStudyPlanTask()" style="background:var(--orange);color:white;border:none;border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer;">+ Add</button>
+        </div>
+        <div id="studyPlanList"></div>
+    </div>
+</div>
+
+<!-- ALFA SSC PRO PASS DRAWER -->
+<div id="proPassDrawer" class="notif-drawer">
+    <div class="search-hdr sticky-top" style="position:sticky;top:0;z-index:10;">
+        <button class="search-back-btn" onclick="closeProPassDrawer()"><i class="fas fa-arrow-left"></i></button>
+        <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px;">Alfa SSC PRO Pass 👑</span>
+    </div>
+    <div style="padding:16px;">
+        <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:20px;padding:22px;color:white;margin-bottom:16px;border:1px solid rgba(245,158,11,.35);">
+            <div style="font-size:11px;font-weight:800;color:#F59E0B;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;">UNLIMITED SELECTION ACCESS</div>
+            <h3 style="font-family:'Sora',sans-serif;font-size:21px;font-weight:800;margin-bottom:8px;">Unlock Everything with PRO</h3>
+            <p style="font-size:12.5px;color:rgba(255,255,255,.75);line-height:1.55;margin-bottom:14px;">Get full access to all SSC CGL, CHSL, CPO &amp; MTS Full Mocks, Mission Merit Live Series, and Unlimited Rank Up Custom Tests.</p>
+            <div style="font-size:13px;line-height:1.8;color:#F8FAFC;">
+                <div>✓ <strong>575+ Full-Length Mocks</strong> (Latest TCS Interface)</div>
+                <div>✓ <strong>37,319+ PYQ Vault</strong> with Detailed Solutions</div>
+                <div>✓ <strong>Last Mile &amp; War Book</strong> Companion Chapter Tests</div>
+                <div>✓ <strong>Answer Key &amp; Rank Studio</strong> Priority Evaluation</div>
+            </div>
+        </div>
+        <button class="btn-auth-cta" onclick="activateDemoProPass()" style="background:linear-gradient(90deg,#F59E0B,#D97706);margin-bottom:12px;">
+            👑 Activate Free PRO Trial Pass
+        </button>
+    </div>
+</div>
+
+<!-- COMING SOON OVERLAY -->
+<div id="comingSoonScreen" class="coming-soon-screen">
+    <div class="cs-icon" id="csIcon">📈</div>
+    <div class="cs-title" id="csTitle">Coming Soon</div>
+    <div class="cs-sub" id="csSub">We are putting the final touches on this feature for your preparation.</div>
+    <button class="cs-back" onclick="closeComingSoon()">← Back to Home</button>
+</div>
+
+<!-- FLOATING HELP BUBBLE & TOAST -->
+<div class="help-bubble visible" id="helpBubble" onclick="window.open('https://t.me/Borderland_ssc_helpdesk_bot','_blank')">Need Help?</div>
+<div class="toast-msg" id="toastMsg">Browsing as Guest</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firebase-cloud.js"></script>
+<script>
+    function escIdx(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    const MOTIVATION_QUOTES = [
+        'Every Question Solved is a Step Closer to <em>Your Dream.</em>',
+        'Your Dream Job<br><em>Is Waiting.</em>',
+        'Stay Consistent,<br><em>The Result Will Follow.</em>',
+        'Practice Like a Champion,<br><em>Win Like an Officer.</em>'
+    ];
+
+    const SEARCH_INDEX = [
+        { type: 'series', title: 'SSC CGL Mock Test Series', meta: 'Test Series Hub • Tier 1 & Tier 2', url: 'tests.html?folder=exams' },
+        { type: 'series', title: 'SSC CHSL (10+2) Complete Test Series', meta: 'Test Series Hub • Latest TCS Pattern', url: 'tests.html?folder=exams' },
+        { type: 'series', title: 'Mission Merit Special Live Series', meta: 'Special Series • Rank Booster', url: 'tests.html?folder=special' },
+        { type: 'test', title: 'SSC CHSL Tier-1 Full Mock Test 1', meta: 'Mock Test • 40 Qs • 30 Mins', url: 'test1.html?id=ssc_chsl_t1_fresh_full_1' },
+        { type: 'test', title: 'SSC CGL Tier-1 Full Mock Test 1', meta: 'Mock Test • 40 Qs • 30 Mins', url: 'test1.html?id=ssc_cgl_t1_fresh_full_1' },
+        { type: 'test', title: 'SSC CPO Tier-1 Full Mock Test 1', meta: 'Mock Test • 60 Qs • 45 Mins', url: 'test1.html?id=ssc_cpo_t1_fresh_full_1' },
+        { type: 'test', title: 'SSC MTS Full Mock Test 1', meta: 'Mock Test • 40 Qs • 40 Mins', url: 'test1.html?id=ssc_mts_t1_fresh_full_1' },
+        { type: 'test', title: 'Mission Merit: Full Mock - Test 01', meta: 'Full Mock • 48 Qs • 35 Mins', url: 'test1.html?id=mission_merit_t1_full' },
+        { type: 'test', title: 'Mission Merit: Full Mock - Test 02', meta: 'Full Mock • 48 Qs • 35 Mins', url: 'test1.html?id=mission_merit_t2_full' },
+        { type: 'test', title: 'SSC CHSL Tier-1 Fresh Test 2 (Full Mock)', meta: 'Mock Test • 40 Qs • 30 Mins', url: 'test1.html?id=ssc_chsl_t1_fresh_full_2' },
+        { type: 'test', title: 'SSC CGL Tier-1 Fresh Test 2 (Full Mock)', meta: 'Mock Test • 40 Qs • 30 Mins', url: 'test1.html?id=ssc_cgl_t1_fresh_full_2' },
+        { type: 'test', title: 'Answer Key & Marks Calculator', meta: 'Tool • HTML Parser & Manual Calculator', url: 'calculator.html' }
+    ];
+
+    (function initPortal() {
+        const savedTheme = localStorage.getItem('ssc_theme') || 'dark';
+        const isDark = savedTheme !== 'light';
+        document.body.classList.toggle('dark-mode', isDark);
+        const dt = document.getElementById('darkToggle');
+        if (dt) dt.classList.toggle('on', isDark);
+
+        if (localStorage.getItem('alfa_notifs_read') === '1') {
+            const nb = document.getElementById('headerNotifBadge');
+            if (nb) nb.classList.remove('show');
+        }
+
+        const userJson = localStorage.getItem('alfa_user');
+        const guestSkipped = sessionStorage.getItem('alfa_guest_skipped');
+        const authScreen = document.getElementById('premiumAuthScreen');
+
+        if (userJson) {
+            const user = JSON.parse(userJson);
+            if (authScreen) authScreen.classList.add('hidden');
+            updateUserUI(user);
+        } else if (guestSkipped) {
+            if (authScreen) authScreen.classList.add('hidden');
+        }
+
+        const hr = new Date().getHours();
+        const greet = hr < 12 ? 'Good Morning' : (hr < 17 ? 'Good Afternoon' : 'Good Evening');
+        const userObj = userJson ? JSON.parse(userJson) : null;
+        const namePart = userObj && userObj.name ? userObj.name.split(' ')[0] : 'Aspirant';
+        const gEl = document.getElementById('greetingLine');
+        if (gEl) gEl.textContent = greet + ', ' + namePart + ' 👋';
+
+        let qIdx = 0;
+        const hEl = document.getElementById('headlineMotivation');
+        setInterval(() => {
+            qIdx = (qIdx + 1) % MOTIVATION_QUOTES.length;
+            if (hEl) hEl.innerHTML = MOTIVATION_QUOTES[qIdx];
+        }, 4500);
+
+        renderContinueLearning();
+        initBookCarouselDots();
+        syncCloudHomeData();
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    })();
+
+    async function syncCloudHomeData() {
+        if (!window.ALFA_CLOUD) return;
+        try {
+            // 1. Live Announcements in Notification Drawer
+            const annRes = await window.ALFA_CLOUD.fetchAnnouncements();
+            const anns = (annRes && Array.isArray(annRes.items)) ? annRes.items : [];
+            const box = document.getElementById('notifListContainer');
+            if (box && anns.length > 0) {
+                const cloudHtml = anns.map(a =>
+                    '<div class="notif-card" data-cloud-ann="1">' +
+                        '<div class="notif-date">' + escIdx(a.dateLabel || 'NEW UPDATE') + '</div>' +
+                        '<div class="notif-title">' + escIdx(a.title) + '</div>' +
+                        '<div class="notif-desc">' + escIdx(a.desc) + '</div>' +
+                    '</div>'
+                ).join('');
+                box.querySelectorAll('[data-cloud-ann="1"]').forEach(el => el.remove());
+                box.insertAdjacentHTML('afterbegin', cloudHtml);
+                const latestId = anns[0].id;
+                if (latestId && localStorage.getItem('alfa_last_seen_ann') !== latestId) {
+                    const nb = document.getElementById('headerNotifBadge');
+                    if (nb) nb.classList.add('show');
+                    window.__alfaLatestAnnId = latestId;
+                }
+            }
+
+            // 2. Live Mock Tests in Search Index
+            const mRes = await window.ALFA_CLOUD.fetchMockTests({ includeDrafts: false });
+            const mocks = (mRes && Array.isArray(mRes.items)) ? mRes.items : [];
+            mocks.forEach(m => {
+                const url = 'test1.html?id=' + encodeURIComponent(m.id) + '&title=' + encodeURIComponent(m.title);
+                if (!SEARCH_INDEX.some(s => s.title === m.title)) {
+                    SEARCH_INDEX.push({
+                        type: 'test',
+                        title: m.title,
+                        meta: (m.exam || 'SSC') + ' • ' + (m.qsLabel || '40 Qs') + ' • ' + (m.timeMinutes || 30) + ' Mins',
+                        url: url
+                    });
+                }
+            });
+
+            // 3. Refresh User PRO Pass role if logged in
+            const userJson = localStorage.getItem('alfa_user');
+            if (userJson) {
+                const u = JSON.parse(userJson);
+                await window.ALFA_CLOUD.syncUserProfile(u, u.uid);
+                const refreshed = JSON.parse(localStorage.getItem('alfa_user') || 'null');
+                if (refreshed) updateUserUI(refreshed);
+            }
+        } catch (e) {}
+    }
+
+    function initBookCarouselDots() {
+        const scroller = document.getElementById('booksCarousel');
+        const dots = Array.from(document.querySelectorAll('#bookDots .cdot'));
+        if (!scroller || dots.length === 0) return;
+        const cards = Array.from(scroller.querySelectorAll('.book-card'));
+        dots.forEach((dot, idx) => {
+            dot.addEventListener('click', () => {
+                if (cards[idx]) cards[idx].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+                dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+            });
+        });
+        scroller.addEventListener('scroll', () => {
+            const cardW = cards[0] ? cards[0].offsetWidth + 14 : 200;
+            const active = Math.min(dots.length - 1, Math.max(0, Math.round(scroller.scrollLeft / cardW)));
+            dots.forEach((d, i) => d.classList.toggle('on', i === active));
+        }, { passive: true });
+    }
+
+    function renderContinueLearning() {
+        const container = document.getElementById('continueLearningContainer');
+        if (!container) return;
+        const pausedMap = JSON.parse(localStorage.getItem('alfa_paused_tests') || '{}');
+        const keys = Object.keys(pausedMap);
+        if (keys.length === 0) {
+            container.innerHTML = '<div style="padding:0 16px;"><div class="cont-empty"><div class="cont-empty-icon">📖</div><h5>No tests in progress</h5><p>Start a mock test — it will appear here when you pause midway.</p></div></div>';
+            return;
+        }
+        container.innerHTML = keys.map(k => {
+            const p = pausedMap[k];
+            const total = p.totalQs || 20;
+            const ans = p.answeredCount || 0;
+            const pct = Math.min(100, Math.round((ans / total) * 100));
+            const remMin = Math.ceil((p.remainingSecs || 600) / 60);
+            const resumeUrl = 'test1.html?id=' + encodeURIComponent(p.id) + '&title=' + encodeURIComponent(p.title);
+            return `
+                <div class="test-card" style="margin-bottom:12px;">
+                    <div class="test-header" style="margin-bottom:10px;">
+                        <div class="test-logo">⏸️</div>
+                        <div class="test-info" style="flex:1;">
+                            <h4>${escIdx(p.title)}</h4>
+                            <div class="test-meta">
+                                <span><i class="fas fa-check-circle"></i> ${ans} / ${total} Answered (${pct}%)</span>
+                                <span><i class="fas fa-clock"></i> ${remMin} Min Left</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+                        <div style="height:100%;width:${pct}%;background:var(--orange);border-radius:99px;"></div>
+                    </div>
+                    <div class="card-footer-custom">
+                        <span class="users-count" style="cursor:pointer;color:#EF4444;font-weight:700;" onclick="discardPausedTest('${escIdx(p.id)}')"><i class="fas fa-trash-alt"></i> Discard</span>
+                        <a href="${resumeUrl}" class="btn-attempt" style="text-decoration:none;">Resume Test →</a>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function discardPausedTest(id) {
+        const pausedMap = JSON.parse(localStorage.getItem('alfa_paused_tests') || '{}');
+        delete pausedMap[id];
+        localStorage.setItem('alfa_paused_tests', JSON.stringify(pausedMap));
+        renderContinueLearning();
+        showToast('Removed paused test');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toastMsg');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function updateUserUI(user) {
+        const sbName = document.getElementById('sidebarName');
+        const sbAv = document.getElementById('sidebarAvatar');
+        const sbLbl = document.getElementById('sidebarAuthLabel');
+        const sbRole = document.getElementById('sidebarRoleBadge');
+        if (sbName && user.name) sbName.textContent = user.name;
+        if (sbAv && user.name) sbAv.textContent = user.name.charAt(0).toUpperCase();
+        if (sbLbl) sbLbl.textContent = 'Sign Out';
+        if (sbRole) {
+            if (user.role === 'PRO Member') {
+                sbRole.textContent = '👑 PRO Member';
+                sbRole.className = 'role-badge rb-premium';
+            } else {
+                sbRole.textContent = '👤 Normal User';
+                sbRole.className = 'role-badge rb-normal';
+            }
+        }
+    }
+
+    function skipLogin() {
+        sessionStorage.setItem('alfa_guest_skipped', '1');
+        document.getElementById('premiumAuthScreen').classList.add('hidden');
+        showToast('Browsing as Guest');
+    }
+
+    function togglePassword(inputId, iconEl) {
+        const inp = document.getElementById(inputId);
+        if (!inp) return;
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            iconEl.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            inp.type = 'password';
+            iconEl.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    let authMode = 'login';
+
+    async function processDirectLogin() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPass').value;
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showToast('Please enter a valid email address');
+            return;
+        }
+        if (!pass || pass.length < 6) {
+            showToast('Password must be at least 6 characters');
+            return;
+        }
+        const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        let uid = null;
+        if (window.ALFA_CLOUD && window.ALFA_CLOUD.isCloudLive()) {
+            try {
+                const fbUser = authMode === 'signup'
+                    ? await window.ALFA_CLOUD.signUpWithEmail(email, pass, name)
+                    : await window.ALFA_CLOUD.signInWithEmail(email, pass);
+                uid = fbUser && fbUser.uid;
+            } catch (err) {
+                showToast(err.message || 'Authentication failed');
+                return;
+            }
+        }
+        const user = { uid: uid || email, name: name || 'Alfa Aspirant', email: email, role: 'Normal User', targetExam: 'SSC CGL 2026', category: 'UR' };
+        localStorage.setItem('alfa_user', JSON.stringify(user));
+        if (window.ALFA_CLOUD) {
+            await window.ALFA_CLOUD.syncUserProfile(user, uid);
+        }
+        const latestUser = JSON.parse(localStorage.getItem('alfa_user') || 'null') || user;
+        updateUserUI(latestUser);
+        const gEl = document.getElementById('greetingLine');
+        if (gEl) {
+            const hr = new Date().getHours();
+            const greet = hr < 12 ? 'Good Morning' : (hr < 17 ? 'Good Afternoon' : 'Good Evening');
+            gEl.textContent = greet + ', ' + latestUser.name.split(' ')[0] + ' 👋';
+        }
+        document.getElementById('premiumAuthScreen').classList.add('hidden');
+        showToast(authMode === 'signup' ? ('Account created! Welcome, ' + latestUser.name + ' 🎉') : ('Welcome back, ' + latestUser.name + '! 🎉'));
+    }
+
+    async function loginWithGoogle() {
+        let user = { uid: 'aspirant@alfassc.in', name: 'Alfa SSC Aspirant', email: 'aspirant@alfassc.in', role: 'Normal User', targetExam: 'SSC CGL 2026', category: 'UR' };
+        if (window.ALFA_CLOUD && window.ALFA_CLOUD.isCloudLive()) {
+            try {
+                const fbUser = await window.ALFA_CLOUD.signInWithGoogle();
+                user = {
+                    uid: fbUser.uid,
+                    name: fbUser.displayName || 'Alfa Aspirant',
+                    email: fbUser.email || 'aspirant@alfassc.in',
+                    role: 'Normal User',
+                    targetExam: 'SSC CGL 2026',
+                    category: 'UR'
+                };
+            } catch (err) {
+                showToast(err.message || 'Google Sign-In cancelled');
+                return;
+            }
+        }
+        localStorage.setItem('alfa_user', JSON.stringify(user));
+        if (window.ALFA_CLOUD) {
+            await window.ALFA_CLOUD.syncUserProfile(user, user.uid);
+        }
+        const latestUser = JSON.parse(localStorage.getItem('alfa_user') || 'null') || user;
+        updateUserUI(latestUser);
+        document.getElementById('premiumAuthScreen').classList.add('hidden');
+        showToast(window.ALFA_CLOUD && window.ALFA_CLOUD.isCloudLive() ? ('Signed in as ' + latestUser.name + ' ✓') : 'Signed in with Demo Google Profile ✓');
+    }
+
+    function triggerForgotPasswordFromLogin() {
+        const email = document.getElementById('loginEmail').value.trim();
+        showToast(email ? 'Password reset link queued for ' + email : 'Enter your email above first');
+    }
+
+    function toggleAuthView(mode) {
+        authMode = mode === 'signup' ? 'signup' : 'login';
+        const head = document.querySelector('#authHeadLogin h1');
+        const sub = document.querySelector('#authHeadLogin p');
+        const btn = document.querySelector('#viewLogin .btn-auth-cta');
+        const sw = document.getElementById('authSwitchLine');
+        if (authMode === 'signup') {
+            if (head) head.innerHTML = 'Create <span style="color:#FF5722;">Account</span>';
+            if (sub) sub.textContent = 'Start your SSC selection journey';
+            if (btn) btn.textContent = 'Create Free Account';
+            if (sw) sw.innerHTML = 'Already have an account? <a onclick="toggleAuthView(\'login\')" style="color:#FF5722; cursor:pointer;">Sign In</a>';
+        } else {
+            if (head) head.innerHTML = 'Welcome <span style="color:#FF5722;">Back!</span>';
+            if (sub) sub.textContent = 'Continue your preparation';
+            if (btn) btn.textContent = 'Login';
+            if (sw) sw.innerHTML = 'Don\'t have an account? <a onclick="toggleAuthView(\'signup\')" style="color:#FF5722; cursor:pointer;">Sign Up</a>';
+        }
+    }
+
+    function openSidebar() {
+        document.getElementById('sbOverlay').classList.add('open');
+        document.getElementById('sidebar').classList.add('open');
+    }
+
+    function closeSidebar() {
+        document.getElementById('sbOverlay').classList.remove('open');
+        document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function toggleTheme() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('ssc_theme', isDark ? 'dark' : 'light');
+        const dt = document.getElementById('darkToggle');
+        if (dt) dt.classList.toggle('on', isDark);
+        showToast(isDark ? 'Dark Mode Enabled 🌙' : 'Light Mode Enabled ☀️');
+    }
+
+    async function handleSidebarAuthAction() {
+        closeSidebar();
+        const userJson = localStorage.getItem('alfa_user');
+        if (userJson) {
+            localStorage.removeItem('alfa_user');
+            if (window.ALFA_CLOUD && window.ALFA_CLOUD.isCloudLive()) {
+                window.ALFA_CLOUD.signOut().catch(() => {});
+            }
+            document.getElementById('sidebarName').textContent = 'Guest Student';
+            document.getElementById('sidebarAvatar').textContent = 'G';
+            document.getElementById('sidebarAuthLabel').textContent = 'Sign In / Register';
+            showToast('Signed out successfully');
+        }
+        document.getElementById('premiumAuthScreen').classList.remove('hidden');
+    }
+
+    function goToPremium() {
+        closeSidebar();
+        document.getElementById('proPassDrawer').classList.add('show');
+    }
+
+    function closeProPassDrawer() {
+        document.getElementById('proPassDrawer').classList.remove('show');
+    }
+
+    function activateDemoProPass() {
+        const u = JSON.parse(localStorage.getItem('alfa_user') || '{"name":"Alfa SSC Aspirant","email":"aspirant@alfassc.in","targetExam":"SSC CGL 2026"}');
+        u.role = 'PRO Member';
+        localStorage.setItem('alfa_user', JSON.stringify(u));
+        updateUserUI(u);
+        closeProPassDrawer();
+        showToast('👑 Alfa SSC PRO Pass Activated!');
+    }
+
+    const DEFAULT_STUDY_TASKS = [
+        { id: 1, text: 'Attempt 1 Full Mock Test & Review Solutions', done: false },
+        { id: 2, text: 'Practice 30 Quantitative Aptitude PYQs (Rank Up)', done: true },
+        { id: 3, text: 'Revise 50 Vocab & Idioms from Last Mile Book', done: true },
+        { id: 4, text: 'Read 1 Chapter of Polity/History from The War Book', done: false }
+    ];
+
+    function openStudyPlanDrawer() {
+        renderStudyPlan();
+        document.getElementById('studyPlanDrawer').classList.add('show');
+    }
+
+    function closeStudyPlanDrawer() {
+        document.getElementById('studyPlanDrawer').classList.remove('show');
+    }
+
+    function getStudyTasks() {
+        const raw = localStorage.getItem('alfa_study_plan');
+        if (!raw) {
+            localStorage.setItem('alfa_study_plan', JSON.stringify(DEFAULT_STUDY_TASKS));
+            return DEFAULT_STUDY_TASKS;
+        }
+        return JSON.parse(raw);
+    }
+
+    function renderStudyPlan() {
+        const tasks = getStudyTasks();
+        const doneCnt = tasks.filter(t => t.done).length;
+        const pct = tasks.length > 0 ? Math.round((doneCnt / tasks.length) * 100) : 0;
+        document.getElementById('spProgressText').textContent = `${doneCnt}/${tasks.length} (${pct}%)`;
+        document.getElementById('spProgressBar').style.width = pct + '%';
+
+        document.getElementById('studyPlanList').innerHTML = tasks.map((t, idx) => `
+            <div class="imp-link-item" onclick="toggleStudyTask(${idx})" style="margin-bottom:10px;">
+                <div class="imp-link-left">
+                    <div style="width:24px;height:24px;border-radius:6px;border:2px solid ${t.done ? 'var(--green)' : 'var(--border)'};background:${t.done ? 'var(--green)' : 'transparent'};color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;">
+                        ${t.done ? '✓' : ''}
+                    </div>
+                    <div style="font-size:13.5px;font-weight:600;color:var(--text);${t.done ? 'text-decoration:line-through;opacity:.6;' : ''}">${escIdx(t.text)}</div>
+                </div>
+                <button onclick="event.stopPropagation();deleteStudyTask(${idx})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;"><i class="fas fa-times"></i></button>
+            </div>
+        `).join('');
+    }
+
+    function toggleStudyTask(idx) {
+        const tasks = getStudyTasks();
+        if (tasks[idx]) {
+            tasks[idx].done = !tasks[idx].done;
+            localStorage.setItem('alfa_study_plan', JSON.stringify(tasks));
+            renderStudyPlan();
+        }
+    }
+
+    function addStudyPlanTask() {
+        const inp = document.getElementById('spNewTaskInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        const tasks = getStudyTasks();
+        tasks.unshift({ id: Date.now(), text: val, done: false });
+        localStorage.setItem('alfa_study_plan', JSON.stringify(tasks));
+        inp.value = '';
+        renderStudyPlan();
+        showToast('Added to Daily Study Plan 📅');
+    }
+
+    function deleteStudyTask(idx) {
+        const tasks = getStudyTasks();
+        tasks.splice(idx, 1);
+        localStorage.setItem('alfa_study_plan', JSON.stringify(tasks));
+        renderStudyPlan();
+    }
+
+    function openSearch() {
+        document.getElementById('searchOverlay').classList.add('show');
+        setTimeout(() => document.getElementById('searchInput').focus(), 100);
+    }
+
+    function closeSearch() {
+        document.getElementById('searchOverlay').classList.remove('show');
+    }
+
+    function runSearch() {
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const box = document.getElementById('searchResults');
+        if (!q) {
+            box.innerHTML = '<div class="search-empty"><i class="fas fa-search"></i><h5>What do you want to practice?</h5><p>Try "Maths", "CHSL", or "CGL"</p></div>';
+            return;
+        }
+        const matches = SEARCH_INDEX.filter(item => item.title.toLowerCase().includes(q) || item.meta.toLowerCase().includes(q));
+        if (matches.length === 0) {
+            box.innerHTML = '<div class="search-empty"><i class="fas fa-folder-open"></i><h5>No matching tests found</h5><p>Try searching for CGL, CHSL, CPO, MTS, or Mission Merit</p></div>';
+            return;
+        }
+        box.innerHTML = matches.map(m =>
+            '<a href="' + m.url + '" class="sr-card ' + (m.type === 'series' ? 'sr-series' : 'sr-test') + '">' +
+                '<div class="sr-icon"><i class="fas ' + (m.type === 'series' ? 'fa-layer-group' : 'fa-file-alt') + '"></i></div>' +
+                '<div>' +
+                    '<div class="sr-title">' + m.title + '</div>' +
+                    '<div class="sr-meta">' + m.meta + '</div>' +
+                '</div>' +
+            '</a>'
+        ).join('');
+    }
+
+    function openNotifications() {
+        document.getElementById('notifDrawer').classList.add('show');
+        localStorage.setItem('alfa_notifs_read', '1');
+        if (window.__alfaLatestAnnId) {
+            localStorage.setItem('alfa_last_seen_ann', window.__alfaLatestAnnId);
+        }
+        const b = document.getElementById('headerNotifBadge');
+        if (b) b.classList.remove('show');
+    }
+
+    function closeNotifications() {
+        document.getElementById('notifDrawer').classList.remove('show');
+    }
+
+    function openImportantLinks() {
+        document.getElementById('impLinksDrawer').classList.add('show');
+    }
+
+    function closeImportantLinks() {
+        document.getElementById('impLinksDrawer').classList.remove('show');
+    }
+
+    function openFAQ() {
+        document.getElementById('faqOverlay').classList.add('show');
+    }
+
+    function closeFAQ() {
+        document.getElementById('faqOverlay').classList.remove('show');
+    }
+
+    function openSupportModal() {
+        document.getElementById('supportModalOverlay').classList.add('show');
+    }
+
+    function closeSupportModal() {
+        document.getElementById('supportModalOverlay').classList.remove('show');
+    }
+
+    function openMyReports() {
+        window.location.href = 'analysis.html';
+    }
+
+    function openComingSoon(title, icon, sub) {
+        document.getElementById('csTitle').textContent = title || 'Coming Soon';
+        document.getElementById('csIcon').textContent = icon || '🚀';
+        document.getElementById('csSub').textContent = sub || 'This feature is coming soon to Alfa SSC.';
+        document.getElementById('comingSoonScreen').classList.add('show');
+    }
+
+    function closeComingSoon() {
+        document.getElementById('comingSoonScreen').classList.remove('show');
+    }
+
+    function openBookDetail(key) {
+        const ov = document.getElementById('bookDetailOverlay');
+        const inner = document.getElementById('bdInner');
+        if (key === 'warbook') {
+            document.getElementById('bdBadge').textContent = 'LATEST LAUNCH · ALFA CREATIONS';
+            document.getElementById('bdTitle').textContent = 'THE WAR BOOK';
+            document.getElementById('bdTagline').textContent = 'General Studies (GS) 5500+ TCS PYQ Vault with Topic-Wise Explanations';
+            document.getElementById('bdImg').src = 'Warbook.jpg';
+        } else {
+            document.getElementById('bdBadge').textContent = 'BESTSELLER · ALFA CREATIONS';
+            document.getElementById('bdTitle').textContent = 'LAST MILE';
+            document.getElementById('bdTagline').textContent = 'Complete SSC English 5500+ TCS PYQ Vault with Smart Chapter-Wise Segregation';
+            document.getElementById('bdImg').src = 'lastmile.jpg';
+        }
+        ov.style.display = 'flex';
+        setTimeout(() => {
+            ov.classList.add('show');
+            inner.classList.add('show');
+        }, 10);
+    }
+
+    function closeBookDetail() {
+        const ov = document.getElementById('bookDetailOverlay');
+        const inner = document.getElementById('bdInner');
+        ov.classList.remove('show');
+        inner.classList.remove('show');
+        setTimeout(() => { ov.style.display = 'none'; }, 300);
+    }
+
+    function routeToCategory(url) {
+        window.location.href = url;
+    }
+</script>
+</body></html>
