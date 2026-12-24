@@ -189,8 +189,8 @@
                 <div class="exam-icon" style="background:rgba(255,255,255,.22); color:#fff; width:52px;height:52px;border-radius:16px;font-size:22px;margin-right:0;backdrop-filter:blur(4px);flex-shrink:0;"><i class="fas fa-landmark"></i></div>
                 <div class="lib-card-body">
                     <div class="lib-card-title">Exams</div>
-                    <div class="lib-card-sub">SSC CGL, CHSL, CPO &amp; MTS</div>
-                    <div class="lib-card-pill"><i class="fas fa-layer-group"></i> 4 Exams · 8 Mocks</div>
+                    <div class="lib-card-sub">SSC CGL, CHSL &amp; CPO</div>
+                    <div class="lib-card-pill" id="examsHomePill"><i class="fas fa-layer-group"></i> 3 Exams · 0 Mocks</div>
                 </div>
                 <div class="lib-card-arrow"><i class="fas fa-arrow-right"></i></div>
             </a>
@@ -200,7 +200,7 @@
                 <div class="lib-card-body">
                     <div class="lib-card-title">Special Series</div>
                     <div class="lib-card-sub">Mission Merit &amp; Super 30 Series</div>
-                    <div class="lib-card-pill"><i class="fas fa-star"></i> 2 Series · 4 Mocks</div>
+                    <div class="lib-card-pill" id="specialHomePill"><i class="fas fa-star"></i> 2 Series · 0 Mocks</div>
                 </div>
                 <div class="lib-card-arrow"><i class="fas fa-arrow-right"></i></div>
             </a>
@@ -295,6 +295,9 @@
                         if (FOLDER_DATA[activeFolderKey]?.type === 'pdf' && catObj && Array.isArray(catObj.subfolders)) {
                             openPdfSubfolders(c);
                             if (s) selectSubfolderFilter(s);
+                        } else if (activeFolderKey === 'books' && c === 'brahmastra') {
+                            if (s) openBrahmastraChapter(s);
+                            else openBrahmastraChapters();
                         } else {
                             selectCategoryFilter(c);
                         }
@@ -330,7 +333,12 @@
                 }
             });
             const bCat = FOLDER_DATA.books.categories.find(c => c.key === 'brahmastra');
-            if (bCat) bCat.count = bTests.length + ' Sets';
+            const chCount = (window.BRAHMASTRA_MATHS_INDEX && Array.isArray(window.BRAHMASTRA_MATHS_INDEX.chapters))
+                ? window.BRAHMASTRA_MATHS_INDEX.chapters.length
+                : 0;
+            if (bCat) {
+                bCat.count = chCount > 0 ? `${chCount} Folders · ${bTests.length} Sets` : `${bTests.length} Sets`;
+            }
             const pill = document.getElementById('booksHomePill');
             if (pill) {
                 pill.innerHTML = `<i class="fas fa-book"></i> ${FOLDER_DATA.books.categories.length} Books · ${FOLDER_DATA.books.tests.length} Sets`;
@@ -367,10 +375,29 @@
                         FOLDER_DATA[fk].tests = folderTests;
                         FOLDER_DATA[fk].categories.forEach(c => {
                             const cnt = folderTests.filter(x => x.cat === c.key).length;
-                            c.count = cnt + (fk === 'books' ? (cnt === 1 ? ' Set' : ' Sets') : (cnt === 1 ? ' Mock' : ' Mocks'));
+                            if (fk === 'books' && c.key === 'brahmastra') {
+                                const chCnt = (window.BRAHMASTRA_MATHS_INDEX && Array.isArray(window.BRAHMASTRA_MATHS_INDEX.chapters))
+                                    ? window.BRAHMASTRA_MATHS_INDEX.chapters.length
+                                    : 0;
+                                c.count = chCnt > 0 ? `${chCnt} Folders · ${cnt} ${cnt === 1 ? 'Set' : 'Sets'}` : `${cnt} ${cnt === 1 ? 'Set' : 'Sets'}`;
+                            } else {
+                                c.count = cnt + (fk === 'books' ? (cnt === 1 ? ' Set' : ' Sets') : (cnt === 1 ? ' Mock' : ' Mocks'));
+                            }
                         });
                     }
                 });
+
+                const examsPill = document.getElementById('examsHomePill');
+                if (examsPill && FOLDER_DATA.exams) {
+                    const cnt = FOLDER_DATA.exams.tests.length;
+                    examsPill.innerHTML = `<i class="fas fa-layer-group"></i> ${FOLDER_DATA.exams.categories.length} Exams · ${cnt} ${cnt === 1 ? 'Mock' : 'Mocks'}`;
+                }
+
+                const specialPill = document.getElementById('specialHomePill');
+                if (specialPill && FOLDER_DATA.special) {
+                    const cnt = FOLDER_DATA.special.tests.length;
+                    specialPill.innerHTML = `<i class="fas fa-star"></i> ${FOLDER_DATA.special.categories.length} Series · ${cnt} ${cnt === 1 ? 'Mock' : 'Mocks'}`;
+                }
 
                 const pill = document.getElementById('booksHomePill');
                 if (pill && FOLDER_DATA.books) {
@@ -380,9 +407,18 @@
                 if (document.getElementById('view-folder').classList.contains('active')) {
                     const prevCat = activeCatFilter;
                     const prevChap = activeChapterFilter;
-                    openFolder(activeFolderKey);
-                    if (prevCat && prevCat !== 'all') selectCategoryFilter(prevCat);
-                    if (prevChap && prevChap !== 'all') selectChapterFilter(prevChap);
+                    const wasBrahmastra = activeBrahmastraView;
+                    if (activeFolderKey === 'books' && wasBrahmastra) {
+                        if (prevChap && prevChap !== 'all') openBrahmastraChapter(prevChap);
+                        else openBrahmastraChapters();
+                    } else if (activeFolderKey === 'pdf' && activePdfParentCat) {
+                        const prevSub = activePdfSubFilter;
+                        openPdfSubfolders(activePdfParentCat);
+                        if (prevSub && prevSub !== 'all') selectSubfolderFilter(prevSub);
+                    } else {
+                        openFolder(activeFolderKey);
+                        if (prevCat && prevCat !== 'all') selectCategoryFilter(prevCat);
+                    }
                 }
             } catch (e) {}
         }
@@ -390,6 +426,7 @@
         let activeFolderKey = 'exams';
         let activeCatFilter = 'all';
         let activeChapterFilter = 'all';
+        let activeBrahmastraView = false;
         let activePdfParentCat = null;
         let activePdfSubFilter = 'all';
 
@@ -399,36 +436,21 @@
                 heading: 'SSC Exams',
                 desc: 'Official TCS-pattern mock tests with bilingual EN/HI toggle & detailed solutions',
                 categories: [
-                    { key: 'cgl', icon: '🏛️', color: 'orange', title: 'SSC CGL (Tier-1)', sub: '4 Sections · +2.0 / -0.50 Marking', count: '2 Mocks' },
-                    { key: 'chsl', icon: '📝', color: 'blue', title: 'SSC CHSL (10+2)', sub: '4 Sections · +2.0 / -0.50 Marking', count: '2 Mocks' },
-                    { key: 'cpo', icon: '🛡️', color: 'purple', title: 'SSC CPO (SI Delhi Police)', sub: '4 Sections · +1.0 / -0.25 Marking', count: '2 Mocks' },
-                    { key: 'mts', icon: '⚡', color: 'green', title: 'SSC MTS & Havaldar', sub: 'Session 1 Qualifying + Session 2 Merit', count: '2 Mocks' }
+                    { key: 'cgl', icon: '🏛️', color: 'orange', title: 'SSC CGL (Tier-1)', sub: '4 Sections · +2.0 / -0.50 Marking', count: '0 Mocks' },
+                    { key: 'chsl', icon: '📝', color: 'blue', title: 'SSC CHSL (10+2)', sub: '4 Sections · +2.0 / -0.50 Marking', count: '0 Mocks' },
+                    { key: 'cpo', icon: '🛡️', color: 'purple', title: 'SSC CPO (SI Delhi Police)', sub: '4 Sections · +1.0 / -0.25 Marking', count: '0 Mocks' }
                 ],
-                tests: [
-                    { id: 'ssc_cgl_t1_fresh_full_1', cat: 'cgl', title: 'SSC CGL Tier-1 Full Mock Test 1', qs: '40 Qs', time: '30 Min', marks: '80 Marks' },
-                    { id: 'ssc_cgl_t1_fresh_full_2', cat: 'cgl', title: 'SSC CGL Tier-1 Fresh Test 2 (Full Mock)', qs: '40 Qs', time: '30 Min', marks: '80 Marks' },
-                    { id: 'ssc_chsl_t1_fresh_full_1', cat: 'chsl', title: 'SSC CHSL Tier-1 Full Mock Test 1', qs: '40 Qs', time: '30 Min', marks: '80 Marks' },
-                    { id: 'ssc_chsl_t1_fresh_full_2', cat: 'chsl', title: 'SSC CHSL Tier-1 Fresh Test 2 (Full Mock)', qs: '40 Qs', time: '30 Min', marks: '80 Marks' },
-                    { id: 'ssc_cpo_t1_fresh_full_1', cat: 'cpo', title: 'SSC CPO Tier-1 Full Mock Test 1', qs: '60 Qs', time: '45 Min', marks: '60 Marks' },
-                    { id: 'ssc_cpo_t1_fresh_full_2', cat: 'cpo', title: 'SSC CPO Tier-1 Full Mock Test 2', qs: '60 Qs', time: '45 Min', marks: '60 Marks' },
-                    { id: 'ssc_mts_t1_fresh_full_1', cat: 'mts', title: 'SSC MTS Full Mock Test 1', qs: '40 Qs', time: '40 Min', marks: '120 Marks' },
-                    { id: 'ssc_mts_t1_fresh_full_2', cat: 'mts', title: 'SSC MTS Full Mock Test 2', qs: '40 Qs', time: '40 Min', marks: '120 Marks' }
-                ]
+                tests: []
             },
             special: {
                 eyebrow: 'EXCLUSIVE SERIES',
                 heading: 'Special Series & Mission Merit',
                 desc: 'High-yield moderate-to-hard rank-booster mocks curated for top 1% selection',
                 categories: [
-                    { key: 'merit', icon: '🎯', color: 'purple', title: 'Mission Merit — Live Mocks', sub: 'Moderate-to-Hard TCS trend questions', count: '2 Mocks' },
-                    { key: 'super30', icon: '🔥', color: 'orange', title: 'Alfa Rankers Super Series', sub: 'High-difficulty conceptual drills', count: '2 Mocks' }
+                    { key: 'merit', icon: '🎯', color: 'purple', title: 'Mission Merit — Live Mocks', sub: 'Moderate-to-Hard TCS trend questions', count: '0 Mocks' },
+                    { key: 'super30', icon: '🔥', color: 'orange', title: 'Alfa Rankers Super Series', sub: 'High-difficulty conceptual drills', count: '0 Mocks' }
                 ],
-                tests: [
-                    { id: 'mission_merit_t1_full', cat: 'merit', title: 'Mission Merit: Full Mock - Test 01', qs: '48 Qs', time: '35 Min', marks: '96 Marks' },
-                    { id: 'mission_merit_t2_full', cat: 'merit', title: 'Mission Merit: Full Mock - Test 02', qs: '48 Qs', time: '35 Min', marks: '96 Marks' },
-                    { id: 'mission_merit_super30_1', cat: 'super30', title: 'Alfa Rankers Super Set 01 (Hard)', qs: '48 Qs', time: '35 Min', marks: '96 Marks' },
-                    { id: 'mission_merit_super30_2', cat: 'super30', title: 'Alfa Rankers Super Set 02 (Hard)', qs: '48 Qs', time: '35 Min', marks: '96 Marks' }
-                ]
+                tests: []
             },
             books: {
                 eyebrow: 'ALFA CREATIONS',
@@ -437,7 +459,7 @@
                 categories: [
                     { key: 'lastmile', icon: '📘', color: 'orange', title: 'LAST MILE — English PYQ Tests', sub: 'Vocab, Grammar, Voice & Comprehension', count: '2 Sets' },
                     { key: 'warbook', icon: '📙', color: 'green', title: 'THE WAR BOOK — GS PYQ Tests', sub: 'Polity, History, Geography, Science & Static GK', count: '2 Sets' },
-                    { key: 'brahmastra', icon: '📐', color: 'blue', title: 'BRAHMASTRA — SSC Maths PYQ Book', sub: '15 Chapters · 4,205 Official SSC Maths PYQs (Mock Format)', count: '172 Sets' }
+                    { key: 'brahmastra', icon: '📐', color: 'blue', title: 'BRAHMASTRA — SSC Maths PYQ Book', sub: '15 Chapters · 4,205 Official SSC Maths PYQs (Mock Format)', count: '16 Folders · 172 Sets' }
                 ],
                 tests: [
                     { id: 'lastmile_eng_set_1', cat: 'lastmile', title: 'Last Mile English: High-Frequency Vocab & Error Spotting Set 1', qs: '20 Qs', time: '15 Min', marks: '40 Marks' },
@@ -524,6 +546,14 @@
         }
 
         function handleBackClick() {
+            if (activeFolderKey === 'books' && activeBrahmastraView) {
+                if (activeChapterFilter && activeChapterFilter !== 'all') {
+                    openBrahmastraChapters();
+                } else {
+                    openFolder('books');
+                }
+                return;
+            }
             if (activeFolderKey === 'pdf' && activePdfParentCat) {
                 openFolder('pdf');
                 return;
@@ -535,6 +565,7 @@
             activeFolderKey = FOLDER_DATA[key] ? key : 'exams';
             activeCatFilter = 'all';
             activeChapterFilter = 'all';
+            activeBrahmastraView = false;
             activePdfParentCat = null;
             activePdfSubFilter = 'all';
             const data = FOLDER_DATA[activeFolderKey];
@@ -563,7 +594,10 @@
             let html = '<div class="list-grid mb-3" id="catCardsGrid">';
             data.categories.forEach(c => {
                 const hasSubs = isPdf && Array.isArray(c.subfolders) && c.subfolders.length > 0;
-                const clickHandler = hasSubs ? `openPdfSubfolders('${c.key}')` : `selectCategoryFilter('${c.key}')`;
+                const isBrahmastra = activeFolderKey === 'books' && c.key === 'brahmastra';
+                const clickHandler = hasSubs
+                    ? `openPdfSubfolders('${c.key}')`
+                    : (isBrahmastra ? `openBrahmastraChapters()` : `selectCategoryFilter('${c.key}')`);
                 html += `
                     <div class="list-card" data-cat-key="${c.key}" onclick="${clickHandler}">
                         <div class="list-icon ${c.color}">${c.icon}</div>
@@ -577,24 +611,6 @@
                 `;
             });
             html += '</div>';
-
-            if (activeFolderKey === 'books' && window.BRAHMASTRA_MATHS_INDEX && Array.isArray(window.BRAHMASTRA_MATHS_INDEX.chapters)) {
-                const chaps = window.BRAHMASTRA_MATHS_INDEX.chapters;
-                html += `
-                    <div class="chapter-pills-wrap" id="chapterFilterBar">
-                        <div class="chapter-pills-label">
-                            <span>📐 Brahmastra SSC Maths — Select Chapter (15 Chapters · ${window.BRAHMASTRA_MATHS_INDEX.totalQuestions} PYQs)</span>
-                        </div>
-                        <button class="chap-pill active" data-chap-key="all" onclick="selectChapterFilter('all')">All Chapters (${window.BRAHMASTRA_MATHS_INDEX.totalSets})</button>
-                        ${chaps.map(ch => {
-                            const lbl = ch.num === 0
-                                ? `🔥 ${ch.en} (${ch.setCount})`
-                                : `Ch ${ch.num}: ${ch.en} (${ch.setCount})`;
-                            return `<button class="chap-pill" data-chap-key="${ch.key}" onclick="selectChapterFilter('${ch.key}')">${lbl}</button>`;
-                        }).join('')}
-                    </div>
-                `;
-            }
 
             const searchPlaceholder = isPdf
                 ? `Search PDFs in ${data.heading}...`
@@ -612,6 +628,149 @@
 
             document.getElementById('folderDynamicContent').innerHTML = html;
             renderFolderTests();
+        }
+
+        const BRAHMASTRA_CHAP_META = {
+            mixed: { icon: '🔥', color: 'red' },
+            ch18: { icon: '🔢', color: 'blue' },
+            ch19: { icon: '➗', color: 'green' },
+            ch20: { icon: '🧮', color: 'orange' },
+            ch21: { icon: '✨', color: 'purple' },
+            ch22: { icon: '🔤', color: 'blue' },
+            ch23: { icon: '📐', color: 'orange' },
+            ch24: { icon: '📏', color: 'green' },
+            ch25: { icon: '🔷', color: 'purple' },
+            ch26: { icon: '📈', color: 'blue' },
+            ch27: { icon: '🟧', color: 'orange' },
+            ch28: { icon: '🧊', color: 'red' },
+            ch29: { icon: '📊', color: 'green' },
+            ch30: { icon: '🔀', color: 'purple' },
+            ch31: { icon: '🎲', color: 'blue' },
+            ch32: { icon: '📉', color: 'orange' }
+        };
+
+        function openBrahmastraChapters() {
+            const idx = window.BRAHMASTRA_MATHS_INDEX;
+            const chaps = (idx && Array.isArray(idx.chapters)) ? idx.chapters : [];
+            const booksTests = (FOLDER_DATA.books && Array.isArray(FOLDER_DATA.books.tests))
+                ? FOLDER_DATA.books.tests.filter(t => t.cat === 'brahmastra')
+                : [];
+
+            activeFolderKey = 'books';
+            activeCatFilter = 'brahmastra';
+            activeChapterFilter = 'all';
+            activeBrahmastraView = true;
+            activePdfParentCat = null;
+            activePdfSubFilter = 'all';
+
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('folder', 'books');
+                url.searchParams.set('cat', 'brahmastra');
+                url.searchParams.delete('sub');
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+
+            document.getElementById('view-home').classList.remove('active');
+            document.getElementById('view-folder').classList.add('active');
+            document.getElementById('backBtn').style.display = 'inline-block';
+            document.getElementById('headerTitle').textContent = 'BRAHMASTRA — Maths PYQ';
+            setCrumbNav([
+                { label: 'Test Library', onClick: 'goHomeFolder()' },
+                { label: 'Tests Related to Books', onClick: "openFolder('books')" },
+                { label: 'BRAHMASTRA — SSC Maths PYQ Book' }
+            ]);
+            document.getElementById('folderEyebrow').textContent = 'BRAHMASTRA · CHAPTER-WISE FOLDERS';
+            document.getElementById('folderHeading').textContent = 'BRAHMASTRA — SSC Maths PYQ Book';
+            document.getElementById('folderDesc').textContent = `Select a chapter folder to practice mock tests (${chaps.length} Folders · ${booksTests.length} Sets · ${idx ? idx.totalQuestions : 4205} PYQs)`;
+
+            let html = '<div class="list-grid mb-3" id="catCardsGrid">';
+            chaps.forEach(ch => {
+                const meta = BRAHMASTRA_CHAP_META[ch.key] || { icon: '📘', color: 'blue' };
+                const liveCount = booksTests.filter(t => t.chapter === ch.key).length;
+                const setCnt = liveCount > 0 ? liveCount : (ch.setCount || 0);
+                const title = ch.num === 0 ? ch.en : `Ch ${ch.num}: ${ch.en}`;
+                const sub = `${ch.hi} · ${ch.qCount} PYQs`;
+                const pillLabel = `${setCnt} ${setCnt === 1 ? 'Set' : 'Sets'}`;
+                html += `
+                    <div class="list-card" data-chap-key="${escapeHtml(ch.key)}" onclick="openBrahmastraChapter('${escapeHtml(ch.key)}')">
+                        <div class="list-icon ${meta.color}">${meta.icon}</div>
+                        <div class="list-body">
+                            <div class="list-title">${escapeHtml(title)}</div>
+                            <div class="list-sub">${escapeHtml(sub)}</div>
+                        </div>
+                        <span class="list-pill">${escapeHtml(pillLabel)}</span>
+                        <i class="fas fa-chevron-right list-arrow"></i>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            html += `
+                <div class="lib-search-row" id="availTestsAnchor">
+                    <input type="text" id="testSearchInp" class="lib-search-inp" placeholder="Search any chapter or mock set in Brahmastra..." oninput="renderFolderTests()">
+                </div>
+                <div class="pg-eyebrow mt-2 mb-3" id="availTestsHeading" style="display:none;">MATCHING MOCK TESTS</div>
+                <div id="testsListBox"></div>
+            `;
+
+            document.getElementById('folderDynamicContent').innerHTML = html;
+            renderFolderTests();
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
+        function openBrahmastraChapter(chapKey) {
+            const idx = window.BRAHMASTRA_MATHS_INDEX;
+            const chaps = (idx && Array.isArray(idx.chapters)) ? idx.chapters : [];
+            const ch = chaps.find(x => x.key === chapKey);
+            if (!ch) {
+                openBrahmastraChapters();
+                return;
+            }
+
+            activeFolderKey = 'books';
+            activeCatFilter = 'brahmastra';
+            activeChapterFilter = chapKey;
+            activeBrahmastraView = true;
+            activePdfParentCat = null;
+            activePdfSubFilter = 'all';
+
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('folder', 'books');
+                url.searchParams.set('cat', 'brahmastra');
+                url.searchParams.set('sub', chapKey);
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+
+            const chapTitle = ch.num === 0 ? ch.en : `Ch ${ch.num}: ${ch.en}`;
+            const chapEyebrow = ch.num === 0 ? 'BRAHMASTRA · FULL BOOK MIXED' : `BRAHMASTRA · CHAPTER ${ch.num}`;
+
+            document.getElementById('view-home').classList.remove('active');
+            document.getElementById('view-folder').classList.add('active');
+            document.getElementById('backBtn').style.display = 'inline-block';
+            document.getElementById('headerTitle').textContent = chapTitle;
+            setCrumbNav([
+                { label: 'Test Library', onClick: 'goHomeFolder()' },
+                { label: 'Tests Related to Books', onClick: "openFolder('books')" },
+                { label: 'BRAHMASTRA', onClick: 'openBrahmastraChapters()' },
+                { label: chapTitle }
+            ]);
+            document.getElementById('folderEyebrow').textContent = chapEyebrow;
+            document.getElementById('folderHeading').textContent = chapTitle;
+            document.getElementById('folderDesc').textContent = `${ch.hi} · ${ch.qCount} Official SSC Maths PYQs (Mock Format)`;
+
+            const html = `
+                <div class="lib-search-row" id="availTestsAnchor">
+                    <input type="text" id="testSearchInp" class="lib-search-inp" placeholder="Search mock sets in ${escapeHtml(chapTitle)}..." oninput="renderFolderTests()">
+                </div>
+                <div class="pg-eyebrow mt-2 mb-3" id="availTestsHeading">AVAILABLE MOCK TESTS</div>
+                <div id="testsListBox"></div>
+            `;
+
+            document.getElementById('folderDynamicContent').innerHTML = html;
+            renderFolderTests();
+            window.scrollTo({ top: 0, behavior: 'auto' });
         }
 
         function openPdfSubfolders(parentCatKey) {
@@ -809,17 +968,70 @@
             const hist = JSON.parse(localStorage.getItem('alfa_attempt_history') || '[]');
             const attemptedIds = new Set(hist.map(h => h.id));
 
+            // Inside Brahmastra chapter-folders overview (no chapter selected yet):
+            // Keep view clean with folder cards; only show matching mock rows while searching.
+            if (activeFolderKey === 'books' && activeBrahmastraView && activeChapterFilter === 'all') {
+                const cards = document.querySelectorAll('#catCardsGrid .list-card[data-chap-key]');
+                const chaps = (window.BRAHMASTRA_MATHS_INDEX && Array.isArray(window.BRAHMASTRA_MATHS_INDEX.chapters))
+                    ? window.BRAHMASTRA_MATHS_INDEX.chapters
+                    : [];
+                cards.forEach(card => {
+                    const ck = card.getAttribute('data-chap-key');
+                    const ch = chaps.find(x => x.key === ck);
+                    const match = !q || (ch && (
+                        (ch.en || '').toLowerCase().includes(q) ||
+                        (ch.hi || '').toLowerCase().includes(q) ||
+                        (ch.key || '').toLowerCase().includes(q) ||
+                        (`ch ${ch.num}`).includes(q)
+                    ));
+                    card.style.display = match ? '' : 'none';
+                });
+                if (!q) {
+                    if (heading) heading.style.display = 'none';
+                    box.innerHTML = '';
+                    return;
+                }
+                if (heading) heading.style.display = '';
+            } else if (heading) {
+                heading.style.display = '';
+            }
+
             const filtered = data.tests.filter(t => {
+                // On top-level "Tests Related to Books", keep the 172 Brahmastra sets inside their chapter folders unless searching
+                if (activeFolderKey === 'books' && !activeBrahmastraView && activeCatFilter === 'all' && !q && t.cat === 'brahmastra') {
+                    return false;
+                }
                 const okCat = activeCatFilter === 'all' || t.cat === activeCatFilter;
                 const okChap = activeCatFilter !== 'brahmastra' || activeChapterFilter === 'all' || t.chapter === activeChapterFilter;
                 const okSearch = !q || t.title.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || (t.chapter && t.chapter.toLowerCase().includes(q));
                 return okCat && okChap && okSearch;
             });
 
-            if (heading) heading.textContent = `AVAILABLE MOCK TESTS (${filtered.length})`;
+            if (heading) heading.textContent = (activeFolderKey === 'books' && activeBrahmastraView && activeChapterFilter === 'all' && q)
+                ? `MATCHING MOCK TESTS (${filtered.length})`
+                : `AVAILABLE MOCK TESTS (${filtered.length})`;
 
             if (filtered.length === 0) {
-                box.innerHTML = `<div class="test-card-row" style="justify-content:center;color:var(--text2);">No tests match your filter. Try clearing the search or clicking Show All.</div>`;
+                const activeCatObj = activeCatFilter !== 'all'
+                    ? (data.categories || []).find(c => c.key === activeCatFilter)
+                    : null;
+                const folderLabel = (activeFolderKey === 'books' && activeBrahmastraView && activeChapterFilter !== 'all')
+                    ? (document.getElementById('folderHeading')?.textContent || 'this chapter')
+                    : (activeCatObj ? activeCatObj.title : data.heading);
+                const hasAnyInScope = activeCatFilter === 'all'
+                    ? data.tests.length > 0
+                    : data.tests.some(t => t.cat === activeCatFilter && (activeCatFilter !== 'brahmastra' || activeChapterFilter === 'all' || t.chapter === activeChapterFilter));
+                if (!hasAnyInScope && !q) {
+                    box.innerHTML = `
+                        <div class="pdf-empty-box">
+                            <i class="fas fa-clipboard-list" style="color:var(--orange);"></i>
+                            <div class="pdf-empty-title">No tests added in ${escapeHtml(folderLabel)} yet</div>
+                            <div class="pdf-empty-sub">This ${escapeHtml(folderLabel)} folder is ready. Once tests are added, you can attempt them here.</div>
+                        </div>
+                    `;
+                } else {
+                    box.innerHTML = `<div class="test-card-row" style="justify-content:center;color:var(--text2);">No tests match your filter. Try clearing the search or clicking Show All.</div>`;
+                }
                 return;
             }
 
@@ -847,6 +1059,8 @@
         }
 
         function goHomeFolder() {
+            activeBrahmastraView = false;
+            activeChapterFilter = 'all';
             activePdfParentCat = null;
             activePdfSubFilter = 'all';
             document.getElementById('view-folder').classList.remove('active');
